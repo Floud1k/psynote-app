@@ -177,6 +177,10 @@ button{-webkit-tap-highlight-color:transparent}
 #psy-lock .lk-ok{min-height:52px;width:256px;border:0;border-radius:16px;background:var(--p);color:var(--pt);font-size:17px;font-weight:700;cursor:pointer}
 #psy-lock .lk-forgot{border:0;background:none;color:var(--muted);font-size:14px;font-weight:600;padding:8px;cursor:pointer;text-align:center}
 #psy-lock .lk-forgot.danger{color:#F26B6B}
+#psy-lock .lk-bio{min-height:52px;width:256px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
+.day.off{opacity:.42}
+.day.off[aria-pressed="true"]{opacity:.75}
+mark.hit{background:var(--y);color:var(--yt);border-radius:4px;padding:0 2px}
 #psy-lock .shake{animation:lkshake .35s}
 @keyframes lkshake{0%,100%{transform:none}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .trow2{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -256,6 +260,14 @@ button{-webkit-tap-highlight-color:transparent}
         <div role="status" class="tile" style="background: var(--m); color: var(--mt); padding: 12px 16px; font-size: 14px; font-weight: 700">{{ flash }}</div>
       </sc-if>
 
+      <sc-if value="{{ bkRemind }}" hint-placeholder-val="{{ false }}">
+        <div class="card" role="status" style="padding: 12px 14px; display: flex; align-items: center; gap: 10px">
+          <span style="flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 1.4">💾 {{ bkRemindText }}</span>
+          <button type="button" class="btn pri" onClick="{{ openBackup }}" style="min-height: 40px; font-size: 14px; padding: 0 14px">Сделать</button>
+          <button type="button" class="ibtn" aria-label="Напомнить позже" onClick="{{ bkSnooze }}" style="width: 36px; height: 36px; border-radius: 10px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+      </sc-if>
+
       <div class="tile" style="background: var(--p); color: var(--pt); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px">
         <span style="font-size: 14px; font-weight: 600; opacity: .85">{{ heroLabel }}</span>
         <span class="disp" style="font-size: 34px; line-height: 1.1">{{ heroBig }}</span>
@@ -287,7 +299,7 @@ button{-webkit-tap-highlight-color:transparent}
       </div>
       <div style="display: flex; gap: 6px">
         <sc-for list="{{ dayItems }}" as="d" hint-placeholder-count="7">
-          <button type="button" class="day" aria-pressed="{{ d.on }}" onClick="{{ d.pick }}"><span>{{ d.wd }}</span>{{ d.n }}</button>
+          <button type="button" class="day {{ d.cls }}" aria-pressed="{{ d.on }}" onClick="{{ d.pick }}"><span>{{ d.wd }}</span>{{ d.n }}</button>
         </sc-for>
       </div>
 
@@ -298,7 +310,7 @@ button{-webkit-tap-highlight-color:transparent}
         </sc-if>
         <sc-for list="{{ rows }}" as="it" hint-placeholder-count="3">
           <button type="button" class="card srow {{ it.cls }}" onClick="{{ it.open }}">
-            <div class="t"><b>{{ it.time }}</b><i>50 мин</i></div>
+            <div class="t"><b>{{ it.time }}</b><i>{{ it.dur }}</i></div>
             <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
               <span style="font-size: 17px; font-weight: 700">{{ it.name }}</span>
               <span class="muted" style="font-size: 13px">{{ it.mode }}</span>
@@ -321,7 +333,7 @@ button{-webkit-tap-highlight-color:transparent}
       <div style="display: flex; flex-direction: column; gap: 10px">
         <span class="h2">Свободное время</span>
         <sc-if value="{{ noFree }}" hint-placeholder-val="{{ false }}">
-          <span class="muted" style="font-size: 14px">Свободных окон на этот день нет.</span>
+          <span class="muted" style="font-size: 14px; line-height: 1.45">{{ freeText }}</span>
         </sc-if>
         <div class="hs">
           <sc-for list="{{ freeSlots }}" as="sl" hint-placeholder-count="3">
@@ -343,7 +355,7 @@ button{-webkit-tap-highlight-color:transparent}
       </div>
       <div class="field">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted); flex-shrink: 0"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-        <input enterkeyhint="done" type="text" aria-label="Поиск клиента" placeholder="Найти по имени" value="{{ q }}" onChange="{{ onQ }}">
+        <input enterkeyhint="search" type="search" aria-label="Поиск по клиентам и заметкам" placeholder="Имя или слово из заметок" value="{{ q }}" onChange="{{ onQ }}">
       </div>
       <div class="seg">
         <sc-for list="{{ filters }}" as="f" hint-placeholder-count="2">
@@ -374,6 +386,23 @@ button{-webkit-tap-highlight-color:transparent}
           </div>
         </sc-for>
       </div>
+      <sc-if value="{{ hasFound }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span class="h2">{{ foundTitle }}</span>
+          <sc-for list="{{ found }}" as="fd" hint-placeholder-count="2">
+            <button type="button" class="card" onClick="{{ fd.open }}" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: pointer; color: var(--ink); width: 100%; box-sizing: border-box">
+              <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                <span style="font-size: 16px; font-weight: 700">{{ fd.name }}</span>
+                <span class="mini">{{ fd.where }}</span>
+              </span>
+              <span style="font-size: 14px; line-height: 1.45">{{ fd.a }}<mark class="hit">{{ fd.b }}</mark>{{ fd.c }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ searchHint }}" hint-placeholder-val="{{ false }}">
+        <span class="mini" style="padding: 0 4px">Ищем и по заметкам: впишите слово, например «паника» или «сон».</span>
+      </sc-if>
     </div>
   </sc-if>
 
@@ -389,6 +418,16 @@ button{-webkit-tap-highlight-color:transparent}
       <div style="display: flex; flex-direction: column; gap: 6px">
         <span class="ttl" style="font-size: 34px">{{ cName }}</span>
       </div>
+
+      <sc-if value="{{ cArch }}" hint-placeholder-val="{{ false }}">
+        <div class="tile" role="status" style="background: var(--m); color: var(--mt); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 15px; font-weight: 700">🗂 {{ cArchTitle }}</span>
+          <sc-if value="{{ cArchHasSum }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 14px; line-height: 1.45; white-space: pre-wrap">{{ cArchSum }}</span>
+          </sc-if>
+          <button type="button" class="btn sec" onClick="{{ unArch }}" style="min-height: 42px; font-size: 14px">Вернуть в работу</button>
+        </div>
+      </sc-if>
 
       <div class="card" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
         <span class="lbl">Запрос клиента</span>
@@ -596,6 +635,9 @@ button{-webkit-tap-highlight-color:transparent}
         </div>
       </sc-if>
       <button type="button" class="btn sec" onClick="{{ openCrisis }}" style="min-height: 46px; font-size: 15px; margin-top: 4px">🆘 Кризисная памятка</button>
+      <sc-if value="{{ cNotArch }}" hint-placeholder-val="{{ true }}">
+        <button type="button" class="btn sec" onClick="{{ openArch }}" style="min-height: 46px; font-size: 15px">🗂 Завершить терапию</button>
+      </sc-if>
     </div>
   </sc-if>
 
@@ -835,10 +877,10 @@ button{-webkit-tap-highlight-color:transparent}
         </div>
         <span class="muted" style="font-size: 13px">{{ tLegend }}</span>
       </div>
-      <div class="tile" style="background: var(--y); color: var(--yt); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
-        <span style="font-size: 14px; font-weight: 600">Одна сессия</span>
-        <span class="disp" style="font-size: 22px">50 мин</span>
-      </div>
+      <button type="button" class="tile" onClick="{{ openWork }}" aria-label="Одна сессия: {{ durLbl }}. Изменить" style="border: 0; cursor: pointer; width: 100%; box-sizing: border-box; text-align: left; background: var(--y); color: var(--yt); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+        <span style="font-size: 14px; font-weight: 600">Одна сессия <span style="opacity: .7">· изменить</span></span>
+        <span class="disp" style="font-size: 22px">{{ durLbl }}</span>
+      </button>
 
       <div class="card" style="padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 12px">
         <div style="display: flex; flex-direction: column; gap: 2px">
@@ -1204,9 +1246,18 @@ button{-webkit-tap-highlight-color:transparent}
         </div>
         <div style="display: flex; gap: 6px">
           <sc-for list="{{ nDays }}" as="d" hint-placeholder-count="7">
-            <button type="button" class="day" aria-pressed="{{ d.on }}" onClick="{{ d.pick }}"><span>{{ d.wd }}</span>{{ d.n }}</button>
+            <button type="button" class="day {{ d.cls }}" aria-pressed="{{ d.on }}" onClick="{{ d.pick }}"><span>{{ d.wd }}</span>{{ d.n }}</button>
           </sc-for>
         </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+          <span class="lbl" style="padding: 0 2px">Длительность</span>
+          <sc-for list="{{ nDurs }}" as="du" hint-placeholder-count="5">
+            <button type="button" class="opt sm" aria-pressed="{{ du.on }}" onClick="{{ du.pick }}">{{ du.name }}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ nDayOff }}" hint-placeholder-val="{{ false }}">
+          <span class="tile" role="status" style="background: var(--y); color: var(--yt); padding: 10px 12px; font-size: 13.5px; font-weight: 600; line-height: 1.45">⚠️ {{ nDayOffText }}. Записать всё равно можно.</span>
+        </sc-if>
         <div style="display: flex; flex-wrap: wrap; gap: 8px">
           <sc-for list="{{ nTimes }}" as="item" hint-placeholder-count="6">
             <span class="pill"><button type="button" class="opt" aria-pressed="{{ item.on }}" disabled="{{ item.taken }}" onClick="{{ item.pick }}">{{ item.t }}</button><button type="button" class="x" aria-label="Убрать время {{ item.t }}" onClick="{{ item.del }}">✕</button></span>
@@ -1245,6 +1296,75 @@ button{-webkit-tap-highlight-color:transparent}
     </div>
   </sc-if>
 
+  <sc-if value="{{ isDiary }}" hint-placeholder-val="{{ false }}">
+    <div data-k="diary" class="scroll {{ slide }}">
+      <div class="hdr">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="kick">Только для вас</span>
+          <span class="ttl">Дневник</span>
+        </div>
+      </div>
+      <div class="card" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+        <textarea id="dnew" class="note" rows="3" aria-label="Новая запись в дневнике" placeholder="Что сейчас внутри после работы? Мысли, чувства, идеи, что хочется обсудить на супервизии…" style="min-height: 92px"></textarea>
+        <div class="hs">
+          <sc-for list="{{ dTags }}" as="dt" hint-placeholder-count="5">
+            <button type="button" class="opt sm" aria-pressed="{{ dt.on }}" onClick="{{ dt.pick }}">{{ dt.name }}</button>
+          </sc-for>
+        </div>
+        <span class="lbl">Как вы сейчас</span>
+        <div class="seg">
+          <sc-for list="{{ dMoods }}" as="dm" hint-placeholder-count="5">
+            <button type="button" class="opt sm" aria-pressed="{{ dm.on }}" aria-label="Состояние: {{ dm.name }}" onClick="{{ dm.pick }}" style="font-size: 20px">{{ dm.e }}</button>
+          </sc-for>
+        </div>
+        <button type="button" class="btn pri" onClick="{{ dSave }}">Записать</button>
+        <sc-if value="{{ dHasErr }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 13.5px; font-weight: 600; color: #F26B6B; padding: 0 4px">{{ dErr }}</span>
+        </sc-if>
+      </div>
+      <sc-if value="{{ dHasStats }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 8px">
+          <div class="tile" style="flex: 1; min-width: 0; background: var(--m); color: var(--mt); padding: 12px; display: flex; flex-direction: column; gap: 2px">
+            <span class="disp" style="font-size: 22px; line-height: 1.1">{{ dMonthN }}</span>
+            <span style="font-size: 12px; font-weight: 600">{{ dMonthLbl }}</span>
+          </div>
+          <div class="tile" style="flex: 1; min-width: 0; background: var(--l); color: var(--lt); padding: 12px; display: flex; flex-direction: column; gap: 2px">
+            <span class="disp" style="font-size: 22px; line-height: 1.1">{{ dMoodAvg }}</span>
+            <span style="font-size: 12px; font-weight: 600">состояние за 2 недели</span>
+          </div>
+        </div>
+      </sc-if>
+      <div class="field">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted); flex-shrink: 0"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input enterkeyhint="search" type="search" aria-label="Поиск по дневнику" placeholder="Поиск по дневнику" value="{{ dq }}" onChange="{{ onDq }}">
+      </div>
+      <div class="hs">
+        <sc-for list="{{ dFilters }}" as="df" hint-placeholder-count="4">
+          <button type="button" class="opt sm" aria-pressed="{{ df.on }}" onClick="{{ df.pick }}">{{ df.name }}</button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ dEmpty }}" hint-placeholder-val="{{ false }}">
+        <div class="card muted" style="padding: 14px 16px; font-size: 14px; line-height: 1.5">{{ dEmptyText }}</div>
+      </sc-if>
+      <sc-for list="{{ dGroups }}" as="g" hint-placeholder-count="1">
+        <span class="ngrp">{{ g.title }}</span>
+        <sc-for list="{{ g.items }}" as="de" hint-placeholder-count="2">
+          <div class="card" style="padding: 12px 8px 12px 16px; display: flex; align-items: flex-start; gap: 8px">
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+                <span class="mini" style="font-weight: 700">{{ de.when }}</span>
+                <sc-if value="{{ de.hasTag }}" hint-placeholder-val="{{ false }}"><span class="chip info">{{ de.tag }}</span></sc-if>
+                <span style="font-size: 16px">{{ de.mood }}</span>
+              </span>
+              <span class="ntext">{{ de.t }}</span>
+            </div>
+            <button type="button" class="ibtn" aria-label="Удалить запись{{ de.delSfx }}" onClick="{{ de.del }}" style="min-width: 40px; width: auto; height: 40px; border-radius: 12px; padding: 0 8px; font-size: 13px; font-weight: 700">{{ de.delTxt }}</button>
+          </div>
+        </sc-for>
+      </sc-for>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
     <nav class="nav" aria-label="Основное меню">
       <button type="button" class="nb {{ navT }}" onClick="{{ goToday }}">
@@ -1262,6 +1382,10 @@ button{-webkit-tap-highlight-color:transparent}
       <button type="button" class="nb {{ navI }}" onClick="{{ goTime }}">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
         Время
+      </button>
+      <button type="button" class="nb {{ navD }}" onClick="{{ goDiary }}">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h11a1.5 1.5 0 011.5 1.5v14a1.5 1.5 0 01-1.5 1.5H6z"/><path d="M6 3.5v17M9.5 8h5.5M9.5 11.5h4"/></svg>
+        Дневник
       </button>
     </nav>
   </sc-if>
@@ -1414,6 +1538,10 @@ button{-webkit-tap-highlight-color:transparent}
       <button type="button" class="thm" onClick="{{ openCrisis }}">
         <span style="width: 20px; text-align: center; flex-shrink: 0">🆘</span>
         <span>Кризисная памятка</span>
+      </button>
+      <button type="button" class="thm" onClick="{{ openWork }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        <span>Рабочие часы и отпуск</span>
       </button>
       </sc-if>
       <button type="button" class="thm" onClick="{{ openPin }}">
@@ -1603,10 +1731,104 @@ button{-webkit-tap-highlight-color:transparent}
       <sc-if value="{{ pinIsSet }}" hint-placeholder-val="{{ false }}">
         <button type="button" class="btn sec" onClick="{{ pinOff }}" style="color: var(--c)">Выключить пароль</button>
       </sc-if>
+      <sc-if value="{{ bioShow }}" hint-placeholder-val="{{ false }}">
+        <button type="button" class="sws card" role="switch" aria-checked="{{ bioOn }}" disabled="{{ bioDisabled }}" onClick="{{ bioToggle }}" style="padding: 12px 14px">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span>👆 Вход по отпечатку пальца</span><span class="muted" style="font-size: 13px; font-weight: 500; line-height: 1.4">{{ bioNote }}</span></span>
+          <span class="trk"><i></i></span>
+        </button>
+      </sc-if>
       <sc-if value="{{ pinHasMsg }}" hint-placeholder-val="{{ false }}">
         <span style="font-size: 13.5px; font-weight: 600; line-height: 1.45; padding: 0 4px; color: {{ pinMsgColor }}">{{ pinMsg }}</span>
       </sc-if>
       <span class="mini" style="padding: 0 4px">Если забудете пароль, его не восстановить: придётся удалить данные и вернуть их из резервной копии. Сделайте копию заранее.</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ archOpen }}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="scrim" style="z-index: 30" aria-label="Закрыть" onClick="{{ archClose }}"></button>
+    <div class="sheet" role="dialog" aria-label="Завершить терапию" style="max-height: 92%; overflow-y: auto; box-sizing: border-box">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 0">
+        <span class="h2" style="font-size: 21px">Завершить терапию</span>
+        <button type="button" class="ibtn" aria-label="Закрыть" onClick="{{ archClose }}" style="width: 40px; height: 40px; border-radius: 12px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <span class="muted" style="font-size: 14px; line-height: 1.5; padding: 0 4px">{{ archInfo }}</span>
+      <span class="lbl" style="padding: 4px 4px 0">Причина</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ archWhys }}" as="aw" hint-placeholder-count="4">
+          <button type="button" class="opt sm" aria-pressed="{{ aw.on }}" onClick="{{ aw.pick }}">{{ aw.name }}</button>
+        </sc-for>
+      </div>
+      <span class="lbl" style="padding: 4px 4px 0">Итог терапии</span>
+      <textarea id="archsum" class="note" rows="3" aria-label="Итог терапии" placeholder="С чем пришёл клиент, что изменилось, что осталось на будущее" style="min-height: 92px"></textarea>
+      <button type="button" class="btn pri" onClick="{{ archSave }}">Завершить и убрать в архив</button>
+      <span class="mini" style="padding: 0 4px">История, заметки и деньги сохранятся. Клиента можно вернуть в работу в любой момент.</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ workOpen }}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="scrim" style="z-index: 30" aria-label="Закрыть" onClick="{{ workClose }}"></button>
+    <div class="sheet" role="dialog" aria-label="Рабочие часы и отпуск" style="max-height: 92%; overflow-y: auto; box-sizing: border-box">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 0">
+        <span class="h2" style="font-size: 21px">Рабочие часы и отпуск</span>
+        <button type="button" class="ibtn" aria-label="Закрыть" onClick="{{ workClose }}" style="width: 40px; height: 40px; border-radius: 12px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <span class="lbl" style="padding: 0 4px">Рабочие дни</span>
+      <div style="display: flex; gap: 6px">
+        <sc-for list="{{ wDays }}" as="wd" hint-placeholder-count="7">
+          <button type="button" class="opt sm" aria-pressed="{{ wd.on }}" aria-label="Рабочий день: {{ wd.full }}" onClick="{{ wd.pick }}" style="flex: 1; min-width: 0; padding: 0">{{ wd.name }}</button>
+        </sc-for>
+      </div>
+      <span class="lbl" style="padding: 8px 4px 0">Сколько длится сессия</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ wDurs }}" as="wu" hint-placeholder-count="5">
+          <button type="button" class="opt sm" aria-pressed="{{ wu.on }}" onClick="{{ wu.pick }}">{{ wu.name }}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <div class="field" style="flex: 1; min-width: 0; min-height: 48px"><input enterkeyhint="done" id="wdur" type="text" inputmode="numeric" aria-label="Своя длительность сессии в минутах" placeholder="Своя, в минутах: например 55" autocomplete="off" style="font-size: 15px"></div>
+        <button type="button" class="btn sec" onClick="{{ wDurSet }}" style="min-height: 48px; font-size: 14px; padding: 0 16px">Задать</button>
+      </div>
+      <span class="mini" style="padding: 0 4px">Для новых записей. Уже сделанные записи сохранят свою длительность; при записи её можно поменять.</span>
+
+      <span class="lbl" style="padding: 8px 4px 0">Часы приёма</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ wSlots }}" as="ws" hint-placeholder-count="6">
+          <span class="pill"><span class="opt" style="cursor: default">{{ ws.t }}</span><button type="button" class="x" aria-label="Убрать время {{ ws.t }}" onClick="{{ ws.del }}">✕</button></span>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <div class="field" style="flex: 1; min-width: 0; min-height: 48px"><input enterkeyhint="done" id="wslot" type="time" aria-label="Добавить время приёма" style="font-size: 15px"></div>
+        <button type="button" class="btn sec" onClick="{{ wSlotAdd }}" style="min-height: 48px; font-size: 14px; padding: 0 16px">Добавить</button>
+      </div>
+      <span class="lbl" style="padding: 8px 4px 0">Отпуск и выходные даты</span>
+      <sc-for list="{{ wVacs }}" as="wv" hint-placeholder-count="1">
+        <div class="card" style="padding: 10px 8px 10px 14px; display: flex; align-items: center; gap: 8px">
+          <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700">🏖 {{ wv.t }}</span>
+          <button type="button" class="ibtn" aria-label="Удалить отпуск {{ wv.t }}" onClick="{{ wv.del }}" style="width: 36px; height: 36px; border-radius: 10px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+      </sc-for>
+      <div style="display: flex; gap: 8px">
+        <div class="field" style="flex: 1; min-width: 0; min-height: 48px; flex-direction: column; align-items: stretch; justify-content: center; gap: 0"><span class="mini">С</span><input id="vfrom" type="date" aria-label="Отпуск с" style="font-size: 15px"></div>
+        <div class="field" style="flex: 1; min-width: 0; min-height: 48px; flex-direction: column; align-items: stretch; justify-content: center; gap: 0"><span class="mini">По</span><input id="vto" type="date" aria-label="Отпуск по" style="font-size: 15px"></div>
+      </div>
+      <button type="button" class="btn sec" onClick="{{ wVacAdd }}">Добавить отпуск</button>
+      <sc-if value="{{ wHasMsg }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 13.5px; font-weight: 600; line-height: 1.45; padding: 0 4px; color: {{ wMsgColor }}">{{ wMsg }}</span>
+      </sc-if>
+      <sc-if value="{{ wHasClash }}" hint-placeholder-val="{{ false }}">
+        <div class="tile" style="background: var(--y); color: var(--yt); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 14px; font-weight: 700; line-height: 1.4">{{ wClashTitle }}</span>
+          <sc-for list="{{ wClash }}" as="wc" hint-placeholder-count="2">
+            <span style="font-size: 13.5px; font-weight: 600">{{ wc }}</span>
+          </sc-for>
+          <button type="button" class="btn sec" onClick="{{ wClashCancel }}" style="min-height: 42px; font-size: 14px">{{ wClashBtn }}</button>
+        </div>
+      </sc-if>
+      <span class="mini" style="padding: 0 4px">В выходные и в отпуск свободное время не показывается, а записи постоянных клиентов на эти дни не создаются.</span>
     </div>
   </sc-if>
 
@@ -1652,6 +1874,20 @@ button{-webkit-tap-highlight-color:transparent}
       <div class="field"><input enterkeyhint="done" id="bkp1" type="password" aria-label="Пароль для копии" placeholder="Придумайте пароль" autocomplete="new-password"></div>
       <div class="field"><input enterkeyhint="done" id="bkp2" type="password" aria-label="Повторите пароль" placeholder="Повторите пароль" autocomplete="new-password"></div>
       <button type="button" class="btn pri" disabled="{{ bkBusy }}" onClick="{{ bkExport }}">Сохранить копию</button>
+
+      <span class="lbl" style="padding: 12px 4px 0">Автокопия раз в неделю</span>
+      <span class="muted" style="font-size: 13.5px; line-height: 1.45; padding: 0 4px">{{ abkStatus }}</span>
+      <sc-if value="{{ abkCanOn }}" hint-placeholder-val="{{ false }}">
+        <div class="field"><input enterkeyhint="done" id="abp1" type="password" aria-label="Пароль для автокопий" placeholder="Пароль для автокопий" autocomplete="new-password"></div>
+        <div class="field"><input enterkeyhint="done" id="abp2" type="password" aria-label="Повторите пароль для автокопий" placeholder="Повторите пароль" autocomplete="new-password"></div>
+        <button type="button" class="btn sec" disabled="{{ bkBusy }}" onClick="{{ abkOn }}">Включить автокопию</button>
+      </sc-if>
+      <sc-if value="{{ abkIsOn }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 8px">
+          <button type="button" class="btn sec" disabled="{{ bkBusy }}" onClick="{{ abkNow }}" style="flex: 1; font-size: 14px">Сделать сейчас</button>
+          <button type="button" class="btn sec" onClick="{{ abkOff }}" style="flex: 1; font-size: 14px; color: var(--c)">Выключить</button>
+        </div>
+      </sc-if>
 
       <span class="lbl" style="padding: 12px 4px 0">Восстановить из файла</span>
       <label class="btn sec" style="cursor: pointer">
@@ -1796,6 +2032,7 @@ function psyLockShow() {
     + '<div class="lk-dots" aria-hidden="true"></div>'
     + '<div class="lk-pad">' + keys.map((k) => (k ? '<button type="button" data-k="' + k + '" aria-label="' + (k === '⌫' ? 'Стереть' : k) + '">' + k + '</button>' : '<span></span>')).join('') + '</div>'
     + '<button type="button" class="lk-ok" data-k="ok">Войти</button>'
+    + (psyBioOn() ? '<button type="button" class="lk-bio" data-k="bio">👆 Войти по отпечатку</button>' : '')
     + '<button type="button" class="lk-forgot" data-k="forgot">Забыли пароль?</button></div>';
   document.body.appendChild(box);
   const root = document.getElementById('root');
@@ -1810,20 +2047,34 @@ function psyLockShow() {
   const dots = box.querySelector('.lk-dots');
   const draw = () => { dots.innerHTML = val ? Array.from(val).map(() => '<i></i>').join('') : '<span>·&nbsp;·&nbsp;·&nbsp;·</span>'; };
   draw();
+  const unlock = () => {
+    psyLockOn = false;
+    box.remove();
+    if (root) root.inert = false;
+    const t2 = document.getElementById('psy-ter');
+    if (t2) t2.inert = false;
+  };
+  let bioBusy = false;
+  const tryBio = async () => {
+    if (bioBusy || !psyBioOn()) return;
+    bioBusy = true;
+    try {
+      await psyPlugin('Biometric').auth({ title: 'Вход в PsyNote', subtitle: 'Приложите палец к сканеру', cancel: 'Ввести пароль' });
+      if (document.body.contains(box)) unlock();
+    } catch (e) {
+      const c = e && e.code;
+      if (c === 'lockout') msg.textContent = 'Слишком много попыток по отпечатку. Введите пароль.';
+      else if (c !== 'cancel') msg.textContent = 'Отпечаток не сработал — введите пароль';
+    }
+    bioBusy = false;
+  };
   const tryIt = async () => {
     if (busy || !val) return;
     if (Date.now() < waitUntil) { msg.textContent = 'Подождите ' + Math.ceil((waitUntil - Date.now()) / 1000) + ' с'; return; }
     busy = true;
     const ok = await psyPinCheck(val);
     busy = false;
-    if (ok) {
-      psyLockOn = false;
-      box.remove();
-      if (root) root.inert = false;
-      const t2 = document.getElementById('psy-ter');
-      if (t2) t2.inert = false;
-      return;
-    }
+    if (ok) { unlock(); return; }
     fails += 1;
     val = '';
     draw();
@@ -1838,6 +2089,7 @@ function psyLockShow() {
     if (!b) return;
     const k = b.getAttribute('data-k');
     if (k === 'ok') { tryIt(); return; }
+    if (k === 'bio') { tryBio(); return; }
     if (k === 'forgot') { psyLockForgot(box); return; }
     if (k === 'wipe') { psyLockWipe(box); return; }
     if (k === '⌫') val = val.slice(0, -1);
@@ -1852,6 +2104,46 @@ function psyLockShow() {
     else if (ev.key === 'Backspace') { val = val.slice(0, -1); draw(); }
     else if (ev.key === 'Enter') tryIt();
   });
+  if (psyBioOn() && !document.hidden) setTimeout(tryBio, 350);
+}
+// Вход по отпечатку: включается в «Пароль на вход», работает только вместе с паролем (пароль — запасной путь).
+const PSY_BIO_KEY = 'psy-bio';
+function psyBioOn() { try { return psyIsNative && !!psyPinGet() && localStorage.getItem(PSY_BIO_KEY) === '1'; } catch (e) { return false; } }
+async function psyBioCheck() {
+  if (!psyIsNative) return { available: false, reason: 'web' };
+  try { return await psyPlugin('Biometric').check(); } catch (e) { return { available: false, reason: 'unsupported' }; }
+}
+async function psyBioSet(on) {
+  if (!on) { try { localStorage.removeItem(PSY_BIO_KEY); } catch (e) {} if (psyPrefs) { try { await psyPrefs.remove({ key: PSY_BIO_KEY }); } catch (e) {} } return; }
+  psyLsSet(PSY_BIO_KEY, '1');
+}
+
+// ---------- Автокопия ----------
+// psy-abk: { on, p (пароль копий), last (мс), place, err }. В приложении Android — тихо раз в 7 дней
+// в «Загрузки/PsyNote» (последние 4 файла). В веб-версии только напоминание на «Сегодня».
+const PSY_ABK_KEY = 'psy-abk';
+const PSY_ABK_EVERY = 7 * 864e5;
+function psyAbkGet() { try { return JSON.parse(localStorage.getItem(PSY_ABK_KEY) || 'null') || {}; } catch (e) { return {}; } }
+function psyAbkPut(o) { psyLsSet(PSY_ABK_KEY, JSON.stringify(o)); }
+function psyBackupPayload() {
+  return JSON.stringify({ data: JSON.parse(localStorage.getItem('psy-data') || '{}'), theme: localStorage.getItem('psy-theme'), ter: localStorage.getItem(PSY_TER_KEY), savedAt: new Date().toISOString() });
+}
+function psyDateName(d) { const p = (n) => (n < 10 ? '0' + n : '' + n); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+async function psyAutoBackupRun(force) {
+  const o = psyAbkGet();
+  if (!psyIsNative || !o.on || !o.p) return null;
+  if (!force && o.last && Date.now() - o.last < PSY_ABK_EVERY) return null;
+  if (!localStorage.getItem('psy-data')) return null;
+  try {
+    const text = await psyEncrypt(psyBackupPayload(), o.p);
+    const r = await psyPlugin('AutoBackup').save({ name: 'psynote-avtokopiya-' + psyDateName(new Date()) + '.json', text: text, keep: 4 });
+    const n = Object.assign(psyAbkGet(), { last: Date.now(), place: r.place || '', err: '' });
+    psyAbkPut(n);
+    return n;
+  } catch (e) {
+    psyAbkPut(Object.assign(psyAbkGet(), { err: String((e && e.message) || e || 'ошибка') }));
+    throw e;
+  }
 }
 function psyLockForgot(box) {
   const m = box.querySelector('.lk-m');
@@ -1864,7 +2156,7 @@ function psyLockForgot(box) {
 async function psyLockWipe(box) {
   const f = box.querySelector('.lk-forgot');
   if (!f.dataset.armed) { f.dataset.armed = '1'; f.textContent = 'Точно удалить все записи? Нажмите ещё раз'; return; }
-  for (const k of ['psy-data', PSY_TER_KEY, PSY_PIN_KEY]) {
+  for (const k of ['psy-data', PSY_TER_KEY, PSY_PIN_KEY, PSY_BIO_KEY]) {
     try { localStorage.removeItem(k); } catch (e) {}
     if (psyPrefs) { try { await psyPrefs.remove({ key: k }); } catch (e) {} }
   }
@@ -1879,7 +2171,7 @@ function psyLockWatch() {
 
 async function psyRestoreFromPrefs() {
   if (!psyPrefs) return;
-  for (const k of ['psy-data', 'psy-theme', 'psy-license', 'psy-trial', 'psy-trial-days', 'psy-lastseen', 'psy-devid', PSY_TER_KEY, PSY_PIN_KEY]) {
+  for (const k of ['psy-data', 'psy-theme', 'psy-license', 'psy-trial', 'psy-trial-days', 'psy-lastseen', 'psy-devid', PSY_TER_KEY, PSY_PIN_KEY, PSY_BIO_KEY, PSY_ABK_KEY, 'psy-bk-last']) {
     try {
       const r = await psyPrefs.get({ key: k });
       const ls = localStorage.getItem(k);
@@ -2129,9 +2421,44 @@ class Component extends DCLogic {
   async pinOff() {
     if (!(await psyPinCheck(this.bkVal('pin0')))) { this.setState({ pinMsg: 'Введите текущий пароль, чтобы выключить его', pinErr: true }); return; }
     await psyPinSet('');
+    await psyBioSet(false);
     const el = document.getElementById('pin0');
     if (el) el.value = '';
     this.setState({ pinMsg: 'Пароль выключен', pinErr: false });
+  }
+  async bioToggle() {
+    if (psyBioOn()) { await psyBioSet(false); this.setState({ pinMsg: 'Вход по отпечатку выключен', pinErr: false }); return; }
+    const c = await psyBioCheck();
+    if (!c.available) { this.setState({ bioAvail: false, bioReason: c.reason, pinMsg: 'Отпечаток недоступен на этом телефоне', pinErr: true }); return; }
+    try {
+      await psyPlugin('Biometric').auth({ title: 'Включить вход по отпечатку', subtitle: 'Приложите палец к сканеру', cancel: 'Отмена' });
+      await psyBioSet(true);
+      this.setState({ pinMsg: 'Готово: можно входить по отпечатку или по паролю', pinErr: false });
+    } catch (e) {
+      if (!(e && e.code === 'cancel')) this.setState({ pinMsg: 'Отпечаток не подтверждён', pinErr: true });
+    }
+  }
+  async abkOn() {
+    const p1 = this.bkVal('abp1');
+    const p2 = this.bkVal('abp2');
+    if (p1.length < 4) { this.setState({ bkMsg: 'Пароль для автокопий — минимум 4 символа', bkErr: true }); return; }
+    if (p1 !== p2) { this.setState({ bkMsg: 'Пароли автокопий не совпадают', bkErr: true }); return; }
+    psyAbkPut(Object.assign(psyAbkGet(), { on: true, p: p1, last: 0, err: '' }));
+    ['abp1', 'abp2'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+    await this.abkNow();
+  }
+  async abkNow() {
+    this.setState({ bkBusy: true, bkMsg: 'Сохраняю автокопию…', bkErr: false });
+    try {
+      const o = await psyAutoBackupRun(true);
+      this.setState({ bkBusy: false, bkErr: false, bkMsg: o ? 'Автокопия сохранена в «' + o.place + '». Запомните пароль автокопий.' : '' });
+    } catch (e) {
+      this.setState({ bkBusy: false, bkErr: true, bkMsg: 'Не получилось сохранить автокопию' });
+    }
+  }
+  abkOff() {
+    psyAbkPut({ on: false, last: psyAbkGet().last || 0 });
+    this.setState({ bkMsg: 'Автокопия выключена. Уже сохранённые файлы остались в папке.', bkErr: false });
   }
   async bkExport() {
     const p1 = this.bkVal('bkp1');
@@ -2140,12 +2467,10 @@ class Component extends DCLogic {
     if (p1 !== p2) { this.setState({ bkMsg: 'Пароли не совпадают', bkErr: true }); return; }
     this.setState({ bkBusy: true, bkMsg: 'Шифрую копию…', bkErr: false });
     try {
-      const payload = JSON.stringify({ data: JSON.parse(localStorage.getItem('psy-data') || '{}'), theme: localStorage.getItem('psy-theme'), ter: localStorage.getItem(PSY_TER_KEY), savedAt: new Date().toISOString() });
-      const text = await psyEncrypt(payload, p1);
-      const d = new Date();
-      const p = (n) => (n < 10 ? '0' + n : '' + n);
-      const name = 'psynote-kopiya-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '.json';
+      const text = await psyEncrypt(psyBackupPayload(), p1);
+      const name = 'psynote-kopiya-' + psyDateName(new Date()) + '.json';
       await psySaveFile(name, text);
+      psyLsSet('psy-bk-last', String(Date.now()));
       ['bkp1', 'bkp2'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
       this.setState({ bkBusy: false, bkMsg: 'Копия готова: ' + name + '. Запомните пароль — без него копию не открыть.', bkErr: false });
     } catch (e) {
@@ -2203,6 +2528,8 @@ class Component extends DCLogic {
     if (s.qz) { this.setState({ qz: null }); return true; }
     if (s.crOpen) { this.setState({ crOpen: false }); return true; }
     if (s.pinOpen) { this.setState({ pinOpen: false, pinMsg: '' }); return true; }
+    if (s.archOpen) { this.setState({ archOpen: false }); return true; }
+    if (s.workOpen) { this.setState({ workOpen: false, wMsg: '', wClashIds: null }); return true; }
     if (s.licOpen) { this.setState({ licOpen: false, licMsg: '' }); return true; }
     if (s.hAdd) { this.setState({ hAdd: false }); return true; }
     if (s.hmode === 'home') { if (screen === 'hst') { this.setState({ screen: 'h', dir: 'sr' }); return true; } return false; }
@@ -2219,7 +2546,7 @@ class Component extends DCLogic {
       try { this._saved = JSON.parse(window.localStorage.getItem('psy-data') || '{}') || {}; } catch (e) { this._saved = {}; }
     }
     const s = Object.assign({}, this._saved, this.state || {});
-    const KEYS = ['clients', 'sessions', 'nid', 'exp', 'rate', 'base', 'slots', 'services', 'dnotes', 'hmode', 'hexp', 'hbudget', 'sup', 'supTopics', 'crisisOwn'];
+    const KEYS = ['clients', 'sessions', 'nid', 'exp', 'rate', 'base', 'slots', 'services', 'dnotes', 'hmode', 'hexp', 'hbudget', 'sup', 'supTopics', 'crisisOwn', 'work', 'diary'];
     const set = (p) => {
       this.setState(p);
       try {
@@ -2358,7 +2685,26 @@ class Component extends DCLogic {
       exps = nx;
       dirty = true;
     }
+    // ---------- Рабочие дни и отпуск ----------
+    // s.work = { days: рабочие дни недели (как getDay: 0 — вс), vac: [{ id, from, to }] }. Без настройки — каждый день рабочий.
+    const WORK = s.work || {};
+    const workDays = Array.isArray(WORK.days) ? WORK.days : [0, 1, 2, 3, 4, 5, 6];
+    const vacs = (WORK.vac || []).filter((v) => v && v.from && v.to).slice().sort((a, b) => (a.from < b.from ? -1 : 1));
+    const dmKey = (k) => +String(k).slice(8, 10) + ' ' + MG[+String(k).slice(5, 7) - 1];
+    // Длительность сессии по умолчанию (мин); у записи может быть своя — session.dur.
+    const DUR = Math.max(10, Math.min(240, parseInt(WORK.dur, 10) || 50));
+    const DUR_OPTS = [30, 45, 50, 60, 90];
+    const rangeLbl = (a, b) => (a === b ? dmKey(a) : (a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8, 10) + '–' + dmKey(b) : dmKey(a) + ' – ' + dmKey(b)));
+    const vacOf = (key) => vacs.filter((v) => key >= v.from && key <= v.to)[0] || null;
+    const offOf = (key) => {
+      const v = vacOf(key);
+      if (v) return 'Отпуск до ' + dmKey(v.to);
+      if (workDays.indexOf(parseKey(key).getDay()) < 0) return 'Выходной день';
+      return '';
+    };
+
     // Еженедельные записи: продлеваем каждую серию на HORIZON дней вперёд (столько же можно листать при записи).
+    // В отпуск запись создаётся сразу отменённой (cx), чтобы серия шла дальше.
     const HORIZON = 62;
     const lastOf = {};
     sessions.forEach((x) => {
@@ -2368,11 +2714,15 @@ class Component extends DCLogic {
     const added = [];
     Object.keys(lastOf).forEach((k) => {
       const x = lastOf[k];
-      if (!x.rep || !cmap[x.cid]) return;
+      if (!x.rep || !cmap[x.cid] || cmap[x.cid].arch) return;
       let i = diffOf(x.date) + 7;
       while (i < 0) i += 7;
       for (; i <= HORIZON; i += 7) {
-        added.push({ id: nidNow, sid: x.sid || x.id, cid: x.cid, date: keyOf(dAt(i)), t: x.t, price: x.price, pay: x.pay || 'cash', svc: x.svc || null, paid: false, rep: true });
+        const dk = keyOf(dAt(i));
+        const nx = { id: nidNow, sid: x.sid || x.id, cid: x.cid, date: dk, t: x.t, price: x.price, pay: x.pay || 'cash', svc: x.svc || null, paid: false, rep: true };
+        if (vacOf(dk)) nx.cx = true;
+        if (x.dur) nx.dur = x.dur;
+        added.push(nx);
         nidNow += 1;
       }
     });
@@ -2386,8 +2736,9 @@ class Component extends DCLogic {
       const st = toMin(x.t);
       const day = diffOf(x.date);
       const abs = day * 1440 + st;
-      const status = nowMin >= abs + 50 ? 'done' : (nowMin >= abs ? 'now' : 'later');
-      return Object.assign({}, x, { day: day, st: st, abs: abs, status: status, client: cmap[x.cid] });
+      const dur = +x.dur || DUR;
+      const status = nowMin >= abs + dur ? 'done' : (nowMin >= abs ? 'now' : 'later');
+      return Object.assign({}, x, { day: day, st: st, abs: abs, dur: dur, status: status, client: cmap[x.cid] });
     }).sort((a, b) => a.abs - b.abs);
     const nextS = enriched.filter((e) => e.status !== 'done' && !e.ns)[0];
     const nameOf = (e) => (e.client ? e.client.name : '—');
@@ -2427,7 +2778,7 @@ class Component extends DCLogic {
     const screen0 = s.screen || (homeMode ? 'h' : 'today');
     const screen = homeMode ? (HSCREENS.indexOf(screen0) >= 0 ? screen0 : 'h') : (HSCREENS.indexOf(screen0) >= 0 ? 'today' : screen0);
     const sd = s.day >= 0 && s.day <= HORIZON ? s.day : 0;
-    const rank = { h: 0, hst: 1, today: 0, cal: 0.5, clients: 1, client: 1.5, money: 2, time: 3, new: 10 };
+    const rank = { h: 0, hst: 1, today: 0, cal: 0.5, clients: 1, client: 1.5, money: 2, time: 3, diary: 4, new: 10 };
     // Полоса из 7 дней; неделя = блок по 7 дней начиная с сегодня.
     const wkLabel = (w) => { const a = dinfo(w * 7); const b = dinfo(w * 7 + 6); return (a.mon === b.mon ? a.n : a.dm) + ' – ' + b.dm + (w === 0 ? ' · эта неделя' : ''); };
     const wkNav = (cur, setDay) => {
@@ -2436,7 +2787,7 @@ class Component extends DCLogic {
     };
     const go = (sc, extra) => set(Object.assign({ screen: sc, themeOpen: false, dir: rank[sc] >= rank[screen] ? 'sl' : 'sr' }, extra || {}));
     const openClient = (id) => go('client', { sel: id, noteText: '', ctab: 'hist', nflt: null });
-    const openNew = (patch) => go('new', Object.assign({ nc: null, ncu: '', nd: sd, nt: null, np: '80', npay: 'cash', nrep: false, nsv: null, svArm: null, svcNew: '', nmode: null, ed: null, nfrom: screen === 'new' ? (s.nfrom || 'today') : screen }, patch || {}));
+    const openNew = (patch) => go('new', Object.assign({ nc: null, ncu: '', nd: sd, nt: null, np: '80', npay: 'cash', nrep: false, nsv: null, svArm: null, svcNew: '', nmode: null, ndur: null, ed: null, nfrom: screen === 'new' ? (s.nfrom || 'today') : screen }, patch || {}));
     const nFrom = ['today', 'clients', 'client', 'cal'].indexOf(s.nfrom) >= 0 ? s.nfrom : 'today';
     const leaveNew = () => go(nFrom, { ed: null });
 
@@ -2447,9 +2798,10 @@ class Component extends DCLogic {
     let heroSub = 'Добавьте запись кнопкой «+»';
     if (nextS && nextS.status === 'now') {
       heroLabel = 'Сейчас идёт сессия';
-      heroBig = 'ещё ' + fmtDur(nextS.st + 50 - nowMin);
+      const endM = nextS.st + nextS.dur;
+      heroBig = 'ещё ' + fmtDur(endM - nowMin);
       heroName = nameOf(nextS);
-      heroSub = 'До ' + pad(Math.floor((nextS.st + 50) / 60)) + ':' + pad((nextS.st + 50) % 60) + ' · ' + modeOf(nextS);
+      heroSub = 'До ' + pad(Math.floor(endM / 60) % 24) + ':' + pad(endM % 60) + ' · ' + modeOf(nextS);
     } else if (nextS) {
       heroBig = fmtDur(nextS.abs - nowMin);
       heroName = nameOf(nextS);
@@ -2480,6 +2832,7 @@ class Component extends DCLogic {
       }
       return {
         time: e.t,
+        dur: e.dur + ' мин',
         name: nameOf(e),
         mode: modeOf(e) + (e.svc ? ' · ' + e.svc : '') + (e.rep ? ' · постоянный' : '') + ((e.tech || []).length ? ' · 🧩 ' + e.tech.length + ' ' + plural(e.tech.length, ['техника', 'техники', 'техник']) : ''),
         cls: cls,
@@ -2494,14 +2847,18 @@ class Component extends DCLogic {
       pay: () => set({ sessions: sessions.map((x) => (x.id === e.id ? Object.assign({}, x, { paid: true }) : x)) })
     }));
     const receivedN = daySess.filter((e) => e.paid).reduce((a, e) => a + incOf(e), 0) + pkgIncome((p) => p.date === dinfo(sd).key);
-    const taken = daySess.map((e) => e.t);
-    const freeSlots = SLOTS.filter((t) => taken.indexOf(t) < 0 && (sd > 0 || toMin(t) > nowMin)).map((t) => ({
+    // Окно занято, если пересекается с любой записью этого дня (с учётом длительности).
+    const overlaps = (t, d, list) => { const a = toMin(t); return list.some((e) => a < e.st + e.dur && e.st < a + d); };
+    const sdOff = offOf(dinfo(sd).key);
+    const freeSlots = sdOff ? [] : SLOTS.filter((t) => !overlaps(t, DUR, daySess) && (sd > 0 || toMin(t) > nowMin)).map((t) => ({
       t: t,
       pick: () => openNew({ nd: sd, nt: t })
     }));
+    const freeText = sdOff ? sdOff + ' — свободное время не показываем. Изменить: ⚙ → «Рабочие часы и отпуск».' : 'Свободных окон на этот день нет.';
     const sdW = Math.floor(sd / 7) * 7;
-    const dayItems = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = dinfo(sdW + i); return { wd: d.wd, n: d.n, on: sdW + i === sd, pick: () => set({ day: sdW + i }) }; });
-    const dayHoursN = Math.round(daySessA.length * 50 / 60 * 10) / 10;
+    const dayItems = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = dinfo(sdW + i); return { wd: d.wd, n: d.n, on: sdW + i === sd, cls: offOf(d.key) ? 'off' : '', pick: () => set({ day: sdW + i }) }; });
+    const minsOf = (list) => list.reduce((a, e) => a + e.dur, 0);
+    const dayHoursN = Math.round(minsOf(daySessA) / 60 * 10) / 10;
 
     // ---------- Клиенты ----------
     const cstats = (c) => {
@@ -2523,9 +2880,10 @@ class Component extends DCLogic {
         id: c.id,
         name: c.name,
         debt: st.debt,
-        sub: st.up ? dinfo(st.up.day).short.split(',')[0] + ', ' + st.up.t : 'Пока не записан(а)',
+        arch: !!c.arch,
+        sub: c.arch ? 'Терапия завершена ' + dmKey(c.arch.date) : (st.up ? dinfo(st.up.day).short.split(',')[0] + ', ' + st.up.t : 'Пока не записан(а)'),
         ccls: st.debt > 0 ? 'wait' : 'info',
-        chip: st.debt > 0 ? (isF(c.name) ? 'Должна ' : 'Должен ') + fmt(st.debt) + ' BYN' : st.meetings + ' ' + plural(st.meetings, ['встреча', 'встречи', 'встреч']),
+        chip: st.debt > 0 ? (isF(c.name) ? 'Должна ' : 'Должен ') + fmt(st.debt) + ' BYN' : (c.arch ? 'Архив · ' : '') + st.meetings + ' ' + plural(st.meetings, ['встреча', 'встречи', 'встреч']),
         open: () => openClient(c.id),
         armed: s.carm === c.id,
         notArmed: s.carm !== c.id,
@@ -2536,12 +2894,47 @@ class Component extends DCLogic {
       };
     });
     const debtCount = allRows.filter((r) => r.debt > 0).length;
-    const clientRows = allRows.filter((r) => (cf === 'all' || r.debt > 0) && (!q.trim() || r.name.toLowerCase().indexOf(q.trim().toLowerCase()) >= 0));
-    const filters = [{ key: 'all', name: 'Все · ' + allRows.length }, { key: 'debt', name: 'Должны · ' + debtCount }].map((f) => ({
+    const archCount = allRows.filter((r) => r.arch).length;
+    const qq = q.trim().toLowerCase();
+    // В «Все» архивных не показываем, но при поиске по имени находим и их.
+    const clientRows = allRows.filter((r) => (cf === 'debt' ? r.debt > 0 : (cf === 'arch' ? r.arch : (!r.arch || !!qq))) && (!qq || r.name.toLowerCase().indexOf(qq) >= 0));
+    const filters = [{ key: 'all', name: 'Все · ' + (allRows.length - archCount) }, { key: 'debt', name: 'Должны · ' + debtCount }].concat(archCount ? [{ key: 'arch', name: 'Архив · ' + archCount }] : []).map((f) => ({
       name: f.name,
       on: f.key === cf,
       pick: () => set({ cf: f.key })
     }));
+
+    // ---------- Поиск по заметкам ----------
+    // Запрос клиента, заметки в карточке и заметки о сессиях; от 3 букв.
+    const NOTE_LBL = { did: 'Что делали', obs: 'Наблюдения', hw: 'Домашнее задание', plan: 'План' };
+    const found = [];
+    if (qq.length >= 3) {
+      const cut = (txt) => {
+        const t = String(txt || '').replace(/\s+/g, ' ').trim();
+        const i = t.toLowerCase().indexOf(qq);
+        if (i < 0) return null;
+        const a0 = Math.max(0, i - 50);
+        const c1 = Math.min(t.length, i + qq.length + 80);
+        return { a: (a0 > 0 ? '…' : '') + t.slice(a0, i), b: t.slice(i, i + qq.length), c: t.slice(i + qq.length, c1) + (c1 < t.length ? '…' : '') };
+      };
+      clients.forEach((c) => {
+        const tag = c.arch ? ' · архив' : '';
+        const r1 = cut(c.req);
+        if (r1) found.push(Object.assign({ name: c.name, where: 'Запрос' + tag, k: '9999', open: () => openClient(c.id) }, r1));
+        (c.notes || []).forEach((n) => {
+          const r2 = cut(n.t);
+          if (r2) found.push(Object.assign({ name: c.name, where: 'Заметка · ' + dmKey(n.date) + tag, k: n.date, open: () => go('client', { sel: c.id, ctab: 'notes', noteText: '', nflt: null }) }, r2));
+        });
+      });
+      enriched.forEach((e) => {
+        if (!e.note || !e.client) return;
+        Object.keys(NOTE_LBL).forEach((f) => {
+          const r3 = cut(e.note[f]);
+          if (r3) found.push(Object.assign({ name: e.client.name, where: dmKey(e.date) + ' · ' + NOTE_LBL[f], k: e.date, open: () => set({ act: e.id, actArm: false }) }, r3));
+        });
+      });
+      found.sort((a, b) => (a.k < b.k ? 1 : (a.k > b.k ? -1 : 0)));
+    }
 
     // ---------- Карточка клиента ----------
     const sel = cmap[s.sel] || clients[0] || { id: '', name: '', contact: '', mode: 'Онлайн', past: { count: 0, received: 0, debt: 0, last: [] }, notes: [] };
@@ -2708,9 +3101,10 @@ class Component extends DCLogic {
     const nmode = s.nmode || (s.nc && cmap[s.nc] && cmap[s.nc].mode) || 'Онлайн';
     const SERVICES = s.services || [];
     const nsv = s.nsv || null;
-    const takenN = enriched.filter((e) => e.day === nd && e.id !== s.ed).map((e) => e.t);
+    const ndur = Math.max(10, Math.min(240, parseInt(s.ndur, 10) || DUR));
+    const takenN = enriched.filter((e) => e.day === nd && e.id !== s.ed && !e.ns);
     const nTimes = SLOTS.map((t) => {
-      const isTaken = takenN.indexOf(t) >= 0 || (nd === 0 && toMin(t) <= nowMin);
+      const isTaken = overlaps(t, ndur, takenN) || (nd === 0 && toMin(t) <= nowMin);
       return { t: t, taken: isTaken, on: !isTaken && t === nt, pick: () => set({ nt: t }), del: () => set({ slots: SLOTS.filter((x) => x !== t), nt: nt === t ? null : nt }) };
     });
     const nNoSlots = nTimes.every((x) => x.taken);
@@ -2740,8 +3134,8 @@ class Component extends DCLogic {
       const editing = s.ed ? sessions.filter((x) => x.id === s.ed)[0] : null;
       const dateN = keyOf(dAt(nd));
       const sess = editing
-        ? Object.assign({}, editing, { cid: cid, date: dateN, t: nt, price: num(np), pay: npay, svc: nsv, mode: nmode, rep: nrep }, nrep && !editing.sid ? { sid: editing.id } : {})
-        : { id: nid, sid: nid, cid: cid, date: dateN, t: nt, price: num(np), pay: npay, svc: nsv, mode: nmode, paid: false, rep: nrep };
+        ? Object.assign({}, editing, { cid: cid, date: dateN, t: nt, price: num(np), pay: npay, svc: nsv, mode: nmode, rep: nrep, dur: ndur }, nrep && !editing.sid ? { sid: editing.id } : {})
+        : { id: nid, sid: nid, cid: cid, date: dateN, t: nt, price: num(np), pay: npay, svc: nsv, mode: nmode, paid: false, rep: nrep, dur: ndur };
       if (!editing) nid += 1;
       let nextSessions = editing ? sessions.map((x) => (x.id === editing.id ? sess : x)) : sessions.concat([sess]);
       // Сняли «Постоянный клиент» с записи из серии — убираем будущие повторы этой серии.
@@ -2787,6 +3181,7 @@ class Component extends DCLogic {
       const done = enriched.filter((e) => e.status === 'done' && !e.ns && e.date.slice(0, 7) === key);
       return {
         sessions: done.length,
+        mins: minsOf(done),
         income: done.filter((e) => e.paid).reduce((a, e) => a + incOf(e), 0) + pkgIncome((p) => String(p.date).slice(0, 7) === key),
         wait: done.filter((e) => !e.paid).reduce((a, e) => a + e.price, 0)
       };
@@ -2805,7 +3200,7 @@ class Component extends DCLogic {
     const baseN = base === 'income' ? pd.income : Math.max(0, pd.income - expN);
     const taxN = Math.round(baseN * rate) / 100;
     const netN = pd.income - expN - taxN;
-    const mHoursN = Math.round(pd.sessions * 50 / 60 * 10) / 10;
+    const mHoursN = Math.round(pd.mins / 60 * 10) / 10;
     const perHourN = mHoursN ? Math.round(netN / mHoursN) : 0;
     const mtab = s.mtab || 'ov';
     const newName = s.newName || '';
@@ -2836,14 +3231,16 @@ class Component extends DCLogic {
     const tper = s.tper || 'week';
     const weekBars = DAYS.map((d, i) => ({
       d: d.wd,
-      s: enriched.filter((e) => e.day === i).length
+      s: enriched.filter((e) => e.day === i).length,
+      m: minsOf(enriched.filter((e) => e.day === i))
     }));
     const mDays = new Date(T0.getFullYear(), T0.getMonth() + 1, 0).getDate();
     const mRanges = [[1, 7], [8, 14], [15, 21], [22, 28]];
     if (mDays > 28) mRanges.push([29, mDays]);
     const monthBars = mRanges.map((r) => ({
       d: r[0] === r[1] ? String(r[0]) : r[0] + '–' + r[1],
-      s: enriched.filter((e) => !e.ns && e.date.slice(0, 7) === curMKey && +e.date.slice(8) >= r[0] && +e.date.slice(8) <= r[1]).length
+      s: enriched.filter((e) => !e.ns && e.date.slice(0, 7) === curMKey && +e.date.slice(8) >= r[0] && +e.date.slice(8) <= r[1]).length,
+      m: minsOf(enriched.filter((e) => !e.ns && e.date.slice(0, 7) === curMKey && +e.date.slice(8) >= r[0] && +e.date.slice(8) <= r[1]))
     }));
     let mHi = 0;
     monthBars.forEach((b, i) => { if (b.s > monthBars[mHi].s) mHi = i; });
@@ -2855,7 +3252,7 @@ class Component extends DCLogic {
     const td = tData[tper] || tData.week;
     const tTotal = td.bars.reduce((a, b) => a + b.s, 0);
     const tMax = Math.max(1, Math.max.apply(null, td.bars.map((b) => b.s)));
-    const tHoursN = Math.round(tTotal * 50 / 60 * 10) / 10;
+    const tHoursN = Math.round(td.bars.reduce((a, b) => a + b.m, 0) / 60 * 10) / 10;
 
     // ---------- Нагрузка психолога (оценки 1–5 после сессий) ----------
     const ldIn = (from, to) => enriched.filter((e) => !e.ns && e.load && e.day >= from && e.day <= to);
@@ -2910,12 +3307,14 @@ class Component extends DCLogic {
     const calCells = [];
     for (let i = 0; i < calLead; i++) calCells.push({ empty: true, day: false });
     let calCount = 0;
+    let calMins = 0;
     let calIncome = 0;
     for (let d = 1; d <= calDays; d++) {
       const key = calM + '-' + pad(d);
       const list = (byDate[key] || []).filter((e) => !e.ns);
       const n = list.length;
       calCount += n;
+      calMins += minsOf(list);
       calIncome += list.filter((e) => e.paid).reduce((a, e) => a + incOf(e), 0) + pkgIncome((p) => p.date === key);
       const off = diffOf(key);
       calCells.push({
@@ -2946,7 +3345,7 @@ class Component extends DCLogic {
       else if (e.status === 'done') { cls = 'unpaid'; ccls = 'wait'; chip = 'Ждём оплаты'; }
       return {
         time: e.t,
-        wd: '50 мин',
+        wd: e.dur + ' мин',
         name: nameOf(e),
         sub: [modeOf(e), e.svc, fmt(e.price) + ' BYN', e.rep ? 'постоянный' : ''].filter(Boolean).join(' · '),
         cls: cls,
@@ -2962,7 +3361,7 @@ class Component extends DCLogic {
     clients.forEach((c) => (c.notes || []).forEach((n) => {
       if (n.date === calSelKey) calNotes.push({ isClient: true, canDel: false, name: c.name, t: n.t, open: () => go('client', { sel: c.id, ctab: 'notes', noteText: '' }), del: () => {} });
     }));
-    const hoursOf = (n) => (Math.round(n * 50 / 60 * 10) / 10).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+    const hoursOf = (mins) => (Math.round(mins / 60 * 10) / 10).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
 
     // ---------- Домашний режим: личные траты ----------
     const HCATS = [
@@ -3040,7 +3439,7 @@ class Component extends DCLogic {
     const hPct = hBudget ? Math.min(100, Math.round(hTotal / hBudget * 100)) : 0;
     const capM = (m) => MN[m].charAt(0).toUpperCase() + MN[m].slice(1);
     const MP = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
-    const order = ['today', 'clients', 'money', 'time'];    const swReset = () => {
+    const order = ['today', 'clients', 'money', 'time', 'diary'];    const swReset = () => {
       try {
         const el = this._root && this._root.querySelector('.scroll');
         if (el) { el.style.transition = 'transform .22s ease, opacity .22s ease'; el.style.transform = ''; el.style.opacity = ''; }
@@ -3071,7 +3470,7 @@ class Component extends DCLogic {
       const dy = ev.clientY - this._sy;
       this._sx = null;
       if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      if (s.themeOpen || s.act || s.bkOpen || s.licOpen || s.hAdd || s.qz || s.crOpen || s.pinOpen || psyLic.status === 'expired') return;
+      if (s.themeOpen || s.act || s.bkOpen || s.licOpen || s.hAdd || s.qz || s.crOpen || s.pinOpen || s.archOpen || s.workOpen || psyLic.status === 'expired') return;
       if (homeMode) { const hi = HSCREENS.indexOf(screen); const hj = dx < 0 ? hi + 1 : hi - 1; if (hj >= 0 && hj < HSCREENS.length) go(HSCREENS[hj]); return; }
       if (screen === 'new') { if (dx > 0) leaveNew(); return; }
       if (screen === 'cal') { set({ calM: mShift(calM, dx < 0 ? 1 : -1) }); return; }
@@ -3088,7 +3487,7 @@ class Component extends DCLogic {
     const pvBase = base === 'income' ? pv.income : Math.max(0, pv.income - pv.exp);
     const pvTax = Math.round(pvBase * rate) / 100;
     const pvNet = pv.income - pv.exp - pvTax;
-    const pvHours = Math.round(pv.sessions * 50 / 60 * 10) / 10;
+    const pvHours = Math.round(pv.mins / 60 * 10) / 10;
     const dlt = (a, b) => (b > 0 ? Math.round((a - b) / b * 100) : null);
     const dtxt = (d) => (d === null ? '—' : (d > 0 ? '+' : '') + d + '%');
     const mkRow = (name, a, b, unit) => {
@@ -3107,18 +3506,216 @@ class Component extends DCLogic {
     const incD = dlt(pd.income, pv.income);
     const pc = (v) => (pd.income > 0 ? Math.max(0, Math.min(100, Math.round(v / pd.income * 100))) : 0);
     const navOn = (sc) => (screen === sc || (sc === 'clients' && screen === 'client') || (sc === 'today' && screen === 'cal') ? 'on' : '');
+    const msDate = (ms) => { const d = new Date(ms); return d.getDate() + ' ' + MG[d.getMonth()]; };
+
+    // ---------- Завершение терапии (архив) ----------
+    // client.arch = { date, why, sum }. Будущие неоплаченные записи удаляются, постоянная запись останавливается.
+    const ARCH_WHY = ['Цель достигнута', 'Клиент решил закончить', 'Пропал, не выходит на связь', 'Направлен к другому специалисту', 'Другое'];
+    const archFuture = enriched.filter((e) => e.cid === sel.id && e.status === 'later' && !e.paid);
+    const archWhy = ARCH_WHY.indexOf(s.archWhy) >= 0 ? s.archWhy : ARCH_WHY[0];
+
+    // ---------- Рабочие часы и отпуск (лист настроек) ----------
+    const WD_ORDER = [1, 2, 3, 4, 5, 6, 0];
+    const setWork = (p, extra) => set(Object.assign({ work: Object.assign({}, WORK, p) }, extra || {}));
+    // Новая длительность по умолчанию: старым записям без своей длительности записываем прежнюю,
+    // чтобы часы за прошлые месяцы не пересчитались.
+    const setDur = (m) => {
+      if (m === DUR) return;
+      setWork({ dur: m }, { sessions: sessions.map((x) => (x.dur ? x : Object.assign({}, x, { dur: DUR }))), wMsg: 'Сессия теперь длится ' + m + ' мин', wErr: false });
+    };
+    const clashIds = s.wClashIds || [];
+    const clashList = enriched.filter((e) => clashIds.indexOf(e.id) >= 0 && e.status === 'later');
+
+    // ---------- Дневник психолога ----------
+    // s.diary: [{ id, date, ts, t, tag, mood 1–5 }]. Видит только сам психолог.
+    const DTAGS = ['После сессии', 'Рефлексия', 'Чувства', 'Идея', 'К супервизии', 'Обучение'];
+    const DMOODS = [{ v: 1, e: '😣', name: 'Очень тяжело' }, { v: 2, e: '😕', name: 'Тяжело' }, { v: 3, e: '😐', name: 'Нормально' }, { v: 4, e: '🙂', name: 'Хорошо' }, { v: 5, e: '😊', name: 'Отлично' }];
+    const moodE = (v) => (DMOODS.filter((m) => m.v === v)[0] || { e: '' }).e;
+    const diaryAll = (s.diary || []).slice().sort((a, b) => b.ts - a.ts);
+    const dflt = s.dflt || 'all';
+    const dq = s.dq || '';
+    const dqq = dq.trim().toLowerCase();
+    const dShown = diaryAll.filter((d) => (dflt === 'all' || d.tag === dflt) && (!dqq || String(d.t).toLowerCase().indexOf(dqq) >= 0));
+    const dGroups = [];
+    dShown.forEach((d) => {
+      const mk = String(d.date).slice(0, 7);
+      let g = dGroups[dGroups.length - 1];
+      if (!g || g.k !== mk) {
+        const m = +mk.slice(5, 7) - 1;
+        g = { k: mk, title: MN[m].charAt(0).toUpperCase() + MN[m].slice(1) + (+mk.slice(0, 4) !== T0.getFullYear() ? ' ' + mk.slice(0, 4) : ''), items: [] };
+        dGroups.push(g);
+      }
+      const tm = new Date(d.ts);
+      g.items.push({
+        when: dmKey(d.date) + ', ' + pad(tm.getHours()) + ':' + pad(tm.getMinutes()),
+        hasTag: !!d.tag,
+        tag: d.tag || '',
+        mood: moodE(d.mood),
+        t: d.t,
+        delTxt: s.dArm === d.id ? 'Удалить?' : '✕',
+        delSfx: s.dArm === d.id ? ' — нажмите ещё раз' : '',
+        del: () => { if (s.dArm !== d.id) { set({ dArm: d.id }); return; } set({ dArm: null, diary: (s.diary || []).filter((x) => x.id !== d.id) }); }
+      });
+    });
+    const dMonthN = diaryAll.filter((d) => String(d.date).slice(0, 7) === keyOf(T0).slice(0, 7)).length;
+    const dRecent = diaryAll.filter((d) => d.mood && Date.now() - d.ts < 14 * 864e5);
+    const dAvg = dRecent.length ? dRecent.reduce((a, d) => a + d.mood, 0) / dRecent.length : 0;
+    const usedTags = DTAGS.filter((t) => diaryAll.some((d) => d.tag === t));
+
+    // ---------- Отпечаток и автокопия ----------
+    const abk = psyAbkGet();
+    const bkLast = Math.max(+(localStorage.getItem('psy-bk-last') || 0), abk.last || 0);
+    const bkSnoozeTill = +(localStorage.getItem('psy-bk-snooze') || 0);
+    const bkNeed = !homeMode && clients.length > 0 && !(psyIsNative && abk.on) && Date.now() - bkLast > PSY_ABK_EVERY && Date.now() > bkSnoozeTill;
+    const BIO_WHY = { none_enrolled: 'На телефоне не добавлен отпечаток. Добавьте его в настройках Android → «Безопасность».', no_hardware: 'На этом телефоне нет сканера отпечатков.', hw_unavailable: 'Сканер отпечатков сейчас недоступен.', unsupported: 'Нужен Android 9 или новее.' };
+
+    const nv = {
+      cArch: !!sel.arch,
+      cNotArch: !sel.arch,
+      cArchTitle: sel.arch ? 'Терапия завершена ' + dmKey(sel.arch.date) + (sel.arch.why ? ' · ' + sel.arch.why : '') : '',
+      cArchHasSum: !!(sel.arch && String(sel.arch.sum || '').trim()),
+      cArchSum: sel.arch ? String(sel.arch.sum || '') : '',
+      unArch: () => patchClient(sel.id, () => ({ arch: undefined })),
+      archOpen: !!s.archOpen,
+      openArch: () => set({ archOpen: true, archWhy: ARCH_WHY[0] }),
+      archClose: () => set({ archOpen: false }),
+      archInfo: (archFuture.length ? 'Будущие записи (' + archFuture.length + ') отменятся, постоянная запись остановится. ' : '') + 'Клиент переместится в «Архив» в списке клиентов.',
+      archWhys: ARCH_WHY.map((w) => ({ name: w, on: archWhy === w, pick: () => set({ archWhy: w }) })),
+      archSave: () => {
+        const el = document.getElementById('archsum');
+        const sum = el ? el.value.trim() : '';
+        const fut = {};
+        archFuture.forEach((e) => { fut[e.id] = 1; });
+        set({
+          archOpen: false,
+          clients: clients.map((c) => (c.id === sel.id ? Object.assign({}, c, { arch: { date: keyOf(T0), why: archWhy, sum: sum } }) : c)),
+          sessions: sessions.filter((x) => !fut[x.id]).map((x) => (x.cid === sel.id && x.rep ? Object.assign({}, x, { rep: false }) : x))
+        });
+      },
+
+      workOpen: !!s.workOpen,
+      openWork: () => set({ workOpen: true, themeOpen: false, wMsg: '', wClashIds: null }),
+      workClose: () => set({ workOpen: false, wMsg: '', wClashIds: null }),
+      wDays: WD_ORDER.map((d) => ({
+        name: WD[d],
+        full: WF[d],
+        on: workDays.indexOf(d) >= 0,
+        pick: () => setWork({ days: workDays.indexOf(d) >= 0 ? workDays.filter((x) => x !== d) : workDays.concat([d]) })
+      })),
+      wDurs: DUR_OPTS.concat(DUR_OPTS.indexOf(DUR) < 0 ? [DUR] : []).sort((a, b) => a - b).map((m) => ({ name: m + ' мин', on: m === DUR, pick: () => setDur(m) })),
+      wDurSet: () => {
+        const el = document.getElementById('wdur');
+        const m = parseInt(el ? el.value : '', 10);
+        if (!(m >= 10 && m <= 240)) { set({ wMsg: 'Длительность — от 10 до 240 минут', wErr: true }); return; }
+        el.value = '';
+        setDur(m);
+      },
+      durLbl: DUR + ' мин',
+      nDurs: DUR_OPTS.concat([DUR, ndur]).filter((m, i, a) => a.indexOf(m) === i).sort((a, b) => a - b).map((m) => ({ name: m + ' мин', on: m === ndur, pick: () => set({ ndur: m, nt: null }) })),
+      wSlots: SLOTS.map((t) => ({ t: t, del: () => set({ slots: SLOTS.filter((x) => x !== t) }) })),
+      wSlotAdd: () => {
+        const el = document.getElementById('wslot');
+        const v = el ? String(el.value || '').slice(0, 5) : '';
+        if (!/^\d{2}:\d{2}$/.test(v)) { set({ wMsg: 'Выберите время приёма', wErr: true }); return; }
+        el.value = '';
+        set({ slots: SLOTS.indexOf(v) < 0 ? SLOTS.concat([v]) : SLOTS, wMsg: '', wErr: false });
+      },
+      wVacs: vacs.map((v) => ({
+        t: rangeLbl(v.from, v.to),
+        del: () => setWork({ vac: (WORK.vac || []).filter((x) => x.id !== v.id) }, { wClashIds: null, wMsg: '' })
+      })),
+      wVacAdd: () => {
+        const ea = document.getElementById('vfrom');
+        const eb = document.getElementById('vto');
+        let a = ea ? ea.value : '';
+        let b = (eb && eb.value) || a;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(a)) { set({ wMsg: 'Выберите, с какого дня отпуск', wErr: true }); return; }
+        if (b < a) { const t = a; a = b; b = t; }
+        if (ea) ea.value = '';
+        if (eb) eb.value = '';
+        const clash = enriched.filter((e) => e.date >= a && e.date <= b && e.status === 'later');
+        setWork({ vac: (WORK.vac || []).concat([{ id: 'v' + Date.now(), from: a, to: b }]) }, { wMsg: 'Отпуск добавлен: ' + rangeLbl(a, b), wErr: false, wClashIds: clash.map((e) => e.id) });
+      },
+      wHasMsg: !!s.wMsg,
+      wMsg: s.wMsg || '',
+      wMsgColor: s.wErr ? '#F26B6B' : 'var(--ink)',
+      wHasClash: clashList.length > 0,
+      wClashTitle: 'На эти дни уже есть записи — ' + clashList.length + ':',
+      wClash: clashList.slice(0, 8).map((e) => dmKey(e.date) + ', ' + e.t + ' — ' + nameOf(e)).concat(clashList.length > 8 ? ['и ещё ' + (clashList.length - 8)] : []),
+      wClashBtn: 'Отменить ' + clashList.length + ' ' + plural(clashList.length, ['запись', 'записи', 'записей']),
+      wClashCancel: () => {
+        const ids = {};
+        clashList.forEach((e) => { ids[e.id] = 1; });
+        set({ sessions: sessions.map((x) => (ids[x.id] ? Object.assign({}, x, { cx: true }) : x)), wClashIds: null, wMsg: 'Записи на время отпуска отменены', wErr: false });
+      },
+      freeText: freeText,
+      nDayOff: !!offOf(dinfo(nd).key),
+      nDayOffText: offOf(dinfo(nd).key),
+
+      isDiary: screen === 'diary',
+      navD: navOn('diary'),
+      goDiary: () => go('diary', { dArm: null }),
+      dTags: DTAGS.map((t) => ({ name: t, on: s.dTag === t, pick: () => set({ dTag: s.dTag === t ? '' : t }) })),
+      dMoods: DMOODS.map((m) => ({ e: m.e, name: m.name, on: s.dMood === m.v, pick: () => set({ dMood: s.dMood === m.v ? 0 : m.v }) })),
+      dSave: () => {
+        const el = document.getElementById('dnew');
+        const t = el ? el.value.trim() : '';
+        if (!t) { set({ dErr: 'Напишите хотя бы пару слов' }); return; }
+        el.value = '';
+        const now = new Date();
+        set({ diary: (s.diary || []).concat([{ id: 'd' + now.getTime(), date: keyOf(now), ts: now.getTime(), t: t, tag: s.dTag || '', mood: s.dMood || 0 }]), dTag: '', dMood: 0, dErr: '', dflt: 'all', dq: '' });
+      },
+      dHasErr: !!s.dErr,
+      dErr: s.dErr || '',
+      dHasStats: diaryAll.length > 0,
+      dMonthN: dMonthN,
+      dMonthLbl: plural(dMonthN, ['запись', 'записи', 'записей']) + ' в ' + ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'][T0.getMonth()],
+      dMoodAvg: dAvg ? moodE(Math.round(dAvg)) + ' ' + fmt(Math.round(dAvg * 10) / 10) : '—',
+      dq: dq,
+      onDq: (ev) => set({ dq: ev.target.value }),
+      dFilters: [{ key: 'all', name: 'Все · ' + diaryAll.length }].concat(usedTags.map((t) => ({ key: t, name: t + ' · ' + diaryAll.filter((d) => d.tag === t).length }))).map((f) => ({ name: f.name, on: dflt === f.key, pick: () => set({ dflt: f.key }) })),
+      dGroups: dGroups,
+      dEmpty: dShown.length === 0,
+      dEmptyText: diaryAll.length ? 'Ничего не нашли.' : 'Здесь можно записывать то, что остаётся после работы: чувства, сомнения, идеи, вопросы к супервизору. Записи видите только вы.',
+
+      found: found.slice(0, 40),
+      hasFound: found.length > 0,
+      foundTitle: 'В заметках · ' + found.length + (found.length > 40 ? ' (показаны 40)' : ''),
+      searchHint: qq.length > 0 && qq.length < 3,
+
+      bioShow: psyIsNative && !!psyPinGet(),
+      bioOn: psyBioOn(),
+      bioDisabled: false,
+      bioNote: psyBioOn() ? 'Включён. Пароль тоже работает — если отпечаток не сработает.' : (s.bioAvail === false ? (BIO_WHY[s.bioReason] || 'Отпечаток на этом телефоне недоступен.') : 'Входить по отпечатку, а пароль оставить запасным способом.'),
+      bioToggle: () => this.bioToggle(),
+
+      abkStatus: psyIsNative
+        ? (abk.on
+          ? 'Включена: раз в неделю PsyNote сам сохраняет зашифрованную копию в «' + (abk.place || 'Загрузки/PsyNote') + '» и хранит 4 последние. ' + (abk.last ? 'Последняя — ' + msDate(abk.last) + '.' : 'Копий пока не было.') + (abk.err ? ' Последняя попытка не удалась.' : '') + ' Восстановить: «Выбрать файл копии» и пароль автокопий.'
+          : 'PsyNote сам раз в неделю сохранит зашифрованную копию в папку «Загрузки/PsyNote» — она останется, даже если удалить приложение. Придумайте пароль для этих копий:')
+        : 'В веб-версии копия сама не сохраняется: раз в неделю на экране «Сегодня» появится напоминание.',
+      abkCanOn: psyIsNative && !abk.on,
+      abkIsOn: psyIsNative && !!abk.on,
+      abkOn: () => this.abkOn(),
+      abkNow: () => this.abkNow(),
+      abkOff: () => this.abkOff(),
+      bkRemind: bkNeed,
+      bkRemindText: (bkLast ? 'Резервной копии уже ' + Math.floor((Date.now() - bkLast) / 864e5) + ' дн.' : 'Вы ещё не сохраняли резервную копию') + (psyIsNative ? ' Включите автокопию — дальше она будет делаться сама.' : ''),
+      bkSnooze: () => { psyLsSet('psy-bk-snooze', String(Date.now() + 3 * 864e5)); this.forceUpdate(); }
+    };
 
     return {
+      ...nv,
       theme: theme,
       swDown: swDown,
       swUp: swUp,
       swMove: swMove,
       showSheet: !!actS,
       shName: actS ? nameOf(actS) : '',
-      shWhen: actS ? dinfo(actS.day).short + ' · ' + actS.t + (actS.svc ? ' · ' + actS.svc : '') + ' · ' + fmt(actS.price) + ' BYN' : '',
+      shWhen: actS ? dinfo(actS.day).short + ' · ' + actS.t + ' (' + actS.dur + ' мин)' + (actS.svc ? ' · ' + actS.svc : '') + ' · ' + fmt(actS.price) + ' BYN' : '',
       closeAct: () => set({ act: null, actArm: false }),
       shOpen: () => { if (actS) go('client', { sel: actS.cid, noteText: '', ctab: 'hist', act: null, actArm: false }); },
-      shMove: () => { if (actS) openNew({ ed: actS.id, nc: actS.cid, nd: actS.day, nt: actS.t, np: String(actS.price), npay: actS.pay || 'cash', nsv: actS.svc || null, nrep: !!actS.rep, nmode: modeOf(actS), act: null, actArm: false }); },
+      shMove: () => { if (actS) openNew({ ed: actS.id, nc: actS.cid, nd: actS.day, nt: actS.t, np: String(actS.price), npay: actS.pay || 'cash', nsv: actS.svc || null, nrep: !!actS.rep, nmode: modeOf(actS), ndur: actS.dur, act: null, actArm: false }); },
       canNs: !!actS && actS.status !== 'later',
       shNsLabel: actS ? (actS.ns ? 'Снять отметку «не пришёл»' : (isF(nameOf(actS)) ? 'Не пришла' : 'Не пришёл')) : '',
       shNs: () => {
@@ -3350,7 +3947,7 @@ class Component extends DCLogic {
       pinOpen: !!s.pinOpen,
       pinIsSet: !!psyPinGet(),
       pinNotSet: !psyPinGet(),
-      pinStatus: psyPinGet() ? 'Пароль включён: PsyNote спросит его при запуске и через минуту после сворачивания.' : 'Пароль выключен. Придумайте код из 4–8 цифр — его будут спрашивать при входе.',
+      pinStatus: psyPinGet() ? 'Пароль включён: PsyNote спросит его при запуске и через минуту после сворачивания.' : 'Пароль выключен. Придумайте код из 4–8 цифр — его будут спрашивать при входе.' + (psyIsNative ? ' После этого можно включить вход по отпечатку пальца.' : ''),
       openPin: () => set({ pinOpen: true, themeOpen: false, pinMsg: '', pinErr: false }),
       pinClose: () => set({ pinOpen: false, pinMsg: '' }),
       pinSave: () => this.pinSave(),
@@ -3487,10 +4084,10 @@ class Component extends DCLogic {
       calPrev: () => set({ calM: mShift(calM, -1) }),
       calNext: () => set({ calM: mShift(calM, 1) }),
       calTitle: MN[calMo].charAt(0).toUpperCase() + MN[calMo].slice(1) + ' ' + calY,
-      calSum: calCount ? calCount + ' ' + plural(calCount, ['сессия', 'сессии', 'сессий']) + ' · ' + hoursOf(calCount) + ' ч' + (calIncome ? ' · ' + fmt(calIncome) + ' BYN получено' : '') : 'В этом месяце записей нет',
+      calSum: calCount ? calCount + ' ' + plural(calCount, ['сессия', 'сессии', 'сессий']) + ' · ' + hoursOf(calMins) + ' ч' + (calIncome ? ' · ' + fmt(calIncome) + ' BYN получено' : '') : 'В этом месяце записей нет',
       calCells: calCells,
       calDayTitle: calSelInfo.full + ', ' + calSelInfo.dm,
-      calDaySum: calActive.length ? calActive.length + ' ' + plural(calActive.length, ['сессия', 'сессии', 'сессий']) + ' · ' + hoursOf(calActive.length) + ' ч' : '',
+      calDaySum: calActive.length ? calActive.length + ' ' + plural(calActive.length, ['сессия', 'сессии', 'сессий']) + ' · ' + hoursOf(minsOf(calActive)) + ' ч' : '',
       calRows: calRows,
       calNoRows: calRows.length === 0,
       calCanBook: calSelOff >= 0 && calSelOff <= HORIZON,
@@ -3590,13 +4187,13 @@ class Component extends DCLogic {
       onQ: (ev) => set({ q: ev.target.value }),
       filters: filters,
       clientRows: clientRows,
-      noClients: clientRows.length === 0,
+      noClients: clientRows.length === 0 && found.length === 0,
 
       cName: sel.name,
       cMode: sel.mode || 'Онлайн',
       toggleCMode: () => { if (sel.id) set({ clients: clients.map((c) => (c.id === sel.id ? Object.assign({}, c, { mode: (c.mode || 'Онлайн') === 'Онлайн' ? 'Очно' : 'Онлайн' }) : c)) }); },
       cNext: cst.up ? dinfo(cst.up.day).short + ', ' + cst.up.t : 'Пока не записан(а)',
-      cNextSub: cst.up ? sel.mode + ' · 50 минут · ' + fmt(cst.up.price) + ' BYN' : 'Запишите на удобное время',
+      cNextSub: cst.up ? sel.mode + ' · ' + cst.up.dur + ' ' + plural(cst.up.dur, ['минута', 'минуты', 'минут']) + ' · ' + fmt(cst.up.price) + ' BYN' : 'Запишите на удобное время',
       cMeet: cst.meetings,
       cReceived: fmt(cst.received),
       cDebt: fmt(cst.debt),
@@ -3747,7 +4344,7 @@ class Component extends DCLogic {
       tTitle: td.title,
       tLegend: td.legend,
 
-      nClients: clients.map((c) => ({
+      nClients: clients.filter((c) => !c.arch || c.id === nc).map((c) => ({
         name: c.name,
         on: !ncu.trim() && c.id === nc,
         pick: () => set({ nc: c.id, ncu: '', arm: null, nmode: c.mode || 'Онлайн' }),
@@ -3760,7 +4357,7 @@ class Component extends DCLogic {
       })),
       nCustom: ncu,
       onCustom: (ev) => set({ ncu: ev.target.value, nc: ev.target.value.trim() ? null : nc }),
-      nDays: [0, 1, 2, 3, 4, 5, 6].map((i) => { const w = Math.max(0, Math.floor(nd / 7) * 7); const d = dinfo(w + i); return { wd: d.wd, n: d.n, on: w + i === nd, pick: () => set({ nd: w + i, nt: null }) }; }),
+      nDays: [0, 1, 2, 3, 4, 5, 6].map((i) => { const w = Math.max(0, Math.floor(nd / 7) * 7); const d = dinfo(w + i); return { wd: d.wd, n: d.n, on: w + i === nd, cls: offOf(d.key) ? 'off' : '', pick: () => set({ nd: w + i, nt: null }) }; }),
       nTimes: nTimes,
       nNoSlots: nNoSlots,
       nCT: s.ctime || '',
@@ -3912,6 +4509,9 @@ class Component extends DCLogic {
   if(comp.componentDidMount)comp.componentDidMount();
   if(psyIsNative){try{psyPlugin('App').getInfo().then((i)=>comp.setState({appVer:i.version})).catch(()=>{});}catch(e){}}
   setTimeout(()=>comp.checkUpdate(false),1500);
+  const abkTick=()=>{psyAutoBackupRun(false).then((r)=>{if(r)comp.forceUpdate();}).catch(()=>{});};
+  setTimeout(abkTick,5000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(abkTick,3000);});
   });
   try{
     const Cap=window.Capacitor;
