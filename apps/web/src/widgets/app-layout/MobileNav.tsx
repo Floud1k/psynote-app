@@ -88,7 +88,7 @@ export function MobileNav({
             </li>
           ))}
         </ul>
-        <div className="mt-3 flex items-center justify-end gap-2 px-1">
+        <div className="mt-3 flex items-center gap-2 px-1">
           <ThemeSwitch compact />
           <LanguageSelect compact />
         </div>

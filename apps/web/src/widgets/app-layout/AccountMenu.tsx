@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { LanguageSelect } from './LanguageSelect';
 import { useNavigate } from 'react-router';
-import { LogOut, Monitor, Moon, Settings, Sun } from 'lucide-react';
+import { LogOut, Monitor, Moon, Pencil, Settings, Sun } from 'lucide-react';
 import { useAuth } from '@/shared/auth/AuthContext';
-import { THEMES, useTheme, type PALETTE_THEMES, type Theme } from '@/shared/theme/theme';
+import { THEMES, useTheme, type Theme } from '@/shared/theme/theme';
 import {
   Avatar,
   DropdownMenu,
@@ -25,30 +25,13 @@ export const THEME_LABEL: Record<Theme, string> = {
   dark: tx('Тёмная'),
   graphite: tx('Графит'),
 };
-export const THEME_ICON = { system: Monitor, light: Sun, dark: Moon } as const;
+/** «Графит» — the pencil lead. */
+export const THEME_ICON: Record<Theme, typeof Monitor> = { system: Monitor, light: Sun, dark: Moon, graphite: Pencil };
 
-/** Background and accent of the palette themes, for their swatches. */
-export const THEME_SWATCH: Record<(typeof PALETTE_THEMES)[number], [string, string]> = {
-  graphite: ['#111316', '#e4c07a'],
-};
-
-/** A round swatch: the theme's background with its accent in the lower half. */
-export function ThemeSwatch({ theme, className }: { theme: Theme; className?: string }): ReactNode {
-  const sw = (THEME_SWATCH as Partial<Record<Theme, [string, string]>>)[theme];
-  if (!sw) return null;
-  return (
-    <span
-      aria-hidden
-      className={cn('ring-line inline-block size-4 shrink-0 rounded-full ring-1', className)}
-      style={{ background: `linear-gradient(180deg, ${sw[0]} 50%, ${sw[1]} 50%)` }}
-    />
-  );
-}
-
-/** Icon of a theme in pickers: the mode icon, or the swatch for a palette theme. */
-export function ThemeMark({ theme }: { theme: Theme }): ReactNode {
-  const Icon = theme in THEME_ICON ? THEME_ICON[theme as keyof typeof THEME_ICON] : null;
-  return Icon ? <Icon className="size-4" aria-hidden /> : <ThemeSwatch theme={theme} />;
+/** Icon of a theme in pickers. */
+export function ThemeMark({ theme, className }: { theme: Theme; className?: string }): ReactNode {
+  const Icon = THEME_ICON[theme];
+  return <Icon className={cn('size-4', className)} aria-hidden />;
 }
 
 /** Theme picker as a drop-down, like the language one (account menu and the phone menu). */
