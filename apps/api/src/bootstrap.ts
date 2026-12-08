@@ -1,0 +1,97 @@
+import 'reflect-metadata';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import compression from 'compression';
+import cookieParser from 'cookie-parser';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { AppModule } from './app.module.js';
+import type { Env } from './config/env.js';
+import { Database } from './infrastructure/db/database.js';
+import { runMigrations } from './infrastructure/db/migrate.js';
+import { requestContextMiddleware } from './infrastructure/http/request-context.middleware.js';
+import { createPino, PinoNestLogger } from './infrastructure/logging/logger.js';
+import { SeedService } from './contexts/system/application/seed.service.js';
+import type { Clock } from './shared-kernel/application/clock.js';
+
+export interface CreateAppOptions {
+  clock?: Clock;
+  /** Skip request logging (tests). */
+  quiet?: boolean;
+}
+
+export async function createApp(env: Env, opts: CreateAppOptions = {}): Promise<NestExpressApplication> {
+  const pino = createPino(opts.quiet ? 'silent' : env.LOG_LEVEL);
+  const database = new Database({ url: env.DATABASE_URL, ssl: env.DATABASE_SSL, max: env.DATABASE_POOL_MAX });
+
+  const app = await NestFactory.create<NestExpressApplication>(
+    AppModule.forRoot({ env, database, ...(opts.clock ? { clock: opts.clock } : {}) }),
+    { logger: new PinoNestLogger(pino), bodyParser: false, abortOnError: false },
+  );
+
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+          'default-src': ["'self'"],
+          'script-src': ["'self'"],
+          'style-src': ["'self'", "'unsafe-inline'"],
+          'img-src': ["'self'", 'data:', 'blob:'],
+          'font-src': ["'self'", 'data:'],
+          'connect-src': ["'self'"],
+          'worker-src': ["'self'", 'blob:'],
+          'manifest-src': ["'self'"],
+          'frame-ancestors': ["'none'"],
+        },
+      },
+      crossOriginEmbedderPolicy: false,
+    }),
+  );
+  app.use(compression());
+  app.use(cookieParser());
+  app.use('/api/portability/import', express.json({ limit: '25mb' }));
+  app.use(express.json({ limit: '1mb' }));
+  if (!opts.quiet) app.use(pinoHttp({ logger: pino, autoLogging: { ignore: (req) => req.url === '/api/health' } }));
+  app.use(requestContextMiddleware);
+  app.setGlobalPrefix('api');
+  app.enableShutdownHooks();
+
+  if (env.MIGRATE_ON_START) {
+    await runMigrations(database, () => app.get(SeedService).run());
+  }
+
+  mountSpa(app, env);
+  await app.init();
+  return app;
+}
+
+/** Serves the built web app with an SPA fallback; /api stays with Nest. */
+function mountSpa(app: NestExpressApplication, env: Env): void {
+  const dir = env.STATIC_DIR ? path.resolve(env.STATIC_DIR) : path.resolve(process.cwd(), 'public');
+  const index = path.join(dir, 'index.html');
+  if (!existsSync(index)) return;
+  app.use(
+    express.static(dir, {
+      index: false,
+      setHeaders(res, file) {
+        const base = path.basename(file);
+        if (/^(sw\.js|workbox-.*\.js|manifest\.webmanifest|registerSW\.js)$/.test(base))
+          res.setHeader('Cache-Control', 'no-cache');
+        else if (file.includes(`${path.sep}assets${path.sep}`))
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      },
+    }),
+  );
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api/') || req.path === '/api') return next();
+    if (!req.accepts('html')) return next();
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(index);
+  });
+}
