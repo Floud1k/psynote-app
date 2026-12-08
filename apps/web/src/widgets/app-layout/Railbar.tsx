@@ -15,6 +15,7 @@ import {
   cn,
 } from '@/shared/ui';
 import { tx } from '@/shared/i18n';
+import { playNewYearEgg } from '@/shared/fx/newYearEgg';
 
 interface Props {
   app: MenuItem[];
@@ -42,7 +43,11 @@ export function Railbar({ app, admin, activeKey }: Props): ReactNode {
   return (
     <div className="flex w-15 shrink-0 flex-col items-center gap-3 py-3">
       <RailButton asChild label={tx('PsyNote — Сегодня')}>
-        <Link to="/today" className="rounded-field grid size-10 shrink-0 place-items-center">
+        <Link
+          to="/today"
+          onClick={playNewYearEgg}
+          className="rounded-field grid size-10 shrink-0 place-items-center"
+        >
           <Logo />
         </Link>
       </RailButton>

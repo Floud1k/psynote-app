@@ -7,6 +7,7 @@ import { useSection } from '@/shared/theme/section';
 import { useThemeSync } from '@/shared/theme/useThemeSync';
 import { ScrollArea, cn, useMediaQuery } from '@/shared/ui';
 import { installRipple } from '@/shared/fx/motion';
+import { NewYearSnow } from '@/shared/fx/newYearEgg';
 
 installRipple();
 import { ImpersonationBanner, SubscriptionBanner } from './Banners';
@@ -59,6 +60,7 @@ export function AppLayout(): ReactNode {
   return (
     <div className="relative isolate flex h-dvh gap-2 px-4 pt-4 md:gap-5 md:py-4 md:pr-3 md:pl-4">
       <div aria-hidden className="app-backdrop" />
+      <NewYearSnow />
       {narrow ? (
         <MobileNav app={app} admin={admin} activeKey={active?.key} />
       ) : (

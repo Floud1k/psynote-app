@@ -781,3 +781,52 @@ main a[href] > .bg-paper.shadow-paper {
     transform: none;
   }
 }
+
+/* New-year easter egg (shared/fx/newYearEgg.tsx): the logo's hat flies off, a short snowfall runs. */
+.psn-hat-off {
+  animation: psn-hat-off 0.9s cubic-bezier(0.3, 0, 0.6, 1) forwards;
+}
+.psn-hat-back {
+  animation: psn-hat-back 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.25) both;
+}
+@keyframes psn-hat-off {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  30% {
+    transform: translate(6px, -14px) rotate(-20deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(46px, -70px) rotate(260deg);
+    opacity: 0;
+  }
+}
+@keyframes psn-hat-back {
+  0% {
+    transform: translateY(-30px) rotate(-25deg);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+.psn-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px #9fb3c84d,
+    0 0 6px #ffffffaa;
+  animation-name: psn-snow;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes psn-snow {
+  to {
+    transform: translate3d(var(--psn-drift, 0px), calc(100vh + 24px), 0);
+  }
+}

@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { cn } from '@/shared/ui';
 import { SantaHat } from '@/shared/fx/SantaHat';
 import { isSnowSeason } from '@/shared/fx/season';
+import { useHatKnockedOff } from '@/shared/fx/newYearEgg';
 
 /** PsyNote mark: a notebook leaf with a soft accent dot. */
 export function Logo({
@@ -12,6 +13,7 @@ export function Logo({
   className?: string;
 }): ReactNode {
   const px = size === 'large' ? 52 : 34;
+  const hat = useHatKnockedOff();
   // Unique per instance: a hidden copy's gradient would otherwise blank out the visible one.
   const gid = `psn-g-${useId().replace(/:/g, '')}`;
   return (
@@ -40,6 +42,9 @@ export function Logo({
             className={cn(
               'absolute left-1/2 max-w-none -translate-x-1/2 -rotate-[30deg]',
               size === 'large' ? '-top-5 w-12' : '-top-3.5 w-8',
+              // Easter egg: the hat flies off on a tap and drops back on.
+              hat === 'off' && 'psn-hat-off',
+              hat === 'back' && 'psn-hat-back',
             )}
           />
         ) : null}
