@@ -49,6 +49,14 @@ describe('env', () => {
     expect(() => loadEnv({ ...base, ENCRYPTION_KEY: 'short' })).toThrow(/ENCRYPTION_KEY/);
     expect(() => loadEnv({ ...base, JWT_ACCESS_SECRET: 'short' })).toThrow(/JWT_ACCESS_SECRET/);
   });
+  it('normalizes APP_ORIGIN (a bare domain means https) and requires a webhook secret with a Stripe key', () => {
+    expect(loadEnv({ ...base, APP_ORIGIN: 'psynote.org' }).APP_ORIGIN).toBe('https://psynote.org');
+    expect(loadEnv({ ...base, APP_ORIGIN: ' https://psynote.org/app/ ' }).APP_ORIGIN).toBe('https://psynote.org');
+    expect(loadEnv({ ...base, APP_ORIGIN: 'localhost:5173' }).APP_ORIGIN).toBe('http://localhost:5173');
+    expect(loadEnv(base).APP_ORIGIN).toBe('http://localhost:5173');
+    expect(() => loadEnv({ ...base, APP_ORIGIN: 'ftp://x.y' })).toThrow(/APP_ORIGIN/);
+    expect(() => loadEnv({ ...base, STRIPE_SECRET_KEY: 'sk_test_x' })).toThrow(/STRIPE_WEBHOOK_SECRET/);
+  });
   it('parses previous keys', () => {
     const m = parsePreviousKeys(`1:${key1.toString('base64')}, 2:${key2.toString('base64')}`);
     expect([...m.keys()]).toEqual([1, 2]);

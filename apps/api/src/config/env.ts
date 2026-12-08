@@ -6,6 +6,29 @@ const bool = (def: boolean) =>
     .optional()
     .transform((v) => (v === undefined ? def : ['true', '1', 'yes'].includes(v)));
 
+/**
+ * Public origin of the app: "psynote.org", "https://psynote.org/" → "https://psynote.org".
+ * A missing scheme means https (http for localhost); paths and trailing slashes are dropped.
+ */
+const origin = (def: string) =>
+  z
+    .string()
+    .default(def)
+    .transform((v, ctx) => {
+      const raw = v.trim();
+      const withScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(raw)
+        ? raw
+        : `${/^(localhost|127\.0\.0\.1)(:|$)/.test(raw) ? 'http' : 'https'}://${raw}`;
+      try {
+        const u = new URL(withScheme);
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error('scheme');
+        return u.origin;
+      } catch {
+        ctx.addIssue({ code: 'custom', message: 'Must be the public URL of the app, e.g. https://psynote.org' });
+        return z.NEVER;
+      }
+    });
+
 const base64Key = z
   .string()
   .refine((s) => Buffer.from(s, 'base64').length === 32, 'Must be base64 of exactly 32 bytes');
@@ -34,7 +57,7 @@ export const EnvSchema = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   /** Stripe Tax adds VAT by the buyer's country (needs Stripe Tax set up in the dashboard). */
   STRIPE_AUTOMATIC_TAX: bool(true),
-  APP_ORIGIN: z.string().default('http://localhost:5173'),
+  APP_ORIGIN: origin('http://localhost:5173'),
   ALLOW_REGISTRATION: bool(true),
   ALLOW_IMPERSONATION: bool(false),
   MIGRATE_ON_START: bool(true),

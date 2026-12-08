@@ -4,6 +4,8 @@ import { pino, type Logger } from 'pino';
 export function createPino(level: string): Logger {
   return pino({
     level,
+    // Text levels ("error", not 50): Railway's log viewer reads the label to set the severity.
+    formatters: { level: (label) => ({ level: label }) },
     redact: {
       paths: [
         'req.headers.authorization',
