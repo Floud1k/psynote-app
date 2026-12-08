@@ -13,7 +13,7 @@ import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage } from '@/shared/api/errors';
 import { dayMonth, WEEKDAYS_SHORT } from '@/shared/lib/dates';
 import { moneyInput, parseMoney, withCurrency } from '@/shared/lib/money';
-import { PALETTE_THEMES, useTheme, type Theme } from '@/shared/theme/theme';
+import { useTheme, type Theme } from '@/shared/theme/theme';
 import { THEME_LABEL, ThemeSwatch } from '@/widgets/app-layout/AccountMenu';
 import {
   Button,
@@ -410,15 +410,7 @@ function Appearance(): ReactNode {
       </Section>
       <Section title={tx('Тема')}>
         <div className="flex flex-wrap gap-1.5">
-          {(['light', 'dark', 'system'] as Theme[]).map((t) => (
-            <ToggleChip key={t} on={theme === t} onClick={() => pickTheme(t)}>
-              {THEME_LABEL[t]}
-            </ToggleChip>
-          ))}
-        </div>
-        <p className="text-meta text-muted-foreground">{tx('Цветовые темы из первой версии PsyNote')}</p>
-        <div className="flex flex-wrap gap-1.5">
-          {PALETTE_THEMES.map((t) => (
+          {(['light', 'dark', 'system', 'graphite'] as Theme[]).map((t) => (
             <ToggleChip key={t} on={theme === t} onClick={() => pickTheme(t)}>
               <ThemeSwatch theme={t} className="mr-1.5" />
               {THEME_LABEL[t]}

@@ -239,55 +239,10 @@
   }
 
   /*
-   * Palette themes from the original PsyNote (offline app): «Мята», «Крем», «Море» are light,
-   * «Графит» is dark (applied together with `.dark`, so everything not listed here stays dark).
+   * «Графит» from the original PsyNote (offline app): a dark theme with a gold accent, applied
+   * together with `.dark`, so everything not listed here stays dark.
    * Only the surfaces, ink and accent change; status colours (good / bad / warn) keep the kit's.
    */
-  [data-theme='mint'] {
-    --color-field: #e9f1ec;
-    --color-paper: #ffffff;
-    --color-paper-sunk: #f2f8f4;
-    --color-line: #16302a1a;
-    --color-ink: #16302a;
-    --color-muted-foreground: #4f6860;
-    --color-scrollbar: #16302a33;
-    --color-scrollbar-hover: #16302a66;
-    --color-glass-fill: #16302a0f;
-    --color-scrim: #e9f1ec8c;
-    --color-cta: #2e6b5a;
-    --color-on-cta: #ffffff;
-    --color-focus: #2e6b5a;
-  }
-  [data-theme='cream'] {
-    --color-field: #f6f1e9;
-    --color-paper: #ffffff;
-    --color-paper-sunk: #faf6ef;
-    --color-line: #3a2a101a;
-    --color-ink: #1e2226;
-    --color-muted-foreground: #5c666e;
-    --color-scrollbar: #1e222633;
-    --color-scrollbar-hover: #1e222666;
-    --color-glass-fill: #3a2a100f;
-    --color-scrim: #f6f1e98c;
-    --color-cta: #1f4d45;
-    --color-on-cta: #ffffff;
-    --color-focus: #1f4d45;
-  }
-  [data-theme='sea'] {
-    --color-field: #e8eef6;
-    --color-paper: #ffffff;
-    --color-paper-sunk: #f3f6fb;
-    --color-line: #14233a1a;
-    --color-ink: #14233a;
-    --color-muted-foreground: #52627a;
-    --color-scrollbar: #14233a33;
-    --color-scrollbar-hover: #14233a66;
-    --color-glass-fill: #14233a0f;
-    --color-scrim: #e8eef68c;
-    --color-cta: #23456e;
-    --color-on-cta: #ffffff;
-    --color-focus: #23456e;
-  }
   [data-theme='graphite'] {
     --color-field: #111316;
     --color-paper: #1b1e23;
@@ -301,6 +256,12 @@
     --color-cta: #e4c07a;
     --color-on-cta: #1b1405;
     --color-focus: #e4c07a;
+    /* No blue anywhere: the account ring and the banner gradient go gold too. */
+    --color-account-ring: #e4c07a;
+    --color-bot-from: #b8873a;
+    --color-bot-via: #d4a85c;
+    --color-bot-to: #e4c07a;
+    --color-bot-ink: #e4c07a;
   }
 
   * {
@@ -441,4 +402,8 @@
 }
 [data-theme] .shadow-banner {
   box-shadow: 0 14px 34px color-mix(in oklab, var(--color-cta) 28%, transparent);
+}[data-theme] .shadow-focus-cta {
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--color-cta) 55%, transparent),
+    0 12px 30px #00000033;
 }

@@ -88,8 +88,8 @@ export function MobileNav({
             </li>
           ))}
         </ul>
-        <div className="mt-3 flex items-center gap-3 px-1">
-          <ThemeSwitch className="flex-1" />
+        <div className="mt-3 flex items-center justify-end gap-2 px-1">
+          <ThemeSwitch compact />
           <LanguageSelect compact />
         </div>
         <button type="button" className={cn(row, 'text-bad mt-2')} onClick={() => void logout()}>

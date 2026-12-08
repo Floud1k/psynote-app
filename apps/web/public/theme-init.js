@@ -10,8 +10,8 @@ try {
   ) {
     window.document.documentElement.classList.add('dark');
   }
-  // Palette themes of the original app (see styles.css, [data-theme=…]).
-  if (t === 'mint' || t === 'cream' || t === 'sea' || t === 'graphite') {
+  // «Графит» from the original app (see styles.css, [data-theme=…]).
+  if (t === 'graphite') {
     window.document.documentElement.setAttribute('data-theme', t);
   }
 } catch {

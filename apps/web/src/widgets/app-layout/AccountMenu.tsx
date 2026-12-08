@@ -12,6 +12,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Select,
   cn,
 } from '@/shared/ui';
 import { RailButton } from './RailButton';
@@ -22,18 +23,12 @@ export const THEME_LABEL: Record<Theme, string> = {
   system: tx('Как в системе'),
   light: tx('Светлая'),
   dark: tx('Тёмная'),
-  mint: tx('Мята'),
-  cream: tx('Крем'),
-  sea: tx('Море'),
   graphite: tx('Графит'),
 };
 export const THEME_ICON = { system: Monitor, light: Sun, dark: Moon } as const;
 
 /** Background and accent of the palette themes, for their swatches. */
 export const THEME_SWATCH: Record<(typeof PALETTE_THEMES)[number], [string, string]> = {
-  mint: ['#e9f1ec', '#2e6b5a'],
-  cream: ['#f6f1e9', '#1f4d45'],
-  sea: ['#e8eef6', '#23456e'],
   graphite: ['#111316', '#e4c07a'],
 };
 
@@ -50,36 +45,24 @@ export function ThemeSwatch({ theme, className }: { theme: Theme; className?: st
   );
 }
 
-/** Theme picker as round toggles (used in the account menu and on the phone). */
-export function ThemeSwitch({ className }: { className?: string }): ReactNode {
+/** Icon of a theme in pickers: the mode icon, or the swatch for a palette theme. */
+export function ThemeMark({ theme }: { theme: Theme }): ReactNode {
+  const Icon = theme in THEME_ICON ? THEME_ICON[theme as keyof typeof THEME_ICON] : null;
+  return Icon ? <Icon className="size-4" aria-hidden /> : <ThemeSwatch theme={theme} />;
+}
+
+/** Theme picker as a drop-down, like the language one (account menu and the phone menu). */
+export function ThemeSwitch({ compact, className }: { compact?: boolean; className?: string }): ReactNode {
   const { theme, setTheme } = useTheme();
   return (
-    <div
-      role="radiogroup"
-      aria-label={tx('Тема')}
-      className={cn('bg-paper-sunk flex gap-1 rounded-full p-1', className)}
-    >
-      {THEMES.map((t) => {
-        const Icon = t in THEME_ICON ? THEME_ICON[t as keyof typeof THEME_ICON] : null;
-        return (
-          <button
-            key={t}
-            type="button"
-            role="radio"
-            aria-checked={theme === t}
-            aria-label={THEME_LABEL[t]}
-            title={THEME_LABEL[t]}
-            onClick={() => setTheme(t)}
-            className={cn(
-              'grid h-8 flex-1 place-items-center rounded-full transition-colors',
-              theme === t ? 'bg-paper shadow-seg text-ink' : 'text-muted-foreground hover:text-ink',
-            )}
-          >
-            {Icon ? <Icon className="size-4" aria-hidden /> : <ThemeSwatch theme={t} />}
-          </button>
-        );
-      })}
-    </div>
+    <Select<Theme>
+      title={tx('Тема')}
+      value={theme}
+      onValueChange={setTheme}
+      options={THEMES.map((t) => ({ value: t, label: THEME_LABEL[t], leading: <ThemeMark theme={t} /> }))}
+      className={cn(compact && 'bg-paper shadow-paper h-9 w-auto rounded-full pl-3', className)}
+      {...(compact ? { align: 'end' as const } : {})}
+    />
   );
 }
 
@@ -101,7 +84,7 @@ export function AccountMenu(): ReactNode {
           <span className="text-meta text-muted-foreground truncate font-normal">{user?.email}</span>
         </DropdownMenuLabel>
         <div className="flex flex-col gap-1.5 px-1.5 pb-1.5">
-          <ThemeSwitch />
+          <ThemeSwitch className="h-9" />
           <LanguageSelect className="h-9" />
         </div>
         <DropdownMenuSeparator />

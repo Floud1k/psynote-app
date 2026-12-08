@@ -18,7 +18,7 @@ import { pk, timestamps } from './_types.js';
 
 export const roleEnum = pgEnum('role', ['user', 'admin']);
 export const userStatusEnum = pgEnum('user_status', ['active', 'blocked']);
-export const themeEnum = pgEnum('theme', ['light', 'dark', 'system', 'mint', 'cream', 'sea', 'graphite']);
+export const themeEnum = pgEnum('theme', ['light', 'dark', 'system', 'graphite']);
 export const subscriptionKindEnum = pgEnum('subscription_kind', ['trial', 'paid']);
 
 export const users = pgTable(

@@ -1,5 +1,5 @@
 {
-  "id": "c3e9fa1a-8a06-4a58-afff-3bcbbec5cbb4",
+  "id": "31ec8812-ac5a-45ce-9f4e-a48ed095c707",
   "prevId": "6e996526-3201-40b3-b78b-5671982adda1",
   "version": "7",
   "dialect": "postgresql",
@@ -4369,9 +4369,6 @@
         "light",
         "dark",
         "system",
-        "mint",
-        "cream",
-        "sea",
         "graphite"
       ]
     },

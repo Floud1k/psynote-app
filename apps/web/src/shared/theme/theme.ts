@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
-export const THEMES = ['system', 'light', 'dark', 'mint', 'cream', 'sea', 'graphite'] as const;
+export const THEMES = ['system', 'light', 'dark', 'graphite'] as const;
 export type Theme = (typeof THEMES)[number];
 
 /** Palette themes from the original app: set `data-theme` on <html> (styles.css overrides the tokens). */
-export const PALETTE_THEMES = ['mint', 'cream', 'sea', 'graphite'] as const satisfies readonly Theme[];
+export const PALETTE_THEMES = ['graphite'] as const satisfies readonly Theme[];
 const DARK_PALETTES: readonly Theme[] = ['graphite'];
 
 const isPalette = (theme: Theme): boolean => (PALETTE_THEMES as readonly Theme[]).includes(theme);
