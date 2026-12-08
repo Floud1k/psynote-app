@@ -10,7 +10,7 @@
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "dev": "tsc -p tsconfig.build.json && (tsc -p tsconfig.build.json --watch --preserveWatchOutput & node --env-file-if-exists=../../.env --watch-path=dist dist/main.js)",
+    "dev": "tsc -p tsconfig.build.json && (tsc -p tsconfig.build.json --watch --preserveWatchOutput & node --env-file-if-exists=../../.env --watch-path=dist --watch-path=../../packages/contracts/dist --watch-path=../../packages/catalog/dist --watch-path=../../packages/legacy/dist dist/main.js)",
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
