@@ -165,3 +165,15 @@ describe('admin: impersonation and audit', () => {
     expect(dated.body.total).toBeGreaterThan(0);
   });
 });
+
+describe('admin: platform stats', () => {
+  it('returns platform-wide counters', async () => {
+    const res = await t.http.get('/api/admin/stats/overview').set(admin.auth).expect(200);
+    expect(res.body.users.total).toBeGreaterThan(1);
+    expect(res.body.users.admins).toBe(1);
+    expect(res.body.registrations).toHaveLength(30);
+    expect(res.body.registrations.at(-1).date).toBe('2026-12-08');
+    expect(res.body.registrations.at(-1).count).toBeGreaterThan(0);
+    expect(res.body.data.techniques).toBe(149);
+  });
+});

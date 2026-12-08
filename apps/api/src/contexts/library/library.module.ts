@@ -10,6 +10,6 @@ import { LibraryController, TechniquesController } from './interface/library.con
   imports: [CatalogModule],
   controllers: [TechniquesController, LibraryController],
   providers: [FieldCodec, LibraryService, { provide: LIBRARY_REPOSITORY, useClass: DrizzleLibraryRepository }],
-  exports: [LibraryService],
+  exports: [LibraryService, LIBRARY_REPOSITORY],
 })
 export class LibraryModule {}

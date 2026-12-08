@@ -1,0 +1,16 @@
+{
+  "favorites": ["grounding-54321", "my-abc12", "removed-technique"],
+  "notes": {
+    "grounding-54321": [{ "id": "tn1", "date": "2026-11-20T10:00:00.000Z", "text": "Хорошо с подростками" }],
+    "my-abc12": [{ "id": "tn2", "date": "2026-11-21T10:00:00.000Z", "text": "Своя заметка" }]
+  },
+  "custom": [
+    { "id": "my-abc12", "title": "Моя техника «Облака»", "modality": "mindfulness", "formats": ["individual"], "duration": 10,
+      "goal": "Расслабиться", "materials": [], "steps": ["Представить облака"], "reflection": [], "limits": [], "keywords": "тревога, бессонница" }
+  ],
+  "overrides": {
+    "breath-long-exhale": { "title": "Дыхание — моя версия", "modality": "body", "formats": ["individual"], "duration": "7", "goal": "Успокоиться", "steps": ["Вдох", "Выдох"], "keywords": "" }
+  },
+  "recent": ["grounding-54321", "breath-long-exhale"],
+  "settings": { "theme": "dark", "font": "m" }
+}

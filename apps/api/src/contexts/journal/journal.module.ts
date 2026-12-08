@@ -18,6 +18,6 @@ import { JournalController } from './interface/journal.controller.js';
     { provide: CLIENT_DIRECTORY, useClass: PracticeClientDirectory },
     { provide: EXPENSE_LEDGER, useClass: FinanceExpenseLedger },
   ],
-  exports: [JournalService],
+  exports: [JournalService, JOURNAL_REPOSITORY],
 })
 export class JournalModule {}

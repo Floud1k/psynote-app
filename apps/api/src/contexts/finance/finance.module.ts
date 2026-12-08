@@ -22,6 +22,6 @@ import { FinanceController } from './interface/finance.controller.js';
     { provide: PRACTICE_LEDGER, useClass: PracticeLedgerAdapter },
     { provide: SUPERVISION_SUMMARY, useClass: SupervisionSummaryQuery },
   ],
-  exports: [FinanceService],
+  exports: [FinanceService, EXPENSE_REPOSITORY, FINANCE_SETTINGS, HOUSEHOLD_REPOSITORY],
 })
 export class FinanceModule {}
