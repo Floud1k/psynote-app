@@ -107,7 +107,8 @@ export function RailButton({
             <span
               role="tooltip"
               className={cn(
-                'bg-ink text-paper text-label rounded-field shadow-pop pointer-events-none fixed z-50 px-2.5 py-1.5',
+                // The theme's accent, slightly see-through (gold in «Графит», blue in the kit themes).
+                'bg-cta/80 text-on-cta text-label rounded-field shadow-pop pointer-events-none fixed z-50 px-2.5 py-1.5 backdrop-blur-sm',
                 'font-semibold whitespace-nowrap transition-opacity duration-150 starting:opacity-0',
                 tipSide === 'bottom' ? '-translate-x-1/2' : '-translate-y-1/2',
               )}
