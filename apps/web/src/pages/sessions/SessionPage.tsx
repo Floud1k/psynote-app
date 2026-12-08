@@ -135,13 +135,15 @@ function SessionView({ s }: { s: SessionDetail }): ReactNode {
         </section>
       ) : null}
 
+      {/* Payment first: it is what is checked most often, so on phones it should not sit under the notes. */}
+      <PaymentBlock s={s} />
+
       <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <div className="flex flex-col gap-4">
           <NoteEditor s={s} />
           <TechniquesBlock s={s} />
         </div>
         <div className="flex flex-col gap-4">
-          <PaymentBlock s={s} />
           {s.goals.length ? <GoalsBlock s={s} /> : null}
           <LoadBlock s={s} />
           <div className="flex justify-end">

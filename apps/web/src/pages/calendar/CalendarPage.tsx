@@ -8,8 +8,15 @@ import { localToday, relativeDay } from '@/shared/lib/dates';
 import { Button, EmptyState, Input, Notice, Skeleton, cn } from '@/shared/ui';
 import { ConfirmButton, MonthNav, Page, Section } from '@/shared/ui-ext';
 import { SessionRow } from '@/widgets/practice/session-status';
-import { monthGrid, WEEK_HEAD } from './grid';
+import { HEAT_MIN_PEAK, heatLevel, monthGrid, WEEK_HEAD } from './grid';
 import { tx } from '@/shared/i18n';
+
+/** From this level the cell is dark enough to need light text. */
+const HEAT_STRONG = 3;
+const HEAT_MIX = [0, 16, 30, 46, 62];
+
+const heatBg = (level: number) =>
+  `color-mix(in oklab, var(--color-cta) ${HEAT_MIX[level]}%, var(--color-paper-sunk))`;
 
 export default function CalendarPage(): ReactNode {
   const today = localToday();
@@ -18,6 +25,8 @@ export default function CalendarPage(): ReactNode {
   const [month, setMonth] = useState(selected.slice(0, 7));
   const { data: cal } = useCalendar(month);
   const byDate = new Map(cal?.days.map((d) => [d.date, d]));
+  // Load heat: the busier the day compared with the busiest day of the month, the stronger the colour.
+  const peak = Math.max(HEAT_MIN_PEAK, ...(cal?.days.map((d) => d.sessions) ?? [0]));
 
   const select = (d: string) => setParams({ date: d }, { replace: true });
 
@@ -57,6 +66,8 @@ export default function CalendarPage(): ReactNode {
                   {week.map((d, j) => {
                     if (!d) return <span key={j} />;
                     const info = byDate.get(d);
+                    const level = d === selected ? 0 : heatLevel(info?.sessions ?? 0, peak);
+                    const strong = level >= HEAT_STRONG;
                     return (
                       <button
                         key={d}
@@ -67,6 +78,7 @@ export default function CalendarPage(): ReactNode {
                           v0: relativeDay(d, today),
                           v1: info?.sessions ?? 0,
                         })}
+                        style={level ? { background: heatBg(level) } : undefined}
                         className={cn(
                           'rounded-well flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 transition-colors sm:aspect-[1.15]',
                           d === selected
@@ -74,14 +86,19 @@ export default function CalendarPage(): ReactNode {
                             : info?.dayOff
                               ? 'bg-paper-sunk/60 text-muted-foreground'
                               : 'bg-paper-sunk hover:bg-glass-fill',
-                          d === today && d !== selected && 'ring-cta text-cta ring-2 ring-inset',
+                          strong && 'text-on-cta',
+                          d === today && d !== selected && 'ring-cta ring-2 ring-inset',
+                          d === today && d !== selected && !strong && 'text-cta',
                         )}
                       >
                         <span className="text-item font-semibold tabular-nums">{+d.slice(8, 10)}</span>
                         <span className="flex h-2 items-center gap-0.5">
                           {info?.sessions ? (
                             <span
-                              className={cn('text-caption font-semibold', d === selected ? '' : 'text-cta')}
+                              className={cn(
+                                'text-caption font-semibold',
+                                d === selected || strong ? '' : 'text-cta',
+                              )}
                             >
                               {info.sessions}
                             </span>
@@ -90,7 +107,7 @@ export default function CalendarPage(): ReactNode {
                             <span
                               className={cn(
                                 'size-1.5 rounded-full',
-                                d === selected ? 'bg-on-cta' : 'bg-warn',
+                                d === selected || strong ? 'bg-on-cta' : 'bg-warn',
                               )}
                             />
                           ) : null}
@@ -102,6 +119,16 @@ export default function CalendarPage(): ReactNode {
               ))}
             </div>
           )}
+          <div
+            className="text-caption text-muted-foreground mt-3 flex items-center justify-end gap-1.5"
+            aria-hidden="true"
+          >
+            <span>{tx('Меньше')}</span>
+            {[1, 2, 3, 4].map((l) => (
+              <span key={l} className="size-3 rounded-[4px]" style={{ background: heatBg(l) }} />
+            ))}
+            <span>{tx('Больше')}</span>
+          </div>
         </section>
         <DayPanel date={selected} today={today} dayOff={byDate.get(selected)?.dayOff ?? null} />
       </div>

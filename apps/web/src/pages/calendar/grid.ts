@@ -13,4 +13,13 @@ export function monthGrid(month: string): (string | null)[][] {
   return weeks;
 }
 
+/** A month whose busiest day has fewer sessions than this still scales against it (2 sessions ≠ "full"). */
+export const HEAT_MIN_PEAK = 4;
+
+/** Calendar load heat: 0 — no sessions, 1…4 — the day's share of the month's peak. */
+export function heatLevel(sessions: number, peak: number): number {
+  if (sessions <= 0) return 0;
+  return Math.min(4, Math.max(1, Math.ceil((sessions / Math.max(1, peak)) * 4)));
+}
+
 export const WEEK_HEAD = [tx('Пн'), tx('Вт'), tx('Ср'), tx('Чт'), tx('Пт'), tx('Сб'), tx('Вс')];
