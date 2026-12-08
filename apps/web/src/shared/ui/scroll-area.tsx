@@ -5,13 +5,17 @@ import { cn } from './cn.js';
 
 type Orientation = 'vertical' | 'horizontal';
 
-function Scrollbar({ orientation }: { orientation: Orientation }): ReactNode {
+/**
+ * Radix only lets the viewport scroll on an axis whose scrollbar is mounted, so the bar
+ * stays in the tree — just invisible and zero-sized (scrollbars are hidden app-wide).
+ */
+function HiddenScrollbar({ orientation }: { orientation: Orientation }): ReactNode {
   return (
     <ScrollAreaPrimitive.Scrollbar
       orientation={orientation}
-      className="z-10 flex touch-none select-none p-0.5 transition-opacity data-[orientation=horizontal]:h-2.5 data-[orientation=vertical]:w-2.5 data-[orientation=horizontal]:flex-col"
+      className="pointer-events-none size-0 opacity-0"
     >
-      <ScrollAreaPrimitive.Thumb className="bg-scrollbar hover:bg-scrollbar-hover relative flex-1 rounded-full" />
+      <ScrollAreaPrimitive.Thumb />
     </ScrollAreaPrimitive.Scrollbar>
   );
 }
@@ -20,8 +24,7 @@ interface ScrollAreaProps {
   children: ReactNode;
   /**
    * The box: where it sits and how tall it is — `h-*`, `flex-1 min-h-0`, a
-   * background. It keeps a gutter on the scrolling side for the bar to run in;
-   * `pr-0` or `pb-0` here gives it back where nothing can overflow.
+   * background.
    */
   className?: string;
   /**
@@ -50,16 +53,10 @@ export function ScrollArea({
 }: ScrollAreaProps): ReactNode {
   return (
     <ScrollAreaPrimitive.Root
-      type="hover"
+      type="always"
       scrollHideDelay={600}
-      // The bar runs in a gutter of its own rather than over the content, where
-      // it covered the edge of every card in a list.
-      className={cn(
-        'relative overflow-hidden',
-        orientation !== 'horizontal' && 'pr-3',
-        orientation !== 'vertical' && 'pb-3',
-        className,
-      )}
+      // Scrollbars are hidden app-wide, so no gutter is reserved for them.
+      className={cn('relative overflow-hidden', className)}
     >
       <ScrollAreaPrimitive.Viewport
         ref={viewportRef}
@@ -75,9 +72,9 @@ export function ScrollArea({
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
-      {orientation !== 'horizontal' ? <Scrollbar orientation="vertical" /> : null}
-      {orientation !== 'vertical' ? <Scrollbar orientation="horizontal" /> : null}
       <ScrollAreaPrimitive.Corner />
+      {orientation !== 'horizontal' ? <HiddenScrollbar orientation="vertical" /> : null}
+      {orientation !== 'vertical' ? <HiddenScrollbar orientation="horizontal" /> : null}
     </ScrollAreaPrimitive.Root>
   );
 }

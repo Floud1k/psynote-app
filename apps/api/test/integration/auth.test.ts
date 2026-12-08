@@ -1,3 +1,5 @@
+import { sql } from 'drizzle-orm';
+import { LEGAL_VERSION } from '@psynote/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ADMIN, loginAdmin, registerUser, startApp, uniqueEmail, type TestApp } from '../support/app.js';
 
@@ -33,7 +35,7 @@ describe('registration and login', () => {
     const u = await registerUser(t);
     const res = await t.http
       .post('/api/auth/register')
-      .send({ email: u.email.toUpperCase(), password: 'another-pass-1', name: 'X' })
+      .send({ email: u.email.toUpperCase(), password: 'another-pass-1', name: 'X', acceptLegal: true })
       .expect(409);
     expect(res.body.error.code).toBe('EMAIL_TAKEN');
   });
@@ -55,6 +57,38 @@ describe('registration and login', () => {
   it('requires a token for protected routes', async () => {
     await t.http.get('/api/auth/me').expect(401);
     await t.http.get('/api/auth/me').set({ Authorization: 'Bearer garbage' }).expect(401);
+  });
+});
+
+describe('consent and onboarding', () => {
+  it('requires accepting the privacy policy and records it', async () => {
+    const res = await t.http
+      .post('/api/auth/register')
+      .send({ email: uniqueEmail(), password: 'secret-pass-1', name: 'Без согласия' })
+      .expect(400);
+    expect(res.body.error.message).toMatch(/политику конфиденциальности/);
+    const u = await registerUser(t);
+    const me = await t.http.get('/api/auth/me').set(u.auth).expect(200);
+    expect(me.body.legalAccepted).toBe(true);
+    const audit = await t.db.root.execute(sql`select version, ip from consents where user_id = ${u.id}`);
+    expect(audit.rows).toHaveLength(1);
+    await t.http.post('/api/me/legal/accept').set(u.auth).send({ version: '1999-01-01' }).expect(400);
+    await t.http.post('/api/me/legal/accept').set(u.auth).send({ version: LEGAL_VERSION }).expect(200);
+  });
+
+  it('starts new users with onboarding and remembers its completion', async () => {
+    const u = await registerUser(t);
+    const s = await t.http.get('/api/me/settings').set(u.auth).expect(200);
+    expect(s.body.onboarded).toBe(false);
+    const done = await t.http
+      .patch('/api/me/settings')
+      .set(u.auth)
+      .send({ timezone: 'Europe/Moscow', currency: 'RUB', onboarded: true })
+      .expect(200);
+    expect(done.body).toMatchObject({ timezone: 'Europe/Moscow', currency: 'RUB', onboarded: true });
+    await t.http.patch('/api/me/settings').set(u.auth).send({ currency: 'rub' }).expect(400);
+    const again = await t.http.get('/api/me/settings').set(u.auth).expect(200);
+    expect(again.body.onboarded).toBe(true);
   });
 });
 

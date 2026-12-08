@@ -2,6 +2,7 @@ import { Controller, Get, HttpCode, Inject, Patch, Post, Req, Res } from '@nestj
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import {
+  AcceptLegalRequest,
   ChangePasswordRequest,
   LoginRequest,
   RegisterRequest,
@@ -100,7 +101,7 @@ export class AuthController {
   @Get('me')
   async me(@CurrentUser() user: AuthUser): Promise<MeResponse> {
     const u = await this.auth.requireUser(user.id);
-    return toMe(u, await this.billing.view(u.id), user.impersonatorId);
+    return toMe(u, await this.billing.view(u.id), user.impersonatorId, await this.auth.legalAccepted(u.id));
   }
 
   private async respond(session: IssuedSession, res: Response): Promise<AuthResponse> {
@@ -108,7 +109,7 @@ export class AuthController {
     return {
       accessToken: session.accessToken,
       expiresIn: session.expiresIn,
-      user: toMe(session.user, await this.billing.view(session.user.id), session.impersonatorId),
+      user: toMe(session.user, await this.billing.view(session.user.id), session.impersonatorId, await this.auth.legalAccepted(session.user.id)),
     };
   }
 }
@@ -135,7 +136,16 @@ export class MeController {
   @Patch('profile')
   async updateProfile(@CurrentUser() user: AuthUser, @ZBody(UpdateProfileRequest) body: UpdateProfileRequest): Promise<MeResponse> {
     const u = await this.auth.updateProfile(user.id, body.name);
-    return toMe(u, await this.billing.view(u.id), user.impersonatorId);
+    return toMe(u, await this.billing.view(u.id), user.impersonatorId, await this.auth.legalAccepted(u.id));
+  }
+
+  /** Accept the current privacy policy & terms (existing users after a version change). */
+  @HttpCode(200)
+  @Post('legal/accept')
+  async acceptLegal(@CurrentUser() user: AuthUser, @ZBody(AcceptLegalRequest) _body: AcceptLegalRequest, @Req() req: Request) {
+    if (user.impersonatorId) throw new DomainError('FORBIDDEN', 'Недоступно в режиме просмотра');
+    await this.auth.acceptLegal(user.id, meta(req));
+    return { ok: true };
   }
 
   @Get('subscription')

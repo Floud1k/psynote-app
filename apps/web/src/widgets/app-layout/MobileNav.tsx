@@ -83,7 +83,7 @@ export function MobileNav({ app, admin, activeKey }: { app: MenuItem[]; admin: M
 
       <nav
         aria-label="Разделы"
-        className="bg-glass rounded-glass shadow-glass pb-safe fixed inset-x-2 bottom-2 z-[46] flex items-center justify-around px-1 py-1.5 backdrop-blur-xl backdrop-saturate-180"
+        className="bg-glass-thick rounded-glass shadow-glass fixed inset-x-3 bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.5rem))] z-[46] flex items-center justify-around px-1.5 py-1.5 backdrop-blur-xl backdrop-saturate-180"
       >
         {primary.map((i) => {
           const active = i.key === activeKey;

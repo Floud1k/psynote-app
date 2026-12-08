@@ -85,6 +85,10 @@ describe('finance', () => {
     expect(csv.text.charCodeAt(0)).toBe(0xfeff);
     expect(csv.text).toContain('PsyNote — отчёт о доходах: 4 кв. 2026');
     expect(csv.text).toContain('Месяц;Сессий;Доход, BYN;Траты, BYN;Налог, BYN');
+    await api().patch('/me/settings', { currency: 'RUB' }).expect(200);
+    const rub = await api().get('/finance/tax-report?period=q0&format=csv').expect(200);
+    expect(rub.text).toContain('Доход, RUB');
+    await api().patch('/me/settings', { currency: 'BYN' }).expect(200);
     expect(csv.text).toContain('Декабрь 2026;3;310,50;110,00;15,53');
     expect(csv.text).toContain('Итого;3;310,50;220,00;15,53');
   });

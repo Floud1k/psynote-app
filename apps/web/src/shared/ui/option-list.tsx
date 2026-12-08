@@ -1,4 +1,4 @@
-import { Check, Search } from 'lucide-react';
+import { Check, Plus, Search } from 'lucide-react';
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
 
 import { cn } from './cn.js';
@@ -23,6 +23,12 @@ export interface PickerSearch {
   placeholder: string;
   /** What a search that matches nothing says. */
   empty: string;
+  /** Offers to create a new item from what was typed (e.g. a new client). */
+  create?: {
+    /** Button text for the current query ('' when nothing is typed). */
+    label: (query: string) => string;
+    onCreate: (query: string) => void;
+  };
 }
 
 export interface OptionListProps<T extends string> {
@@ -116,7 +122,7 @@ export function OptionList<T extends string>({
   return (
     <div data-option-list className={cn('flex min-h-0 min-w-0 flex-1 flex-col', className)}>
       {search ? (
-        <label className="bg-paper-sunk text-muted-foreground focus-within:ring-ring mb-1.5 flex h-9 shrink-0 items-center gap-2 rounded-full px-3 focus-within:ring-1">
+        <label className="bg-paper-sunk text-muted-foreground focus-within:ring-ring mx-0.5 mt-0.5 mb-1.5 flex h-10 shrink-0 items-center gap-2 rounded-full px-3 focus-within:ring-2">
           <Search className="size-3.5 shrink-0" aria-hidden />
           <span className="sr-only">{search.placeholder}</span>
           <input
@@ -192,8 +198,21 @@ export function OptionList<T extends string>({
               </button>
             );
           })}
-          {visible.length === 0 && search ? (
+          {visible.length === 0 && search && !search.create ? (
             <p className="text-meta text-muted-foreground px-2.5 py-3">{search.empty}</p>
+          ) : null}
+          {search?.create ? (
+            <button
+              type="button"
+              className="rounded-well text-control text-cta hover:bg-cta/10 focus-visible:bg-cta/10 flex min-h-10 w-full items-center gap-2.5 px-2.5 text-left font-semibold"
+              onClick={() => {
+                search.create!.onCreate(query.trim());
+                onDismiss?.();
+              }}
+            >
+              <Plus className="size-4 shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1 truncate">{search.create.label(query.trim())}</span>
+            </button>
           ) : null}
         </div>
       </ScrollArea>

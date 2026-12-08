@@ -187,11 +187,11 @@ export class FinanceService {
   }
 
   /** CSV in the legacy layout: BOM, header lines, semicolons, decimal comma. */
-  taxReportCsv(r: TaxReport): string {
+  taxReportCsv(r: TaxReport, currency = 'BYN'): string {
     const head =
       `PsyNote — отчёт о доходах: ${r.name}\n` +
       `Ставка налога: ${String(r.rate).replace('.', ',')}%, база: ${r.base === 'income' ? 'доход' : 'доход минус траты'}\n\n`;
-    const lines = ['Месяц;Сессий;Доход, BYN;Траты, BYN;Налог, BYN'];
+    const lines = [`Месяц;Сессий;Доход, ${currency};Траты, ${currency};Налог, ${currency}`];
     for (const row of r.rows)
       lines.push([row.name, row.sessions, minorToCsv(row.incomeMinor), minorToCsv(row.expensesMinor), minorToCsv(row.taxMinor)].join(';'));
     lines.push(['Итого', r.total.sessions, minorToCsv(r.total.incomeMinor), minorToCsv(r.total.expensesMinor), minorToCsv(r.total.taxMinor)].join(';'));

@@ -2,8 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Eye, Lock, LockOpen, Plus } from 'lucide-react';
 import type { AdminUser, AdminUserListQuery } from '@psynote/contracts';
-import { Button, Input, Select, toast } from '@/shared/ui';
-import { DataTable, FilterActions, FilterField, FilterGrid, FilterPanel, PageHeader, Pagination, type Column } from '@/shared/data-ui';
+import { Button, SearchField, toast } from '@/shared/ui';
+import { DataTable, FilterBar, FilterPill, FilterSummary, PageHeader, Pagination, type Column } from '@/shared/data-ui';
 import { useAdminUsers, useSetBlocked } from '@/entities/admin/api';
 import { activeFilterCount, EMPTY_USER_FILTERS, fmtDate, fmtDateTime, usersQuery, type UserFilters } from '@/entities/admin/helpers';
 import { RoleBadge, StatusBadge, SubscriptionBadge } from '@/widgets/admin/badges';
@@ -20,14 +20,18 @@ const SORTS: { value: AdminUserListQuery['sort']; label: string }[] = [
 ];
 
 export default function UsersPage(): ReactNode {
-  const [draft, setDraft] = useState<UserFilters>(EMPTY_USER_FILTERS);
   const [filters, setFilters] = useState<UserFilters>(EMPTY_USER_FILTERS);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [sort, setSort] = useState<AdminUserListQuery['sort']>('-createdAt');
   const [creating, setCreating] = useState(false);
   const navigate = useNavigate();
-  const { data, isLoading } = useAdminUsers(usersQuery(filters, page, pageSize, sort));
+  const { data, isLoading, isFetching } = useAdminUsers(usersQuery(filters, page, pageSize, sort));
+  // Filters apply at once; any change returns to the first page.
+  const update = (patch: Partial<UserFilters>) => {
+    setFilters((f) => ({ ...f, ...patch }));
+    setPage(1);
+  };
   const block = useSetBlocked();
 
   const toggleBlock = (u: AdminUser) =>
@@ -83,76 +87,69 @@ export default function UsersPage(): ReactNode {
       <PageHeader
         title="Пользователи"
         breadcrumbs={[ADMIN_CRUMB]}
-        meta={data ? `Всего: ${total}` : undefined}
         actions={
           <Button onClick={() => setCreating(true)}>
             <Plus className="size-4" aria-hidden /> Создать пользователя
           </Button>
         }
       />
-      <FilterPanel
-        onSubmit={() => {
-          setFilters(draft);
-          setPage(1);
-        }}
-      >
-        <FilterGrid>
-          <FilterField label="Поиск" span={2}>
-            {(p) => <Input {...p} placeholder="Email или имя" value={draft.q} onChange={(e) => setDraft({ ...draft, q: e.target.value })} />}
-          </FilterField>
-          <FilterField label="Роль">
-            <Select
-              title="Роль"
-              placeholder="Все"
-              options={[
-                { value: '', label: 'Все' },
-                { value: 'user', label: 'Психологи' },
-                { value: 'admin', label: 'Администраторы' },
-              ]}
-              value={draft.role}
-              onValueChange={(role) => setDraft({ ...draft, role })}
-            />
-          </FilterField>
-          <FilterField label="Статус">
-            <Select
-              title="Статус"
-              options={[
-                { value: '', label: 'Все' },
-                { value: 'active', label: 'Активные' },
-                { value: 'blocked', label: 'Заблокированные' },
-              ]}
-              value={draft.status}
-              onValueChange={(status) => setDraft({ ...draft, status })}
-            />
-          </FilterField>
-          <FilterField label="Подписка">
-            <Select
-              title="Подписка"
-              options={[
-                { value: '', label: 'Все' },
-                { value: 'trial', label: 'Пробный период' },
-                { value: 'active', label: 'Активна' },
-                { value: 'expiring', label: 'Заканчивается' },
-                { value: 'expired', label: 'Истекла' },
-              ]}
-              value={draft.subscription}
-              onValueChange={(subscription) => setDraft({ ...draft, subscription })}
-            />
-          </FilterField>
-          <FilterField label="Сортировка">
-            <Select title="Сортировка" options={SORTS} value={sort} onValueChange={(v) => setSort(v)} />
-          </FilterField>
-        </FilterGrid>
-        <FilterActions
-          submitIcon="search"
-          resetDisabled={activeFilterCount(draft) === 0}
+      <section className="flex flex-col gap-3">
+        <SearchField
+          value={filters.q}
+          onChange={(q) => update({ q })}
+          label="Поиск пользователей"
+          placeholder="Email или имя"
+          maxLength={200}
+          className="sm:max-w-none"
+        />
+        <FilterBar>
+          <FilterPill
+            label="Роль"
+            value={filters.role}
+            options={[
+              { value: 'user', label: 'Психологи' },
+              { value: 'admin', label: 'Администраторы' },
+            ]}
+            onChange={(role) => update({ role })}
+            allLabel="Все роли"
+          />
+          <FilterPill
+            label="Статус"
+            value={filters.status}
+            options={[
+              { value: 'active', label: 'Активные' },
+              { value: 'blocked', label: 'Заблокированные' },
+            ]}
+            onChange={(status) => update({ status })}
+            allLabel="Любой статус"
+          />
+          <FilterPill
+            label="Подписка"
+            value={filters.subscription}
+            options={[
+              { value: 'trial', label: 'Пробный период' },
+              { value: 'active', label: 'Подписка активна' },
+              { value: 'expiring', label: 'Заканчивается' },
+              { value: 'expired', label: 'Истекла' },
+            ]}
+            onChange={(subscription) => update({ subscription })}
+            allLabel="Любая подписка"
+          />
+          <span className="sm:ml-auto">
+            <FilterPill label="Сортировка" value={sort} options={SORTS} onChange={(v) => v && setSort(v)} neutral />
+          </span>
+        </FilterBar>
+        <FilterSummary
+          total={data?.total}
+          loading={isFetching}
+          activeCount={activeFilterCount(filters)}
+          noun={['пользователь', 'пользователя', 'пользователей']}
           onReset={() => {
-            setDraft(EMPTY_USER_FILTERS);
             setFilters(EMPTY_USER_FILTERS);
             setPage(1);
           }}
         />
-      </FilterPanel>
+      </section>
       <DataTable
         columns={columns}
         rows={data?.items}

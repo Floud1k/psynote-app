@@ -6,8 +6,11 @@ import { AdminTechniqueRequest, type AdminTechnique } from '@psynote/contracts';
 import { Button, Card, FormField, Input, Notice, Segmented, Select, Skeleton, StatTile, Textarea, toast } from '@/shared/ui';
 import { PageHeader } from '@/shared/data-ui';
 import { useAdminTechnique, useArchiveTechnique, useCreateTechnique, useUpdateTechnique, useVocabulary } from '@/entities/admin/api';
-import { slugify, SLUG_RE } from '@/entities/admin/helpers';
-import { errorMessage } from '@/shared/api/errors';
+import { slugify } from '@/entities/admin/helpers';
+
+/** Internal identifier derived from the title (never shown in the form). */
+const autoSlug = (title: string) => slugify(title).slice(0, 80).replace(/-+$/, '') || 'technique';
+import { errorMessage, toApiError } from '@/shared/api/errors';
 import { ChipToggleGroup, LinesEditor, TagsEditor } from '@/widgets/admin/editors';
 import { TechniqueStatusBadge } from '@/widgets/admin/badges';
 import { ConfirmDialog } from '@/widgets/admin/ConfirmDialog';
@@ -70,7 +73,6 @@ export default function TechniqueFormPage(): ReactNode {
   const archive = useArchiveTechnique();
   const navigate = useNavigate();
   const [d, setD] = useResettableState(existing.data, (t) => (t ? toDraft(t) : EMPTY));
-  const [slugTouched, setSlugTouched] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [archiveOpen, setArchiveOpen] = useState(false);
 
@@ -94,14 +96,20 @@ export default function TechniqueFormPage(): ReactNode {
     }
     setErrors({});
     const onError = (err: unknown) => toast.error(errorMessage(err));
-    if (isNew)
+    if (isNew) {
+      const done = (t: { id: string }) => {
+        toast.success('Техника создана');
+        navigate(`/admin/catalog/techniques/${t.id}`, { replace: true });
+      };
+      // The identifier is internal: on a clash with an existing one, retry with a short suffix.
       create.mutate(r.data, {
-        onSuccess: (t) => {
-          toast.success('Техника создана');
-          navigate(`/admin/catalog/techniques/${t.id}`, { replace: true });
-        },
-        onError,
+        onSuccess: done,
+        onError: (err) =>
+          toApiError(err)?.code === 'CONFLICT'
+            ? create.mutate({ ...r.data, slug: `${r.data.slug}-${Math.random().toString(36).slice(2, 6)}` }, { onSuccess: done, onError })
+            : onError(err),
       });
+    }
     else {
       const { slug: _slug, ...patch } = r.data;
       update.mutate(patch, { onSuccess: () => toast.success('Изменения сохранены'), onError });
@@ -152,26 +160,7 @@ export default function TechniqueFormPage(): ReactNode {
                   value={d.title}
                   onChange={(e) => {
                     const title = e.target.value;
-                    setD((prev) => ({ ...prev, title, ...(isNew && !slugTouched ? { slug: slugify(title) } : {}) }));
-                  }}
-                />
-              )}
-            </FormField>
-            <FormField
-              label="Идентификатор (slug)"
-              required
-              error={errors.slug ?? (d.slug && !SLUG_RE.test(d.slug) ? 'Только латиница, цифры и дефисы' : undefined)}
-              hint={isNew ? 'Нельзя изменить после создания: на него ссылаются сессии' : 'Не меняется'}
-            >
-              {(p) => (
-                <Input
-                  {...p}
-                  className="font-code"
-                  disabled={!isNew}
-                  value={d.slug}
-                  onChange={(e) => {
-                    setSlugTouched(true);
-                    set('slug', e.target.value);
+                    setD((prev) => ({ ...prev, title, ...(isNew ? { slug: autoSlug(title) } : {}) }));
                   }}
                 />
               )}

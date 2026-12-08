@@ -13,7 +13,7 @@ import { errorMessage } from '@/shared/api/errors';
 import { dayMonth, WEEKDAYS_SHORT } from '@/shared/lib/dates';
 import { formatMoney, moneyInput, parseMoney } from '@/shared/lib/money';
 import { useTheme, type Theme } from '@/shared/theme/theme';
-import { Button, FormField, Input, Notice, Select, Skeleton, StatTile, ToggleChip, toast } from '@/shared/ui';
+import { Button, FormField, Input, Notice, Select, Skeleton, StatTile, ToggleChip, toast, DateField, TimeField } from '@/shared/ui';
 import { ConfirmButton, LabeledSwitch, Page, Pill, Section, Tabs } from '@/shared/ui-ext';
 import { TaxSettingsForm } from '../money/MoneyPage';
 
@@ -163,7 +163,7 @@ function Schedule(): ReactNode {
                 </button>
               </span>
             ))}
-            <Input type="time" value={newSlot} onChange={(e) => setNewSlot(e.target.value)} className="h-8 w-28" aria-label="Новое время" />
+            <TimeField value={newSlot} onChange={(v) => setNewSlot(v)} className="h-8 w-28" aria-label="Новое время" />
             <Button type="button" size="sm" variant="secondary" disabled={!newSlot} onClick={() => { setSlots((x) => [...x, newSlot]); setNewSlot(''); }}>
               <Plus className="size-3.5" /> Добавить
             </Button>
@@ -191,8 +191,8 @@ function Schedule(): ReactNode {
             mut.addVacation.mutate(vac, { onSuccess: () => setVac({ from: '', to: '' }), onError: (x) => toast.error(errorMessage(x)) });
           }}
         >
-          <FormField label="С">{(p) => <Input {...p} type="date" value={vac.from} onChange={(e) => setVac((x) => ({ ...x, from: e.target.value }))} />}</FormField>
-          <FormField label="По">{(p) => <Input {...p} type="date" value={vac.to} onChange={(e) => setVac((x) => ({ ...x, to: e.target.value }))} />}</FormField>
+          <FormField label="С">{(p) => <DateField {...p} value={vac.from} onChange={(v) => setVac((x) => ({ ...x, from: v }))} />}</FormField>
+          <FormField label="По">{(p) => <DateField {...p} value={vac.to} onChange={(v) => setVac((x) => ({ ...x, to: v }))} />}</FormField>
           <Button type="submit" variant="secondary" disabled={!vac.from || !vac.to}>Добавить отпуск</Button>
         </form>
       </Section>

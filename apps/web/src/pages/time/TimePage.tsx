@@ -10,7 +10,7 @@ import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage } from '@/shared/api/errors';
 import { dayMonth, localToday, WEEKDAYS_SHORT, weekday } from '@/shared/lib/dates';
 import { formatMoney, parseMoney } from '@/shared/lib/money';
-import { Button, Checkbox, EmptyState, FormField, Input, Select, Skeleton, StatTile, Textarea, ToggleChip, cn, toast } from '@/shared/ui';
+import { Button, Checkbox, EmptyState, FormField, Input, Select, Skeleton, StatTile, Textarea, ToggleChip, cn, toast, DateField } from '@/shared/ui';
 import { ConfirmButton, Page, Pill, Section, Tabs } from '@/shared/ui-ext';
 
 type Tab = 'stats' | 'techniques' | 'supervision';
@@ -148,7 +148,7 @@ function Supervision(): ReactNode {
               ))}
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <FormField label="Дата">{(p) => <Input {...p} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}</FormField>
+              <FormField label="Дата">{(p) => <DateField {...p} value={date} onChange={(v) => setDate(v)} />}</FormField>
               <FormField label="Часы">{(p) => <Input {...p} inputMode="decimal" value={hours} onChange={(e) => setHours(e.target.value)} />}</FormField>
               <FormField label="Стоимость">{(p) => <Input {...p} inputMode="decimal" value={cost} placeholder="BYN" onChange={(e) => setCost(e.target.value)} />}</FormField>
             </div>

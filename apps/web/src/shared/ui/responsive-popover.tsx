@@ -43,9 +43,9 @@ export function ResponsivePopover({
         <DialogTrigger asChild>{trigger}</DialogTrigger>
         {/* The sheet does not scroll as a whole: its title and close stay put
             while a long list scrolls inside it. */}
-        <DialogContent className="flex flex-col gap-3 overflow-hidden px-3 pt-6">
+        <DialogContent className="flex flex-col gap-3 overflow-hidden px-4 pt-6">
           <DialogTitle className="text-title shrink-0 px-2.5 pr-10">{title}</DialogTitle>
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+          <div className="-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 pt-0.5">{children}</div>
         </DialogContent>
       </Dialog>
     );

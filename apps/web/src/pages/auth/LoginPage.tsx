@@ -30,7 +30,6 @@ export function LoginPage(): ReactNode {
   return (
     <AuthShell
       title="Вход"
-      description="Блокнот психолога: клиенты, сессии, деньги и техники."
       footer={
         <>
           Нет аккаунта?{' '}

@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { SetSubscriptionRequest, type AdminUser, type SubscriptionHistoryItem } from '@psynote/contracts';
-import { Button, Card, FormField, Input, Notice, Segmented, Select, Skeleton, StatTile, toast } from '@/shared/ui';
+import { Button, Card, FormField, Input, Notice, Segmented, Select, Skeleton, StatTile, toast, DateField } from '@/shared/ui';
 import { DataTable, type Column } from '@/shared/data-ui';
 import { usePlans, useSetSubscription, useSubscriptionHistory, useUserSubscription, useExtendSubscription } from '@/entities/admin/api';
 import { fmtDate, fmtDateTime, isoToDateInput, minorToByn, SUBSCRIPTION_LABEL } from '@/entities/admin/helpers';
@@ -128,7 +128,7 @@ export function UserSubscriptionTab({ user }: { user: AdminUser }): ReactNode {
               </FormField>
             ) : null}
             <FormField label="Действует до (включительно)" required>
-              {(p) => <Input {...p} type="date" value={f.expiresAt} onChange={(e) => setForm({ ...f, expiresAt: e.target.value })} />}
+              {(p) => <DateField {...p} value={f.expiresAt} onChange={(v) => setForm({ ...f, expiresAt: v })} />}
             </FormField>
             <FormField label="Комментарий">
               {(p) => <Input {...p} value={f.note} onChange={(e) => setForm({ ...f, note: e.target.value })} />}

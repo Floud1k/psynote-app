@@ -65,3 +65,5 @@ export { FilterChip } from './filter-chip.js';
 export { withViewTransition } from './view-transition.js';
 
 export { FullPageSpin } from './FullPageSpin.js';
+export { DateField, TimeField, monthGrid, type DateFieldProps, type TimeFieldProps } from './date-time-field.js';
+export { ShareSheet, copyText, shareLinks } from './share-sheet.js';

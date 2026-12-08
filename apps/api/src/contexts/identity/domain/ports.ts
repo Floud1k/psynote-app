@@ -5,6 +5,13 @@ export const USER_REPOSITORY = Symbol('UserRepository');
 export const REFRESH_TOKEN_REPOSITORY = Symbol('RefreshTokenRepository');
 export const PASSWORD_HASHER = Symbol('PasswordHasher');
 export const ACCESS_TOKENS = Symbol('AccessTokens');
+export const CONSENT_REPOSITORY = Symbol('ConsentRepository');
+
+/** Recorded acceptance of legal documents (who, which version, when, from where). */
+export interface ConsentRepository {
+  record(input: { userId: string; document: string; version: string; ip: string | null; userAgent: string | null }): Promise<void>;
+  hasAccepted(userId: string, document: string, version: string): Promise<boolean>;
+}
 
 export interface UserRepository {
   findById(id: string): Promise<User | null>;

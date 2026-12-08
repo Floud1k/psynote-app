@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { IdentityModule } from '../identity/identity.module.js';
 import { PracticeModule } from '../practice/practice.module.js';
 import { FinanceService } from './application/finance.service.js';
 import { EXPENSE_REPOSITORY, FINANCE_SETTINGS, HOUSEHOLD_REPOSITORY, PRACTICE_LEDGER, SUPERVISION_SUMMARY } from './domain/ports.js';
@@ -12,7 +13,7 @@ import { PracticeLedgerAdapter } from './infrastructure/practice-ledger.adapter.
 import { FinanceController } from './interface/finance.controller.js';
 
 @Module({
-  imports: [PracticeModule],
+  imports: [PracticeModule, IdentityModule],
   controllers: [FinanceController],
   providers: [
     FinanceService,

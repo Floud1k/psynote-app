@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Input } from '@/shared/ui';
+import { Input, DateField } from '@/shared/ui';
 import { FilterActions, FilterField, FilterGrid, FilterPanel, PageHeader, Pagination } from '@/shared/data-ui';
 import { useAudit } from '@/entities/admin/api';
 import { AuditTable } from '@/widgets/admin/AuditTable';
@@ -42,8 +42,8 @@ export default function AuditPage(): ReactNode {
           <FilterField label="Действие (начало)">{(p) => <Input {...p} placeholder="admin.user" {...field('action')} />}</FilterField>
           <FilterField label="Тип объекта">{(p) => <Input {...p} placeholder="user, plan, technique" {...field('targetType')} />}</FilterField>
           <FilterField label="ID объекта">{(p) => <Input {...p} {...field('targetId')} />}</FilterField>
-          <FilterField label="С даты">{(p) => <Input {...p} type="date" {...field('from')} />}</FilterField>
-          <FilterField label="По дату">{(p) => <Input {...p} type="date" {...field('to')} />}</FilterField>
+          <FilterField label="С даты">{(p) => <DateField {...p} clearable value={draft.from} onChange={(v) => setDraft({ ...draft, from: v })} />}</FilterField>
+          <FilterField label="По дату">{(p) => <DateField {...p} clearable value={draft.to} onChange={(v) => setDraft({ ...draft, to: v })} />}</FilterField>
         </FilterGrid>
         <FilterActions
           submitIcon="search"

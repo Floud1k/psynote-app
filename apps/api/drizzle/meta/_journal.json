@@ -8,6 +8,20 @@
       "when": 1796726077494,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796730721285,
+      "tag": "0001_onboarding_timezones",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796730775947,
+      "tag": "0002_consents",
+      "breakpoints": true
     }
   ]
 }

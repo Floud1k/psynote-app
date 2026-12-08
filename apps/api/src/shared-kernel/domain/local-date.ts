@@ -63,3 +63,13 @@ export function fromMinutes(min: number): string {
 export function hhmm(t: string): string {
   return t.slice(0, 5);
 }
+
+/** True for an IANA time zone the runtime knows ("Europe/Minsk"). */
+export function isValidTimeZone(tz: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}

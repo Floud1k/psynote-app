@@ -242,40 +242,14 @@
     border-color: var(--color-border);
   }
 
-  /*
-   * Every scrollbar the browser still draws — the page, a dialog, a table, a
-   * textarea — in the kit's colours instead of the platform's grey. Boxes the
-   * app scrolls on purpose use <ScrollArea>, which hides the native bar and
-   * draws its own; this is the floor for everything else.
-   */
+  /* No visible scrollbars anywhere: content still scrolls by touch, wheel and keyboard. */
   * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-scrollbar) transparent;
+    scrollbar-width: none;
   }
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    border: 3px solid transparent;
-    border-radius: 9999px;
-    background-clip: content-box;
-    background-color: var(--color-scrollbar);
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--color-scrollbar-hover);
-  }
-
-  /*
-   * The room for the page's scrollbar is kept whether it scrolls or not: a
-   * topic fits the window and the home does not, and a bar appearing on the
-   * way back pushed the whole page sideways by its width.
-   */
-  html {
-    scrollbar-gutter: stable;
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   body {

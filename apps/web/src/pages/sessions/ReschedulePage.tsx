@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import { useAvailability, useSession, useSessionMutations } from '@/entities/practice/api';
 import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage } from '@/shared/api/errors';
-import { Button, FormField, Input, Notice, Skeleton, ToggleChip, cn, toast } from '@/shared/ui';
+import { Button, FormField, Notice, Skeleton, ToggleChip, cn, toast, DateField, TimeField } from '@/shared/ui';
 import { LabeledSwitch, Page, Section } from '@/shared/ui-ext';
 import { DURATIONS } from './booking';
 
@@ -44,7 +44,7 @@ function RescheduleForm({ s }: { s: NonNullable<ReturnType<typeof useSession>['d
       <PageHeader title="Перенос записи" back={{ to: `/sessions/${s.id}`, label: s.clientName }} />
       <form onSubmit={submit} className="flex flex-col gap-4">
         <Section>
-          <FormField label="Дата">{(p) => <Input {...p} type="date" value={date} onChange={(e) => setDate(e.target.value)} className="sm:w-56" />}</FormField>
+          <FormField label="Дата">{(p) => <DateField {...p} value={date} onChange={(v) => setDate(v)} className="sm:w-56" />}</FormField>
           <div className="flex flex-wrap gap-1.5">
             {[...new Set([...DURATIONS, dur])].sort((a, b) => a - b).map((d) => (
               <ToggleChip key={d} on={dur === d} onClick={() => setDur(d)}>{d} мин</ToggleChip>
@@ -68,7 +68,7 @@ function RescheduleForm({ s }: { s: NonNullable<ReturnType<typeof useSession>['d
                 {sl.time}
               </button>
             ))}
-            <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="h-9 w-32" aria-label="Другое время" />
+            <TimeField value={time} onChange={(v) => setTime(v)} className="h-9 w-32" aria-label="Другое время" />
           </div>
           <LabeledSwitch label="Каждую неделю" checked={repeat} onCheckedChange={setRepeat} />
           {s.recurring && repeat ? (

@@ -491,3 +491,68 @@ main :where(.bg-paper.rounded-card),
     background-color: color-mix(in oklab, var(--surface-paper, var(--color-paper)) 92%, transparent);
   }
 }
+
+/* No page zoom: an app, not a document. Double-tap zoom is off via touch-action; the pinch is
+   blocked in public/theme-init.js (iOS Safari ignores user-scalable=no). */
+@layer base {
+  html {
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* iOS zooms into fields with text under 16px on focus. */
+  @media (max-width: 767.98px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+}
+
+/*
+ * Glass surfaces. Cards (`bg-paper` + `shadow-paper`) become slightly translucent and blur
+ * the softly tinted backdrop behind the app, with a thin light rim on top.
+ */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 32rem at 12% 8%, color-mix(in oklab, var(--section, var(--color-cta)) 22%, transparent), transparent 70%),
+    radial-gradient(36rem 30rem at 92% 18%, color-mix(in oklab, var(--color-cta) 16%, transparent), transparent 70%),
+    radial-gradient(40rem 34rem at 70% 96%, color-mix(in oklab, var(--section, var(--color-cta)) 14%, transparent), transparent 70%),
+    var(--color-field);
+}
+.dark .app-backdrop {
+  background:
+    radial-gradient(42rem 32rem at 12% 8%, color-mix(in oklab, var(--section, var(--color-cta)) 18%, transparent), transparent 70%),
+    radial-gradient(36rem 30rem at 92% 18%, color-mix(in oklab, var(--color-cta) 12%, transparent), transparent 70%),
+    radial-gradient(40rem 34rem at 70% 96%, color-mix(in oklab, var(--section, var(--color-cta)) 10%, transparent), transparent 70%),
+    var(--color-field);
+}
+
+.bg-paper.shadow-paper {
+  background-color: color-mix(in oklab, var(--color-paper) 74%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 0 0 1px rgb(255 255 255 / 0.35),
+    var(--shadow-paper);
+}
+.dark .bg-paper.shadow-paper {
+  background-color: color-mix(in oklab, var(--color-paper) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    inset 0 0 0 1px rgb(255 255 255 / 0.05),
+    var(--shadow-paper);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bg-paper.shadow-paper {
+    background-color: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

@@ -79,6 +79,7 @@ export class DrizzleClientRepository extends Repo implements ClientRepository {
         name: c.dec('clients', 'name', r.id, r.nameEnc),
         contact: c.dec('clients', 'contact', r.id, r.contactEnc),
         mode: r.mode,
+        timezone: r.timezone,
         request: c.dec('clients', 'request', r.id, r.requestEnc),
         priorHistory: r.priorHistory ?? { ...EMPTY_HISTORY },
         archive:
@@ -107,6 +108,7 @@ export class DrizzleClientRepository extends Repo implements ClientRepository {
       nameEnc: c.encRequired('clients', 'name', s.id, s.name),
       contactEnc: c.enc('clients', 'contact', s.id, s.contact),
       mode: s.mode,
+      timezone: s.timezone,
       requestEnc: c.enc('clients', 'request', s.id, s.request),
       priorHistory: s.priorHistory,
       archivedOn: s.archive?.date ?? null,

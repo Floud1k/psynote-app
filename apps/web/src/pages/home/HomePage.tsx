@@ -9,7 +9,7 @@ import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage } from '@/shared/api/errors';
 import { dayMonth, localToday, MONTHS_NOM } from '@/shared/lib/dates';
 import { formatMoney, moneyInput, parseMoney } from '@/shared/lib/money';
-import { Button, EmptyState, Input, Skeleton, cn, toast } from '@/shared/ui';
+import { Button, EmptyState, Input, Skeleton, cn, toast, DateField } from '@/shared/ui';
 import { ConfirmButton, MonthNav, Page, Section } from '@/shared/ui-ext';
 
 const CAT = Object.fromEntries(HOUSEHOLD_CATEGORIES.map((c) => [c.key, c])) as Record<HouseholdCategory, (typeof HOUSEHOLD_CATEGORIES)[number]>;
@@ -104,7 +104,7 @@ function QuickAdd(): ReactNode {
         <div className="flex flex-wrap gap-2">
           <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="Сумма, BYN" aria-label="Сумма" className="w-36" autoFocus />
           <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Комментарий" aria-label="Комментарий" className="min-w-40 flex-1" />
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Дата" className="w-40" />
+          <DateField value={date} onChange={(v) => setDate(v)} aria-label="Дата" className="w-40" />
           <Button type="submit" disabled={mut.add.isPending}>Добавить</Button>
         </div>
       </form>

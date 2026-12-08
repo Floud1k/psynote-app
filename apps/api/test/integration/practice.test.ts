@@ -44,6 +44,16 @@ describe('clients', () => {
     expect(byText.body.find((x: { id: string }) => x.id === c.id).match).toContain('метро');
   });
 
+  it('keeps the client time zone and exposes it on sessions', async () => {
+    const c = await api().post('/clients', { name: 'Москвичка', timezone: 'Europe/Moscow' }).expect(201);
+    expect(c.body.timezone).toBe('Europe/Moscow');
+    await api().post('/clients', { name: 'Марсианка', timezone: 'Mars/Olympus' }).expect(422);
+    const s = await api().post('/sessions', { clientId: c.body.id, date: '2026-12-21', time: '12:00', priceMinor: 1 }).expect(201);
+    expect(s.body.clientTimezone).toBe('Europe/Moscow');
+    const upd = await api().patch(`/clients/${c.body.id}`, { timezone: null }).expect(200);
+    expect(upd.body.timezone).toBeNull();
+  });
+
   it('manages goals, notes and scales', async () => {
     const c = await newClient();
     const g = await api().post(`/clients/${c.id}/goals`, { text: 'Спать 7 часов' }).expect(201);

@@ -1,9 +1,9 @@
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Plus, SearchX, X } from 'lucide-react';
+import { Plus, SearchX } from 'lucide-react';
 import { Button, EmptyState, SearchField, Skeleton, ToggleChip } from '@/shared/ui';
-import { Page, Section } from '@/shared/ui-ext';
-import { PageHeader } from '@/shared/data-ui';
+import { Page } from '@/shared/ui-ext';
+import { FilterBar, FilterPill, FilterSummary, PageHeader } from '@/shared/data-ui';
 import { useCatalogMeta, useLibrary, useTechniques } from '@/entities/catalog/api';
 import { activeFilterCount, EXAMPLES, type TechniqueFilters } from '@/entities/catalog/lib';
 import { TechniqueList, TechniquesNav } from './parts';
@@ -28,7 +28,6 @@ export default function TechniquesSearchPage(): ReactNode {
       },
       { replace: true },
     );
-  const toggle = (key: 'modality' | 'format' | 'time', value: string) => setParam(key, filters[key] === value ? null : value);
 
   const meta = useCatalogMeta();
   const library = useLibrary();
@@ -54,7 +53,7 @@ export default function TechniquesSearchPage(): ReactNode {
         }
       />
       <TechniquesNav pickFor={pickFor} />
-      <Section>
+      <section className="flex flex-col gap-3">
         <SearchField
           value={filters.q ?? ''}
           onChange={(v) => setParam('q', v || null)}
@@ -63,66 +62,56 @@ export default function TechniquesSearchPage(): ReactNode {
           maxLength={500}
           className="sm:max-w-none"
         />
-        {!filters.q ? (
-          <div className="flex flex-wrap gap-1.5">
-            {EXAMPLES.map((e) => (
-              <ToggleChip key={e} on={false} onClick={() => setParam('q', e)}>
-                {e}
-              </ToggleChip>
-            ))}
+        <FilterBar>
+          <FilterPill
+            label="Направление"
+            value={filters.modality ?? ''}
+            options={(meta.data?.modalities ?? []).filter((m) => m.count > 0).map((m) => ({ value: m.key, label: m.name }))}
+            onChange={(v) => setParam('modality', v || null)}
+            allLabel="Все направления"
+          />
+          <FilterPill
+            label="Формат"
+            value={filters.format ?? ''}
+            options={(meta.data?.formats ?? []).map((f) => ({ value: f.key, label: f.label }))}
+            onChange={(v) => setParam('format', v || null)}
+            allLabel="Любой формат"
+          />
+          <FilterPill
+            label="Время"
+            value={filters.time ?? ''}
+            options={(meta.data?.timeBuckets ?? []).map((b) => ({ value: b.id, label: b.label }))}
+            onChange={(v) => setParam('time', v || null)}
+            allLabel="Любое время"
+          />
+        </FilterBar>
+        {!browsing ? (
+          <div className="flex flex-col gap-1.5">
+            <span className="text-label text-muted-foreground font-medium">Например</span>
+            <div className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap">
+              {EXAMPLES.map((e) => (
+                <ToggleChip key={e} on={false} onClick={() => setParam('q', e)} className="shrink-0">
+                  {e}
+                </ToggleChip>
+              ))}
+            </div>
           </div>
-        ) : null}
-        <FilterGroup label="Направление">
-          {meta.data?.modalities
-            .filter((m) => m.count > 0)
-            .map((m) => (
-              <ToggleChip key={m.key} on={filters.modality === m.key} onClick={() => toggle('modality', m.key)}>
-                {m.name}
-              </ToggleChip>
-            ))}
-        </FilterGroup>
-        <FilterGroup label="Формат">
-          {meta.data?.formats.map((f) => (
-            <ToggleChip key={f.key} on={filters.format === f.key} onClick={() => toggle('format', f.key)}>
-              {f.label}
-            </ToggleChip>
-          ))}
-        </FilterGroup>
-        <FilterGroup label="Время">
-          {meta.data?.timeBuckets.map((b) => (
-            <ToggleChip key={b.id} on={filters.time === b.id} onClick={() => toggle('time', b.id)}>
-              {b.label}
-            </ToggleChip>
-          ))}
-        </FilterGroup>
-        {activeFilterCount(filters) ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="self-start"
-            onClick={() =>
-              setParams((p) => {
-                const next = new URLSearchParams(p);
-                ['modality', 'format', 'time'].forEach((k) => next.delete(k));
-                return next;
-              })
-            }
-          >
-            <X className="size-4" /> Сбросить фильтры
-          </Button>
-        ) : null}
-      </Section>
+        ) : (
+          <FilterSummary
+            total={results.data?.length}
+            loading={results.isFetching}
+            activeCount={activeFilterCount(filters) + (filters.q ? 1 : 0)}
+            noun={['техника', 'техники', 'техник']}
+            onReset={() => setParams(new URLSearchParams(pickFor ? { pickFor } : {}), { replace: true })}
+          />
+        )}
+      </section>
 
       {browsing ? (
         results.isLoading ? (
           <Skeleton className="rounded-card h-60" />
         ) : results.data?.length ? (
-          <>
-            <p className="text-meta text-muted-foreground" aria-live="polite">
-              Найдено: {results.data.length}
-            </p>
-            <TechniqueList items={results.data} meta={meta.data} pickFor={pickFor} onPick={onPick} picking={picking} />
-          </>
+          <TechniqueList items={results.data} meta={meta.data} pickFor={pickFor} onPick={onPick} picking={picking} />
         ) : (
           <EmptyState icon={<SearchX className="size-6" />} title="Ничего не нашлось" description="Попробуйте описать запрос иначе или убрать фильтры" />
         )
@@ -133,14 +122,5 @@ export default function TechniquesSearchPage(): ReactNode {
         </section>
       ) : null}
     </Page>
-  );
-}
-
-function FilterGroup({ label, children }: { label: string; children: ReactNode }): ReactNode {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-label text-muted-foreground font-medium">{label}</span>
-      <div className="flex flex-wrap gap-1.5">{children}</div>
-    </div>
   );
 }

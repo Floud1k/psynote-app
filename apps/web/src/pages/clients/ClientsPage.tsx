@@ -132,7 +132,7 @@ export function CreateClientDialog({ open, onOpenChange }: { open: boolean; onOp
     e.preventDefault();
     if (!name.trim()) return setErr('Укажите имя');
     create.mutate(
-      { name, contact, request, mode },
+      { name, contact, request, mode, timezone: null },
       {
         onSuccess: (c) => {
           onOpenChange(false);

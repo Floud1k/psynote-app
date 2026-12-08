@@ -13,23 +13,7 @@ import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage } from '@/shared/api/errors';
 import { dayMonth, localToday } from '@/shared/lib/dates';
 import { formatMoney, moneyInput, parseMoney } from '@/shared/lib/money';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  FormField,
-  Input,
-  Notice,
-  Select,
-  Skeleton,
-  StatTile,
-  Textarea,
-  ToggleChip,
-  toast,
-} from '@/shared/ui';
+import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, FormField, Input, Notice, Select, Skeleton, StatTile, Textarea, ToggleChip, toast, DateField } from '@/shared/ui';
 import { ConfirmButton, Page, Pill, Tabs } from '@/shared/ui-ext';
 import { HistoryTab, NotesTab, PackagesTab, TechniquesTab } from './ClientTabs';
 import { ProgressTab } from './ClientProgress';
@@ -251,7 +235,7 @@ function ArchiveDialog({ clientId, open, onOpenChange }: { clientId: string; ope
               />
             )}
           </FormField>
-          <FormField label="Дата">{(p) => <Input {...p} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}</FormField>
+          <FormField label="Дата">{(p) => <DateField {...p} value={date} onChange={(v) => setDate(v)} />}</FormField>
           <FormField label="Итоги работы">{(p) => <Textarea {...p} rows={3} value={summary} onChange={(e) => setSummary(e.target.value)} />}</FormField>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Отмена</Button>

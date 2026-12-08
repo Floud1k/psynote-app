@@ -9,3 +9,22 @@ try {
 } catch {
   // Storage may be unavailable (private mode): fall back to the light theme.
 }
+
+// Без масштабирования щипком: iOS Safari игнорирует user-scalable=no в viewport.
+['gesturestart', 'gesturechange', 'gestureend'].forEach(function (type) {
+  window.document.addEventListener(
+    type,
+    function (e) {
+      e.preventDefault();
+    },
+    { passive: false },
+  );
+});
+// Ctrl/⌘ + колесо (щипок на тачпаде) тоже не масштабирует страницу.
+window.addEventListener(
+  'wheel',
+  function (e) {
+    if (e.ctrlKey) e.preventDefault();
+  },
+  { passive: false },
+);

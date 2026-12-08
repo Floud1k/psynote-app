@@ -1,0 +1,95 @@
+import type { ReactNode } from 'react';
+import { RotateCcw } from 'lucide-react';
+import { Button, Select, Spinner, cn } from '@/shared/ui';
+import { plural } from '@/shared/lib/plural';
+
+/**
+ * Compact filtering: one row of a search box and "pill" pickers that apply at once.
+ * A picked pill is tinted and shows its value, so the active filters are visible at a glance;
+ * the summary line below says how many results there are and offers a reset.
+ */
+export function FilterBar({ children, className }: { children: ReactNode; className?: string }): ReactNode {
+  return (
+    // One row: scrolls sideways on a phone instead of wrapping pills onto ragged lines.
+    <div
+      className={cn(
+        'scrollbar-none -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&>*]:shrink-0',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export interface FilterPillProps<T extends string> {
+  /** What the pill filters by; shown while nothing is picked. */
+  label: string;
+  value: T | '';
+  options: readonly { value: T; label: string }[];
+  onChange: (value: T | '') => void;
+  /** Label of the "no filter" option (default «Все»). */
+  allLabel?: string;
+  /** A pill that always has a value (sorting): never tinted as a filter. */
+  neutral?: boolean;
+}
+
+export function FilterPill<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  allLabel = 'Все',
+  neutral,
+}: FilterPillProps<T>): ReactNode {
+  const active = !neutral && value !== '';
+  const all = neutral ? options : [{ value: '' as T, label: allLabel }, ...options];
+  return (
+    <Select<T>
+      title={label}
+      placeholder={label}
+      options={all.map((o) => ({ value: o.value, label: o.label }))}
+      // Nothing picked → the pill shows its own label instead of «Все».
+      value={value === '' ? undefined : value}
+      onValueChange={(v) => onChange(v)}
+      className={cn(
+        'h-9 w-auto max-w-64 rounded-full pr-2.5 pl-3.5 font-medium',
+        active ? 'bg-cta/12 text-cta hover:bg-cta/18 [&_svg]:text-cta' : 'bg-paper shadow-paper [&>span]:text-ink/85',
+      )}
+    />
+  );
+}
+
+/** "Найдено 12" + reset; announces changes to screen readers. */
+export function FilterSummary({
+  total,
+  loading,
+  activeCount,
+  onReset,
+  noun = ['результат', 'результата', 'результатов'],
+}: {
+  total: number | undefined;
+  loading?: boolean;
+  activeCount: number;
+  onReset: () => void;
+  noun?: readonly [string, string, string];
+}): ReactNode {
+  return (
+    <div className="text-meta text-muted-foreground flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1" aria-live="polite">
+      {loading ? (
+        <span className="inline-flex items-center gap-2">
+          <Spinner className="size-3.5" /> Ищем…
+        </span>
+      ) : total !== undefined ? (
+        <span>
+          Найдено <span className="text-ink font-semibold tabular-nums">{total}</span> {plural(total, noun)}
+        </span>
+      ) : null}
+      {activeCount > 0 ? (
+        <Button variant="ghost" size="sm" onClick={onReset} className="-ml-1">
+          <RotateCcw className="size-3.5" aria-hidden /> Сбросить {activeCount > 1 ? `фильтры (${activeCount})` : 'фильтр'}
+        </Button>
+      ) : null}
+    </div>
+  );
+}

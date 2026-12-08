@@ -38,6 +38,7 @@ export interface UserSettingsData {
   currency: string;
   homeMode: boolean;
   defaultPriceMinor: number;
+  onboarded: boolean;
 }
 
 export interface SettingsRepository {

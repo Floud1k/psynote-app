@@ -52,6 +52,8 @@ export const clients = pgTable(
     nameEnc: bytea('name_enc').notNull(),
     contactEnc: bytea('contact_enc'),
     mode: sessionModeEnum('mode').notNull().default('online'),
+    /** Client's IANA time zone when it differs from the psychologist's (null = same). */
+    timezone: varchar('timezone', { length: 64 }),
     requestEnc: bytea('request_enc'),
     priorHistory: jsonb('prior_history').$type<PriorHistoryJson>(),
     archivedOn: date('archived_on'),

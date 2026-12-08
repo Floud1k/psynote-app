@@ -49,7 +49,8 @@ export function AppLayout(): ReactNode {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   return (
-    <div className="bg-field flex h-dvh gap-2 p-2 md:gap-5 md:py-4 md:pr-3 md:pl-4">
+    <div className="relative isolate flex h-dvh gap-2 px-4 pt-4 md:gap-5 md:py-4 md:pr-3 md:pl-4">
+      <div aria-hidden className="app-backdrop" />
       {narrow ? (
         <MobileNav app={app} admin={admin} activeKey={active?.key} />
       ) : (
@@ -80,8 +81,8 @@ export function AppLayout(): ReactNode {
 
       <main className="min-w-0 flex-1 md:min-h-0">
         <ScrollArea
-          className="h-full pr-0 md:pr-3"
-          viewportClassName={cn('md:px-1 [&>div>*]:mx-auto', narrow ? 'pb-28' : 'pb-6')}
+          className="h-full"
+          viewportClassName={cn('md:px-1 [&>div>*]:mx-auto', narrow ? 'pb-32' : 'pb-6')}
         >
           <div className="flex w-full max-w-6xl flex-col gap-3">
             <ImpersonationBanner />

@@ -9,7 +9,7 @@ import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage, toApiError } from '@/shared/api/errors';
 import { localToday, relativeDay } from '@/shared/lib/dates';
 import { moneyInput } from '@/shared/lib/money';
-import { Button, FormField, Input, Notice, Select, ToggleChip, cn, toast } from '@/shared/ui';
+import { Button, FormField, Input, Notice, Select, ToggleChip, cn, toast, DateField, TimeField } from '@/shared/ui';
 import { LabeledSwitch, Page, Section } from '@/shared/ui-ext';
 import { buildBooking, DURATIONS, slotIsTaken, type BookingForm } from './booking';
 
@@ -36,6 +36,8 @@ export default function BookSessionPage(): ReactNode {
     repeatWeekly: false,
   }));
   const [error, setError] = useState<{ field: string; message: string } | null>(null);
+  // null — choosing an existing client; a string — typing a new client's name.
+  const [newClient, setNewClient] = useState<string | null>(null);
   const set = <K extends keyof BookingForm>(k: K, v: BookingForm[K]) => setF((x) => ({ ...x, [k]: v }));
 
   // Defaults once settings arrive.
@@ -84,28 +86,55 @@ export default function BookSessionPage(): ReactNode {
       <form onSubmit={submit} className="flex flex-col gap-4">
         <Section title="Кто">
           <div className="grid gap-3 sm:grid-cols-2">
-            <FormField label="Клиент" error={error?.field === 'clientId' ? error.message : undefined}>
-              {(p) => (
-                <Select
-                  {...p}
-                  title="Клиент"
-                  placeholder="Выберите клиента"
-                  value={f.clientId ?? undefined}
-                  onValueChange={(v) => setF((x) => ({ ...x, clientId: v, newClientName: '' }))}
-                  options={clientOptions}
-                  search={{ placeholder: 'Имя', empty: 'Никого не нашли' }}
-                />
-              )}
-            </FormField>
-            <FormField label="…или новый клиент" hint="Карточка создастся автоматически">
-              {(p) => (
-                <Input
-                  {...p}
-                  value={f.newClientName}
-                  placeholder="Имя"
-                  onChange={(e) => setF((x) => ({ ...x, newClientName: e.target.value, clientId: e.target.value ? null : x.clientId }))}
-                />
-              )}
+            <FormField
+              label={newClient !== null ? 'Новый клиент' : 'Клиент'}
+              error={error?.field === 'clientId' ? error.message : undefined}
+              hint={newClient !== null ? 'Карточка клиента создастся вместе с записью' : undefined}
+            >
+              {(p) =>
+                newClient !== null ? (
+                  <div className="flex gap-2">
+                    <Input
+                      {...p}
+                      autoFocus
+                      value={f.newClientName}
+                      placeholder="Имя и фамилия"
+                      onChange={(e) => setF((x) => ({ ...x, newClientName: e.target.value, clientId: null }))}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="shrink-0"
+                      onClick={() => {
+                        setNewClient(null);
+                        setF((x) => ({ ...x, newClientName: '' }));
+                      }}
+                    >
+                      Из списка
+                    </Button>
+                  </div>
+                ) : (
+                  <Select
+                    {...p}
+                    title="Клиент"
+                    placeholder="Выберите клиента"
+                    value={f.clientId ?? undefined}
+                    onValueChange={(v) => setF((x) => ({ ...x, clientId: v, newClientName: '' }))}
+                    options={clientOptions}
+                    search={{
+                      placeholder: 'Имя',
+                      empty: 'Никого не нашли',
+                      create: {
+                        label: (q) => (q ? `Создать клиента «${q}»` : 'Новый клиент'),
+                        onCreate: (q) => {
+                          setNewClient(q);
+                          setF((x) => ({ ...x, clientId: null, newClientName: q }));
+                        },
+                      },
+                    }}
+                  />
+                )
+              }
             </FormField>
           </div>
         </Section>
@@ -113,7 +142,7 @@ export default function BookSessionPage(): ReactNode {
         <Section title="Когда">
           <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
             <FormField label="Дата" error={error?.field === 'date' ? error.message : undefined}>
-              {(p) => <Input {...p} type="date" value={f.date} onChange={(e) => set('date', e.target.value)} />}
+              {(p) => <DateField {...p} value={f.date} onChange={(v) => set('date', v)} />}
             </FormField>
             <div className="flex flex-col gap-1.5">
               <span className="text-label font-medium">Длительность</span>
@@ -147,11 +176,10 @@ export default function BookSessionPage(): ReactNode {
                   {s.time}
                 </button>
               ))}
-              <Input
-                type="time"
+              <TimeField
                 aria-label="Другое время"
                 value={f.time}
-                onChange={(e) => set('time', e.target.value)}
+                onChange={(v) => set('time', v)}
                 className="h-9 w-32"
               />
             </div>

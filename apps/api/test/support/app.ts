@@ -62,7 +62,7 @@ export function uniqueEmail(prefix = 'user'): string {
 export async function registerUser(t: TestApp, name = 'Анна Психолог') {
   const email = uniqueEmail();
   const password = 'secret-pass-1';
-  const res = await t.http.post('/api/auth/register').send({ email, password, name }).expect(201);
+  const res = await t.http.post('/api/auth/register').send({ email, password, name, acceptLegal: true }).expect(201);
   const token: string = res.body.accessToken;
   const cookie: string = (res.headers['set-cookie'] as unknown as string[]).find((c) => c.startsWith('psn_rt='))!;
   return { email, password, token, cookie, id: res.body.user.id as string, auth: { Authorization: `Bearer ${token}` } };

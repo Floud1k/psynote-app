@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router';
 import { CalendarPlus, Check, Clock, Plus, Sun } from 'lucide-react';
 import { useMarkPaid, useToday } from '@/entities/practice/api';
 import { PageHeader } from '@/shared/data-ui/PageHeader';
-import { dayMonth, relativeDay, WEEKDAYS_SHORT, weekday } from '@/shared/lib/dates';
+import { dayMonth, relativeDay, WEEKDAYS_FULL, WEEKDAYS_SHORT, weekday } from '@/shared/lib/dates';
+import { plural } from '@/shared/lib/plural';
 import { formatMoney } from '@/shared/lib/money';
 import { Button, EmptyState, Notice, Skeleton, cn } from '@/shared/ui';
 import { Page, Section } from '@/shared/ui-ext';
@@ -31,7 +32,7 @@ export default function TodayPage(): ReactNode {
     <Page>
       <PageHeader
         title="Сегодня"
-        meta={`${WEEKDAYS_SHORT[weekday(data.date)]}, ${dayMonth(data.date)} · ${data.now}`}
+        description={<span className="text-lead text-muted-foreground">{WEEKDAYS_FULL[weekday(data.date)]}, {dayMonth(data.date)}</span>}
         actions={
           <Button asChild>
             <Link to="/sessions/new">
@@ -76,24 +77,35 @@ export default function TodayPage(): ReactNode {
       </section>
 
       {/* Week strip */}
-      <nav aria-label="Неделя" className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-        {data.week.map((d) => (
-          <Link
-            key={d.date}
-            to={`/calendar?date=${d.date}`}
-            className={cn(
-              'bg-paper rounded-well shadow-paper flex w-16 shrink-0 flex-col items-center gap-0.5 py-2.5 transition-colors',
-              d.date === data.date && 'ring-cta ring-2',
-              d.dayOff && 'opacity-60',
-            )}
-          >
-            <span className="text-caption text-muted-foreground">{WEEKDAYS_SHORT[weekday(d.date)]}</span>
-            <span className="text-section font-semibold tabular-nums">{+d.date.slice(8, 10)}</span>
-            <span className={cn('text-caption font-semibold', d.count ? 'text-cta' : 'text-muted-foreground')}>
-              {d.dayOff ? 'вых.' : d.count || '—'}
-            </span>
-          </Link>
-        ))}
+      <nav aria-label="Неделя" className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 py-1">
+        {data.week.map((d) => {
+          const today = d.date === data.date;
+          return (
+            <Link
+              key={d.date}
+              to={`/calendar?date=${d.date}`}
+              aria-current={today ? 'date' : undefined}
+              className={cn(
+                'rounded-well flex min-w-14 flex-1 shrink-0 flex-col items-center gap-0.5 py-2.5 transition-colors',
+                today ? 'bg-cta text-on-cta shadow-cta' : 'bg-paper shadow-paper hover:bg-paper-sunk',
+                d.dayOff && !today && 'opacity-55',
+              )}
+            >
+              <span className={cn('text-caption', today ? 'text-on-cta/80' : 'text-muted-foreground')}>
+                {WEEKDAYS_SHORT[weekday(d.date)]}
+              </span>
+              <span className="text-section font-semibold tabular-nums">{+d.date.slice(8, 10)}</span>
+              <span
+                className={cn(
+                  'text-caption h-4 font-semibold tabular-nums',
+                  today ? 'text-on-cta/90' : d.count ? 'text-cta' : 'text-muted-foreground/60',
+                )}
+              >
+                {d.dayOff ? 'вых.' : d.count ? `${d.count} ${plural(d.count, ['запись', 'записи', 'записей'])}` : '·'}
+              </span>
+            </Link>
+          );
+        })}
       </nav>
 
       {data.dayOff ? <Notice surface="well">{data.dayOff} — свободное время не показываем.</Notice> : null}

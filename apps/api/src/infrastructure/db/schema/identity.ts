@@ -70,6 +70,7 @@ export const userSettings = pgTable('user_settings', {
   currency: varchar('currency', { length: 3 }).notNull().default('BYN'),
   homeMode: boolean('home_mode').notNull().default(false),
   defaultPriceMinor: integer('default_price_minor').notNull().default(8000),
+  onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
   ...timestamps,
 });
 
@@ -152,3 +153,20 @@ export const systemMeta = pgTable('system_meta', {
   key: varchar('key', { length: 60 }).primaryKey(),
   value: jsonb('value').notNull(),
 });
+
+export const consents = pgTable(
+  'consents',
+  {
+    id: pk(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** 'legal' = privacy policy + terms of service. */
+    document: varchar('document', { length: 40 }).notNull(),
+    version: varchar('version', { length: 40 }).notNull(),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }).notNull().defaultNow(),
+    ip: varchar('ip', { length: 64 }),
+    userAgent: varchar('user_agent', { length: 500 }),
+  },
+  (t) => [uniqueIndex('consents_user_doc_version_uq').on(t.userId, t.document, t.version)],
+);

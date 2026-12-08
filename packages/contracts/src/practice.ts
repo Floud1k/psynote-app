@@ -21,10 +21,14 @@ export const PriorHistory = z.object({
 });
 export type PriorHistory = z.infer<typeof PriorHistory>;
 
+/** IANA time zone, e.g. "Europe/Moscow". */
+export const TimeZone = z.string().min(1).max(64);
+
 export const CreateClientRequest = z.object({
   name: RequiredText(200),
   contact: Text(500).default(''),
   mode: SessionMode.default('online'),
+  timezone: TimeZone.nullable().default(null),
   request: Text(5000).default(''),
 });
 export type CreateClientRequest = z.infer<typeof CreateClientRequest>;
@@ -34,6 +38,7 @@ export const UpdateClientRequest = z
     name: RequiredText(200),
     contact: Text(500),
     mode: SessionMode,
+    timezone: TimeZone.nullable(),
     request: Text(5000),
     priorHistory: PriorHistory,
   })
@@ -64,6 +69,7 @@ export const ClientSummary = z.object({
   name: z.string(),
   contact: z.string(),
   mode: SessionMode,
+  timezone: z.string().nullable(),
   archived: z.boolean(),
   sessionsDone: z.int(),
   nextSession: z.object({ id: Id, date: LocalDate, time: TimeOfDay }).nullable(),
@@ -78,6 +84,7 @@ export const ClientDetail = z.object({
   name: z.string(),
   contact: z.string(),
   mode: SessionMode,
+  timezone: z.string().nullable(),
   request: z.string(),
   priorHistory: PriorHistory,
   archive: z.object({ date: LocalDate, reason: ArchiveReason, summary: z.string() }).nullable(),
@@ -182,6 +189,8 @@ export const SessionView = z.object({
   id: Id,
   clientId: Id,
   clientName: z.string(),
+  /** Client's own time zone, when set and different from the psychologist's. */
+  clientTimezone: z.string().nullable(),
   seriesId: Id.nullable(),
   date: LocalDate,
   time: TimeOfDay,

@@ -4,15 +4,18 @@ import { CLOCK, type Clock } from '../../../shared-kernel/application/clock.js';
 import { EVENT_BUS, type EventBus } from '../../../shared-kernel/application/event-bus.js';
 import { TRANSACTION, type TransactionRunner } from '../../../shared-kernel/application/transaction.js';
 import { AUDIT, type AuditPort } from '../../../shared-kernel/application/audit.js';
+import { LEGAL_VERSION } from '@psynote/contracts';
 import { DomainError } from '../../../shared-kernel/domain/domain-error.js';
 import { RefreshToken } from '../domain/refresh-token.js';
 import { normalizeEmail, User } from '../domain/user.js';
 import {
   ACCESS_TOKENS,
+  CONSENT_REPOSITORY,
   PASSWORD_HASHER,
   REFRESH_TOKEN_REPOSITORY,
   USER_REPOSITORY,
   type AccessTokens,
+  type ConsentRepository,
   type PasswordHasher,
   type RefreshTokenRepository,
   type UserRepository,
@@ -66,6 +69,7 @@ export class AuthService {
     @Inject(TRANSACTION) private readonly tx: TransactionRunner,
     @Inject(AUDIT) private readonly audit: AuditPort,
     @Inject(IDENTITY_CONFIG) private readonly config: IdentityConfig,
+    @Inject(CONSENT_REPOSITORY) private readonly consents: ConsentRepository,
   ) {}
 
   async register(input: { email: string; password: string; name: string }, meta: ClientMeta): Promise<IssuedSession> {
@@ -77,8 +81,9 @@ export class AuthService {
       const user = User.register({ email, passwordHash: await this.hasher.hash(input.password), name: input.name, now });
       user.recordLogin(now);
       await this.users.save(user);
+      await this.consents.record({ userId: user.id, document: 'legal', version: LEGAL_VERSION, ip: meta.ip ?? null, userAgent: meta.userAgent ?? null });
       await this.events.publish(user.pullEvents());
-      await this.audit.record({ action: 'auth.register', targetType: 'user', targetId: user.id, ownerId: user.id });
+      await this.audit.record({ action: 'auth.register', targetType: 'user', targetId: user.id, ownerId: user.id, meta: { legalVersion: LEGAL_VERSION } });
       return this.startSession(user, meta, null);
     });
   }
@@ -216,6 +221,15 @@ export class AuthService {
     );
     await this.audit.record({ action: 'admin.user.impersonate', targetType: 'user', targetId, ownerId: targetId });
     return { accessToken: token, expiresIn };
+  }
+
+  legalAccepted(userId: string): Promise<boolean> {
+    return this.consents.hasAccepted(userId, 'legal', LEGAL_VERSION);
+  }
+
+  async acceptLegal(userId: string, meta: ClientMeta): Promise<void> {
+    await this.consents.record({ userId, document: 'legal', version: LEGAL_VERSION, ip: meta.ip ?? null, userAgent: meta.userAgent ?? null });
+    await this.audit.record({ action: 'auth.legal_accepted', targetType: 'user', targetId: userId, ownerId: userId, meta: { version: LEGAL_VERSION } });
   }
 
   async requireUser(id: string): Promise<User> {

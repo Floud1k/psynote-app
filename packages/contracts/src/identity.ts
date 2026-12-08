@@ -10,11 +10,19 @@ export const Password = z
   .max(128)
   .refine((s) => /\p{L}/u.test(s) && /\d/.test(s), 'Пароль должен содержать буквы и цифры');
 
+/** Current version of the privacy policy & terms; bump it when the documents change. */
+export const LEGAL_VERSION = '2026-12-08';
+
 export const RegisterRequest = z.object({
   email: Email,
   password: Password,
   name: z.string().trim().min(1, 'Укажите имя').max(120),
+  /** Consent to the privacy policy and terms (required, recorded with version, time and IP). */
+  acceptLegal: z.literal(true, 'Нужно принять политику конфиденциальности и условия'),
 });
+
+export const AcceptLegalRequest = z.object({ version: z.literal(LEGAL_VERSION) });
+export type AcceptLegalRequest = z.infer<typeof AcceptLegalRequest>;
 export type RegisterRequest = z.infer<typeof RegisterRequest>;
 
 export const LoginRequest = z.object({
@@ -46,6 +54,8 @@ export const MeResponse = z.object({
   role: Role,
   subscription: SubscriptionView.nullable(),
   impersonatedBy: Id.nullable(),
+  /** The current LEGAL_VERSION has been accepted. */
+  legalAccepted: z.boolean(),
 });
 export type MeResponse = z.infer<typeof MeResponse>;
 
@@ -56,12 +66,30 @@ export const AuthResponse = z.object({
 });
 export type AuthResponse = z.infer<typeof AuthResponse>;
 
+/** Currencies offered in the UI (any ISO 4217 code is accepted by the API). */
+export const CURRENCIES = [
+  { code: 'BYN', label: 'Белорусский рубль', symbol: 'BYN' },
+  { code: 'RUB', label: 'Российский рубль', symbol: '₽' },
+  { code: 'KZT', label: 'Казахстанский тенге', symbol: '₸' },
+  { code: 'UAH', label: 'Украинская гривна', symbol: '₴' },
+  { code: 'GEL', label: 'Грузинский лари', symbol: '₾' },
+  { code: 'AMD', label: 'Армянский драм', symbol: '֏' },
+  { code: 'PLN', label: 'Польский злотый', symbol: 'zł' },
+  { code: 'EUR', label: 'Евро', symbol: '€' },
+  { code: 'USD', label: 'Доллар США', symbol: '$' },
+] as const;
+
 export const UserSettings = z.object({
   theme: Theme,
   timezone: z.string().min(1).max(64),
-  currency: z.string().length(3),
+  currency: z
+    .string()
+    .length(3)
+    .regex(/^[A-Z]{3}$/, 'Код валюты из трёх латинских букв'),
   homeMode: z.boolean(),
   defaultPriceMinor: z.int().min(0),
+  /** The first-run setup (time zone, currency, schedule) was completed. */
+  onboarded: z.boolean(),
 });
 export type UserSettings = z.infer<typeof UserSettings>;
 export const UpdateUserSettings = UserSettings.partial();

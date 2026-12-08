@@ -6,7 +6,8 @@ import { AdminUsersService } from './application/admin-users.service.js';
 import { AuthService, IDENTITY_CONFIG, type IdentityConfig } from './application/auth.service.js';
 import { SETTINGS_REPOSITORY, USER_QUERIES } from './application/queries.js';
 import { DEFAULT_TIMEZONE, SettingsService } from './application/settings.service.js';
-import { ACCESS_TOKENS, PASSWORD_HASHER, REFRESH_TOKEN_REPOSITORY, USER_REPOSITORY } from './domain/ports.js';
+import { ACCESS_TOKENS, CONSENT_REPOSITORY, PASSWORD_HASHER, REFRESH_TOKEN_REPOSITORY, USER_REPOSITORY } from './domain/ports.js';
+import { DrizzleConsentRepository } from './infrastructure/drizzle-consent.repository.js';
 import { Argon2PasswordHasher } from './infrastructure/argon2-password-hasher.js';
 import { DrizzleActivityTracker } from './infrastructure/drizzle-activity.tracker.js';
 import { DrizzleRefreshTokenRepository } from './infrastructure/drizzle-refresh-token.repository.js';
@@ -32,6 +33,7 @@ import { JwtAuthGuard, RolesGuard } from './interface/guards.js';
     { provide: REFRESH_TOKEN_REPOSITORY, useClass: DrizzleRefreshTokenRepository },
     { provide: SETTINGS_REPOSITORY, useClass: DrizzleSettingsRepository },
     { provide: USER_QUERIES, useClass: DrizzleUserQueries },
+    { provide: CONSENT_REPOSITORY, useClass: DrizzleConsentRepository },
     { provide: ACTIVITY_TRACKER, useClass: DrizzleActivityTracker },
     { provide: PASSWORD_HASHER, useValue: new Argon2PasswordHasher() },
     {

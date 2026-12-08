@@ -5,19 +5,7 @@ import { useClientMutations, useClientProgress, useClientScales } from '@/entiti
 import { LineChart } from '@/shared/charts/LineChart';
 import { errorMessage } from '@/shared/api/errors';
 import { dayMonth, localToday } from '@/shared/lib/dates';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Notice,
-  Skeleton,
-  cn,
-  toast,
-} from '@/shared/ui';
+import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Input, Notice, Skeleton, cn, toast, DateField } from '@/shared/ui';
 import { ConfirmButton, Pill, Section } from '@/shared/ui-ext';
 import { previewScore, series, trend, type QType } from './questionnaire';
 
@@ -258,7 +246,7 @@ function QuestionnaireDialog({ type, clientId, onClose }: { type: QType; clientI
             Сумма: {p.score} / {q.max}
             {p.level ? <span className="text-muted-foreground ml-2 font-normal">{p.level}</span> : null}
           </span>
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-40" aria-label="Дата" />
+          <DateField value={date} onChange={(v) => setDate(v)} className="w-40" aria-label="Дата" />
           <Button onClick={save} disabled={!p.complete || mut.recordScale.isPending}>
             Сохранить
           </Button>

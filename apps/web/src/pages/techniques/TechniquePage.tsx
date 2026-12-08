@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Clock, Pencil, Plus, RotateCcw, Send, Trash2, Users } from 'lucide-react';
+import { Check, Clock, Pencil, Plus, RotateCcw, Send, Trash2, Users } from 'lucide-react';
 import type { TechniqueView } from '@psynote/contracts';
-import { Button, Checkbox, Skeleton, Textarea, toast } from '@/shared/ui';
+import { Button, ShareSheet, Skeleton, Textarea, cn, toast } from '@/shared/ui';
 import { ConfirmButton, Page, Pill, Section } from '@/shared/ui-ext';
 import { PageHeader } from '@/shared/data-ui';
 import { dayMonth } from '@/shared/lib/dates';
@@ -15,7 +15,7 @@ import {
   useTechniqueNotes,
   useTouchRecent,
 } from '@/entities/catalog/api';
-import { clientText, shareText, sourceBadge } from '@/entities/catalog/lib';
+import { clientText, sourceBadge } from '@/entities/catalog/lib';
 import { FavoriteStar, modalityName } from './parts';
 import { usePick } from './usePick';
 
@@ -48,11 +48,6 @@ function TechniqueCard({ t }: { t: TechniqueView }): ReactNode {
   const badge = sourceBadge(t);
   const formats = t.formats.map((f) => meta.data?.formats.find((x) => x.key === f)?.label ?? f).join(', ');
 
-  const share = async () => {
-    const r = await shareText(clientText(t));
-    if (r === 'copied') toast.success('Текст скопирован — вставьте его в мессенджер');
-    if (r === 'failed') toast.error('Не получилось — скопируйте текст вручную');
-  };
   const fail = (e: unknown) => toast.error(errorMessage(e));
 
   const list = (title: string, items: string[]) =>
@@ -75,9 +70,16 @@ function TechniqueCard({ t }: { t: TechniqueView }): ReactNode {
         actions={
           <>
             <FavoriteStar slug={t.slug} on={t.favorite} title={t.title} />
-            <Button variant="ghost" size="sm" onClick={share}>
-              <Send className="size-4" /> Отправить клиенту
-            </Button>
+            <ShareSheet
+              title="Отправить клиенту"
+              subject={t.title}
+              text={clientText(t)}
+              trigger={
+                <Button variant="ghost" size="sm">
+                  <Send className="size-4" /> Отправить клиенту
+                </Button>
+              }
+            />
             <Button asChild variant="ghost" size="sm">
               <Link to={`/techniques/${t.slug}/edit`}>
                 <Pencil className="size-4" /> Изменить
@@ -121,23 +123,41 @@ function TechniqueCard({ t }: { t: TechniqueView }): ReactNode {
       {list('Материалы', t.materials)}
       {t.steps.length ? (
         <Section title="Шаги">
-          <ol className="flex flex-col gap-2">
-            {t.steps.map((s, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <Checkbox
-                  label={`${i + 1}. ${s}`}
-                  checked={done.has(i)}
-                  onCheckedChange={(v) =>
-                    setDone((prev) => {
-                      const next = new Set(prev);
-                      if (v) next.add(i);
-                      else next.delete(i);
-                      return next;
-                    })
-                  }
-                />
-              </li>
-            ))}
+          <ol className="flex flex-col gap-1.5">
+            {t.steps.map((s, i) => {
+              const on = done.has(i);
+              return (
+                <li key={i}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() =>
+                      setDone((prev) => {
+                        const next = new Set(prev);
+                        if (on) next.delete(i);
+                        else next.add(i);
+                        return next;
+                      })
+                    }
+                    className={cn(
+                      'rounded-well flex w-full items-start gap-3 p-2.5 text-left transition-colors',
+                      on ? 'bg-good-wash' : 'hover:bg-glass-fill',
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'text-label grid size-7 shrink-0 place-items-center rounded-full font-semibold tabular-nums transition-colors',
+                        on ? 'bg-good text-white' : 'bg-paper-sunk text-muted-foreground',
+                      )}
+                    >
+                      {on ? <Check className="size-4" strokeWidth={3} /> : i + 1}
+                    </span>
+                    <span className={cn('text-body pt-0.5 transition-colors', on && 'text-muted-foreground')}>{s}</span>
+                  </button>
+                </li>
+              );
+            })}
           </ol>
         </Section>
       ) : null}

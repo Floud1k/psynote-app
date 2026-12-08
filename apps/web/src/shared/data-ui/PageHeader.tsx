@@ -38,9 +38,7 @@ export function PageHeader({ title, meta, breadcrumbs, back, actions, descriptio
 
   return (
     <header className={cn('flex min-w-0 flex-col gap-1', className)}>
-      {!back && !showBack && !breadcrumbs?.length ? (
-        <div className="min-h-5" aria-hidden />
-      ) : (
+      {!back && !showBack && !breadcrumbs?.length ? null : (
         <nav
           aria-label={'Навигация'}
           className="text-meta text-muted-foreground flex min-h-5 flex-wrap items-center gap-1"

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useResettableState } from '@/shared/lib/useSyncedState';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Ban, CalendarClock, Plus, RotateCcw, Trash2, UserX } from 'lucide-react';
+import { Ban, CalendarClock, Check, Plus, RotateCcw, Trash2, UserX, Wallet } from 'lucide-react';
 import {
   PAYMENT_METHOD_LABEL,
   type GoalMark,
@@ -218,9 +218,44 @@ function PaymentBlock({ s }: { s: SessionDetail }): ReactNode {
   };
   return (
     <Section title="Оплата">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-section font-semibold tabular-nums">{formatMoney(s.priceMinor)}</span>
-        <LabeledSwitch label={s.paid ? 'Оплачено' : 'Не оплачено'} checked={s.paid} onCheckedChange={(v) => mut.payment.mutate({ paid: v }, { onError: fail })} />
+      {/* Payment state is a coloured status, not a bare toggle: it must read at a glance. */}
+      <div
+        className={cn(
+          'rounded-well flex flex-wrap items-center gap-3 p-3.5',
+          s.paid ? 'bg-good-wash' : 'bg-warn-wash',
+        )}
+        aria-live="polite"
+      >
+        <span
+          className={cn(
+            'grid size-10 shrink-0 place-items-center rounded-full',
+            s.paid ? 'bg-good text-white' : 'bg-warn text-white',
+          )}
+          aria-hidden
+        >
+          {s.paid ? <Check className="size-5" /> : <Wallet className="size-5" />}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className={cn('text-title font-semibold', s.paid ? 'text-good' : 'text-warn')}>
+            {s.paid ? 'Оплачено' : 'Не оплачено'}
+          </span>
+          <span className="text-meta text-muted-foreground">
+            {s.paid
+              ? s.packageId
+                ? `${formatMoney(s.priceMinor)} · списано с пакета встреч`
+                : `${formatMoney(s.priceMinor)} · ${PAYMENT_METHOD_LABEL[s.paymentMethod].toLowerCase()}`
+              : `Ждём оплату ${formatMoney(s.priceMinor)}`}
+          </span>
+        </div>
+        {s.paid ? (
+          <Button variant="ghost" size="sm" onClick={() => mut.payment.mutate({ paid: false }, { onError: fail })}>
+            Отменить оплату
+          </Button>
+        ) : (
+          <Button onClick={() => mut.payment.mutate({ paid: true }, { onError: fail })} loading={mut.payment.isPending}>
+            <Check className="size-4" aria-hidden /> Отметить оплату
+          </Button>
+        )}
       </div>
       <div className="flex flex-wrap items-end gap-2">
         <FormField label="Цена, BYN" className="w-32">
@@ -234,7 +269,6 @@ function PaymentBlock({ s }: { s: SessionDetail }): ReactNode {
           ))}
         </div>
       </div>
-      {s.packageId ? <Notice surface="well">Списано с пакета встреч.</Notice> : null}
       <LabeledSwitch
         label="Не списывать с пакета"
         hint="Встреча не будет автоматически оплачиваться из пакета"

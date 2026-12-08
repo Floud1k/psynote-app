@@ -1,6 +1,7 @@
 import { AggregateRoot, type DomainEvent } from '../../../shared-kernel/domain/aggregate-root.js';
 import { DomainError, invariant } from '../../../shared-kernel/domain/domain-error.js';
 import { newId, type OwnerId } from '../../../shared-kernel/domain/ids.js';
+import { isValidTimeZone } from '../../../shared-kernel/domain/local-date.js';
 
 export type SessionMode = 'online' | 'offline';
 export type ArchiveReason = 'goal_reached' | 'client_decided' | 'lost_contact' | 'referred' | 'other';
@@ -37,6 +38,8 @@ export interface ClientProps {
   name: string;
   contact: string;
   mode: SessionMode;
+  /** Client's own IANA time zone; null = same as the psychologist's. */
+  timezone: string | null;
   request: string;
   priorHistory: PriorHistory;
   archive: Archive | null;
@@ -68,6 +71,7 @@ export class Client extends AggregateRoot {
     name: string;
     contact?: string;
     mode?: SessionMode;
+    timezone?: string | null;
     request?: string;
     now: Date;
     id?: string;
@@ -81,6 +85,7 @@ export class Client extends AggregateRoot {
       name: name.slice(0, 200),
       contact: (input.contact ?? '').trim(),
       mode: input.mode ?? 'online',
+      timezone: Client.checkTz(input.timezone ?? null),
       request: (input.request ?? '').trim(),
       priorHistory: { ...EMPTY_HISTORY },
       archive: null,
@@ -89,6 +94,12 @@ export class Client extends AggregateRoot {
       createdAt: input.now,
       legacyRef: input.legacyRef ?? null,
     });
+  }
+
+  private static checkTz(tz: string | null): string | null {
+    if (tz === null || tz === '') return null;
+    if (!isValidTimeZone(tz)) throw DomainError.rule('Неизвестный часовой пояс');
+    return tz;
   }
 
   static restore(props: ClientProps): Client {
@@ -124,7 +135,11 @@ export class Client extends AggregateRoot {
     return { ...this.props, goals: [...this.props.goals], packages: [...this.props.packages] };
   }
 
-  update(patch: Partial<Pick<ClientProps, 'name' | 'contact' | 'mode' | 'request' | 'priorHistory'>>): void {
+  get timezone() {
+    return this.props.timezone;
+  }
+
+  update(patch: Partial<Pick<ClientProps, 'name' | 'contact' | 'mode' | 'timezone' | 'request' | 'priorHistory'>>): void {
     if (patch.name !== undefined) {
       const n = patch.name.trim();
       invariant(n.length > 0, 'Укажите имя клиента');
@@ -132,6 +147,7 @@ export class Client extends AggregateRoot {
     }
     if (patch.contact !== undefined) this.props.contact = patch.contact.trim();
     if (patch.mode !== undefined) this.props.mode = patch.mode;
+    if (patch.timezone !== undefined) this.props.timezone = Client.checkTz(patch.timezone);
     if (patch.request !== undefined) this.props.request = patch.request.trim();
     if (patch.priorHistory !== undefined) {
       const h = patch.priorHistory;

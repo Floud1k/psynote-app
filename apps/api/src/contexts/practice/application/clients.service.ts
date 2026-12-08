@@ -117,6 +117,7 @@ export class ClientsService {
           name: c.name,
           contact: p.contact,
           mode: p.mode,
+          timezone: p.timezone,
           archived: c.archived,
           sessionsDone: st.sessionsDone,
           nextSession: st.next ? { id: st.next.id, date: st.next.date, time: st.next.time } : null,

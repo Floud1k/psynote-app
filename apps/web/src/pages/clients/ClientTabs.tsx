@@ -12,7 +12,7 @@ import { errorMessage } from '@/shared/api/errors';
 import { dayMonth, localToday } from '@/shared/lib/dates';
 import { formatMoney, parseMoney } from '@/shared/lib/money';
 import { plural } from '@/shared/lib/plural';
-import { Button, EmptyState, FormField, Input, Skeleton, Textarea, toast } from '@/shared/ui';
+import { Button, EmptyState, FormField, Input, Skeleton, Textarea, toast, DateField } from '@/shared/ui';
 import { ConfirmButton, Pill, Section } from '@/shared/ui-ext';
 import { SessionRow } from '@/widgets/practice/session-status';
 
@@ -92,7 +92,7 @@ export function NotesTab({ clientId }: { clientId: string }): ReactNode {
         <form onSubmit={add} className="flex flex-col gap-3">
           <Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="Наблюдения, гипотезы, важное о клиенте" aria-label="Текст заметки" />
           <div className="flex items-center gap-2">
-            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-44" aria-label="Дата" />
+            <DateField value={date} onChange={(v) => setDate(v)} className="w-44" aria-label="Дата" />
             <Button type="submit" className="ml-auto" disabled={!text.trim() || mut.addNote.isPending}>Сохранить</Button>
           </div>
         </form>
@@ -113,7 +113,7 @@ export function NotesTab({ clientId }: { clientId: string }): ReactNode {
                 >
                   <Textarea rows={4} value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} aria-label="Текст" />
                   <div className="flex gap-2">
-                    <Input type="date" className="w-44" value={editing.date} onChange={(e) => setEditing({ ...editing, date: e.target.value })} aria-label="Дата" />
+                    <DateField className="w-44" value={editing.date} onChange={(v) => setEditing({ ...editing, date: v })} aria-label="Дата" />
                     <Button type="button" variant="ghost" className="ml-auto" onClick={() => setEditing(null)}>Отмена</Button>
                     <Button type="submit">Сохранить</Button>
                   </div>
@@ -192,7 +192,7 @@ export function PackagesTab({ client }: { client: ClientDetail }): ReactNode {
         <form onSubmit={add} className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
           <FormField label="Встреч">{(p) => <Input {...p} inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value)} />}</FormField>
           <FormField label="Цена, BYN" error={err}>{(p) => <Input {...p} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />}</FormField>
-          <FormField label="Дата покупки">{(p) => <Input {...p} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}</FormField>
+          <FormField label="Дата покупки">{(p) => <DateField {...p} value={date} onChange={(v) => setDate(v)} />}</FormField>
           <Button type="submit" disabled={mut.addPackage.isPending}>Добавить</Button>
         </form>
       </Section>

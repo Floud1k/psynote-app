@@ -23,7 +23,7 @@ export class SettingsService {
   ) {}
 
   defaults(): UserSettingsData {
-    return { theme: 'system', timezone: this.defaultTz, currency: 'BYN', homeMode: false, defaultPriceMinor: 8000 };
+    return { theme: 'system', timezone: this.defaultTz, currency: 'BYN', homeMode: false, defaultPriceMinor: 8000, onboarded: false };
   }
 
   async get(userId: string): Promise<UserSettingsData> {
