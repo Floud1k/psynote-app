@@ -391,6 +391,10 @@ svg.animate-spin {
   --section-settings: #9aa2ae;
   --section-admin: #ff7a6e;
 }
+/* Palette themes of the original app: «Сегодня» (the home section) takes the theme's accent. */
+:root[data-theme] {
+  --section-today: var(--color-cta);
+}
 
 /*
  * Поверхности в цвет раздела. AppLayout ставит на <html> data-section и --section (цвет раздела, где пользователь);
@@ -413,6 +417,35 @@ svg.animate-spin {
   --surface-sunk: #1d2128;
   --surface-glass: #20242c8c;
   --surface-glass-thick: #1c2028c7;
+}
+/* Palette themes (shared/ui/styles.css, [data-theme=…]): the section tint mixes into their surfaces. */
+:root[data-theme='mint'] {
+  --surface-field: #e9f1ec;
+  --surface-paper: #ffffff;
+  --surface-sunk: #f2f8f4;
+  --surface-glass: #ffffff8f;
+  --surface-glass-thick: #ffffffbd;
+}
+:root[data-theme='cream'] {
+  --surface-field: #f6f1e9;
+  --surface-paper: #ffffff;
+  --surface-sunk: #faf6ef;
+  --surface-glass: #ffffff8f;
+  --surface-glass-thick: #ffffffbd;
+}
+:root[data-theme='sea'] {
+  --surface-field: #e8eef6;
+  --surface-paper: #ffffff;
+  --surface-sunk: #f3f6fb;
+  --surface-glass: #ffffff8f;
+  --surface-glass-thick: #ffffffbd;
+}
+:root[data-theme='graphite'] {
+  --surface-field: #111316;
+  --surface-paper: #1b1e23;
+  --surface-sunk: #22262c;
+  --surface-glass: #1f22278c;
+  --surface-glass-thick: #1b1e23c7;
 }
 :root[data-section] {
   --color-field: color-mix(in oklab, var(--section) 7%, var(--surface-field));

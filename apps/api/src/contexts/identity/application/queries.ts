@@ -1,4 +1,4 @@
-import type { AdminUserListQuery, Page } from '@psynote/contracts';
+import type { AdminUserListQuery, Page, Theme } from '@psynote/contracts';
 
 export const USER_QUERIES = Symbol('UserQueries');
 
@@ -33,7 +33,7 @@ export interface UserQueries {
 export const SETTINGS_REPOSITORY = Symbol('SettingsRepository');
 
 export interface UserSettingsData {
-  theme: 'light' | 'dark' | 'system';
+  theme: Theme;
   timezone: string;
   currency: string;
   homeMode: boolean;

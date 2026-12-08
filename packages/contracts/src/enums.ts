@@ -90,7 +90,7 @@ export const HOUSEHOLD_CATEGORIES: { key: HouseholdCategory; name: string; emo: 
 export const TaxBase = z.enum(['income', 'profit']);
 export type TaxBase = z.infer<typeof TaxBase>;
 
-export const Theme = z.enum(['light', 'dark', 'system']);
+export const Theme = z.enum(['light', 'dark', 'system', 'mint', 'cream', 'sea', 'graphite']);
 export type Theme = z.infer<typeof Theme>;
 
 export const SubscriptionKind = z.enum(['trial', 'paid']);

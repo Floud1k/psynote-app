@@ -3,7 +3,7 @@ import { LanguageSelect } from './LanguageSelect';
 import { useNavigate } from 'react-router';
 import { LogOut, Monitor, Moon, Settings, Sun } from 'lucide-react';
 import { useAuth } from '@/shared/auth/AuthContext';
-import { THEMES, useTheme, type Theme } from '@/shared/theme/theme';
+import { THEMES, useTheme, type PALETTE_THEMES, type Theme } from '@/shared/theme/theme';
 import {
   Avatar,
   DropdownMenu,
@@ -22,10 +22,35 @@ export const THEME_LABEL: Record<Theme, string> = {
   system: tx('Как в системе'),
   light: tx('Светлая'),
   dark: tx('Тёмная'),
+  mint: tx('Мята'),
+  cream: tx('Крем'),
+  sea: tx('Море'),
+  graphite: tx('Графит'),
 };
 export const THEME_ICON = { system: Monitor, light: Sun, dark: Moon } as const;
 
-/** Theme picker as three round toggles (used in the account menu and on the phone). */
+/** Background and accent of the palette themes, for their swatches. */
+export const THEME_SWATCH: Record<(typeof PALETTE_THEMES)[number], [string, string]> = {
+  mint: ['#e9f1ec', '#2e6b5a'],
+  cream: ['#f6f1e9', '#1f4d45'],
+  sea: ['#e8eef6', '#23456e'],
+  graphite: ['#111316', '#e4c07a'],
+};
+
+/** A round swatch: the theme's background with its accent in the lower half. */
+export function ThemeSwatch({ theme, className }: { theme: Theme; className?: string }): ReactNode {
+  const sw = (THEME_SWATCH as Partial<Record<Theme, [string, string]>>)[theme];
+  if (!sw) return null;
+  return (
+    <span
+      aria-hidden
+      className={cn('ring-line inline-block size-4 shrink-0 rounded-full ring-1', className)}
+      style={{ background: `linear-gradient(180deg, ${sw[0]} 50%, ${sw[1]} 50%)` }}
+    />
+  );
+}
+
+/** Theme picker as round toggles (used in the account menu and on the phone). */
 export function ThemeSwitch({ className }: { className?: string }): ReactNode {
   const { theme, setTheme } = useTheme();
   return (
@@ -35,7 +60,7 @@ export function ThemeSwitch({ className }: { className?: string }): ReactNode {
       className={cn('bg-paper-sunk flex gap-1 rounded-full p-1', className)}
     >
       {THEMES.map((t) => {
-        const Icon = THEME_ICON[t];
+        const Icon = t in THEME_ICON ? THEME_ICON[t as keyof typeof THEME_ICON] : null;
         return (
           <button
             key={t}
@@ -50,7 +75,7 @@ export function ThemeSwitch({ className }: { className?: string }): ReactNode {
               theme === t ? 'bg-paper shadow-seg text-ink' : 'text-muted-foreground hover:text-ink',
             )}
           >
-            <Icon className="size-4" aria-hidden />
+            {Icon ? <Icon className="size-4" aria-hidden /> : <ThemeSwatch theme={t} />}
           </button>
         );
       })}

@@ -3,8 +3,16 @@
 // Внешний файл, а не inline-скрипт: CSP разрешает только script-src 'self'.
 try {
   var t = window.localStorage.getItem('psynote.theme');
-  if (t === 'dark' || ((t === null || t === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+  if (
+    t === 'dark' ||
+    t === 'graphite' ||
+    ((t === null || t === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  ) {
     window.document.documentElement.classList.add('dark');
+  }
+  // Palette themes of the original app (see styles.css, [data-theme=…]).
+  if (t === 'mint' || t === 'cream' || t === 'sea' || t === 'graphite') {
+    window.document.documentElement.setAttribute('data-theme', t);
   }
 } catch {
   // Storage may be unavailable (private mode): fall back to the light theme.

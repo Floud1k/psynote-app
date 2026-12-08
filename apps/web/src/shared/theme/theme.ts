@@ -1,7 +1,13 @@
 import { useSyncExternalStore } from 'react';
 
-export const THEMES = ['system', 'light', 'dark'] as const;
+export const THEMES = ['system', 'light', 'dark', 'mint', 'cream', 'sea', 'graphite'] as const;
 export type Theme = (typeof THEMES)[number];
+
+/** Palette themes from the original app: set `data-theme` on <html> (styles.css overrides the tokens). */
+export const PALETTE_THEMES = ['mint', 'cream', 'sea', 'graphite'] as const satisfies readonly Theme[];
+const DARK_PALETTES: readonly Theme[] = ['graphite'];
+
+const isPalette = (theme: Theme): boolean => (PALETTE_THEMES as readonly Theme[]).includes(theme);
 
 /** Ключ тот же, что читает встроенный скрипт в index.html (тема до загрузки бандла, без вспышки светлой). */
 export const THEME_KEY = 'psynote.theme';
@@ -29,12 +35,15 @@ function systemDark(): boolean {
 
 /** Тёмная ли тема сейчас: выбранная явно или системная. */
 export function isDark(theme: Theme = current): boolean {
-  return theme === 'dark' || (theme === 'system' && systemDark());
+  return theme === 'dark' || DARK_PALETTES.includes(theme) || (theme === 'system' && systemDark());
 }
 
-/** `.dark` на <html> — по нему styles.css переключает все токены кита. */
+/** `.dark` на <html> — по нему styles.css переключает все токены кита; палитры — через `data-theme`. */
 export function applyTheme(theme: Theme = current): void {
-  document.documentElement.classList.toggle('dark', isDark(theme));
+  const root = document.documentElement;
+  root.classList.toggle('dark', isDark(theme));
+  if (isPalette(theme)) root.dataset.theme = theme;
+  else delete root.dataset.theme;
 }
 
 export function getTheme(): Theme {
