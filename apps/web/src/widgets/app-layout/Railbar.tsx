@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ShieldCheck } from 'lucide-react';
 import type { MenuItem } from './menu';
@@ -23,10 +23,11 @@ interface Props {
 }
 
 /**
- * Narrow glass strip of icons on the left, always visible; each name shows as a tooltip.
- * Admin sections sit behind one icon (a menu), settings at the bottom.
+ * Narrow glass strip on the left: the logo is always there and slides the icons out / folds them
+ * away; each name shows as a tooltip. Admin sections sit behind one icon (a menu), settings at the bottom.
  */
 export function Railbar({ app, admin, activeKey }: Props): ReactNode {
+  const [open, toggle] = useRailOpen();
   const top = app.filter((i) => i.key !== 'settings');
   const settings = app.find((i) => i.key === 'settings');
   const item = (i: MenuItem) => (
@@ -40,29 +41,68 @@ export function Railbar({ app, admin, activeKey }: Props): ReactNode {
   );
 
   return (
-    <div className="flex max-h-full min-h-0 w-15 shrink-0 flex-col items-center gap-3 py-3">
-      <RailButton asChild label={tx('PsyNote — Сегодня')}>
-        <Link to="/today" className="rounded-field grid size-10 shrink-0 place-items-center">
-          <Logo />
-        </Link>
+    <div className="flex max-h-full min-h-0 w-15 shrink-0 flex-col items-center py-3">
+      {/* The logo folds the menu away and slides it back out (the choice is remembered). */}
+      <RailButton
+        label={open ? tx('Скрыть меню') : tx('Показать меню')}
+        aria-expanded={open}
+        aria-controls="rail-menu"
+        onClick={toggle}
+        className="rounded-field grid size-10 shrink-0 cursor-pointer place-items-center transition-transform active:scale-95"
+      >
+        <Logo />
       </RailButton>
-      <Divider />
-      <ul className="flex min-h-0 w-full flex-col items-center gap-1.5 overflow-y-auto py-0.5 [scrollbar-width:none]">
-        {top.map(item)}
-      </ul>
-      <Divider />
-      <ul className="flex w-full shrink-0 flex-col items-center gap-1.5">
-        {admin.length ? (
-          <li>
-            <AdminMenu admin={admin} activeKey={activeKey} />
-          </li>
-        ) : null}
-        {settings ? item(settings) : null}
-      </ul>
-      <Divider />
-      <AccountMenu />
+      <div
+        id="rail-menu"
+        inert={!open}
+        className={cn(
+          'grid min-h-0 w-full transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.05,0.7,0.1,1)] motion-reduce:transition-none',
+          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+        )}
+      >
+        <div className="flex min-h-0 flex-col items-center gap-3 overflow-hidden pt-3">
+          <Divider />
+          <ul className="flex min-h-0 w-full flex-col items-center gap-1.5 overflow-y-auto py-0.5 [scrollbar-width:none]">
+            {top.map(item)}
+          </ul>
+          <Divider />
+          <ul className="flex w-full shrink-0 flex-col items-center gap-1.5">
+            {admin.length ? (
+              <li>
+                <AdminMenu admin={admin} activeKey={activeKey} />
+              </li>
+            ) : null}
+            {settings ? item(settings) : null}
+          </ul>
+          <Divider />
+          <AccountMenu />
+        </div>
+      </div>
     </div>
   );
+}
+
+const RAIL_KEY = 'psynote.rail';
+
+/** Rail open or folded; folded by default, the last choice is kept on this device. */
+function useRailOpen(): [boolean, () => void] {
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(RAIL_KEY) === 'open';
+    } catch {
+      return false;
+    }
+  });
+  const toggle = () =>
+    setOpen((v) => {
+      try {
+        localStorage.setItem(RAIL_KEY, v ? 'closed' : 'open');
+      } catch {
+        // private mode: the choice just isn't remembered
+      }
+      return !v;
+    });
+  return [open, toggle];
 }
 
 /** «Администрирование» as one rail icon that opens the list of admin sections. */
