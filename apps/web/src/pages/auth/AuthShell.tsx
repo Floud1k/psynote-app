@@ -114,6 +114,14 @@ export function AuthShell({
             <Link to="/terms" className="hover:text-ink">
               {tx('Условия использования')}
             </Link>
+            {' · '}
+            <Link to="/pricing" className="hover:text-ink">
+              {tx('Тарифы')}
+            </Link>
+            {' · '}
+            <Link to="/refund" className="hover:text-ink">
+              {tx('Отмена и возврат средств')}
+            </Link>
           </p>
         </section>
       </div>

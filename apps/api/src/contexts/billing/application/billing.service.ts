@@ -14,9 +14,9 @@ export interface BillingConfig {
 }
 
 export const DEFAULT_PLANS: PlanProps[] = [
-  { key: 'month', title: '1 месяц', months: 1, priceMinor: 1000, currency: 'BYN', active: true, sort: 1 },
-  { key: 'half', title: '6 месяцев', months: 6, priceMinor: 5000, currency: 'BYN', active: true, sort: 2 },
-  { key: 'year', title: '1 год', months: 12, priceMinor: 8000, currency: 'BYN', active: true, sort: 3 },
+  { key: 'month', title: '1 месяц', months: 1, priceMinor: 1500, currency: 'EUR', active: true, sort: 1 },
+  { key: 'half', title: '6 месяцев', months: 6, priceMinor: 9000, currency: 'EUR', active: false, sort: 2 },
+  { key: 'year', title: '1 год', months: 12, priceMinor: 18000, currency: 'EUR', active: false, sort: 3 },
 ];
 
 interface UserRegisteredEvent {

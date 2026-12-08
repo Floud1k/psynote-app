@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import en from './locales/en.json';
 import kk from './locales/kk.json';
+import pl from './locales/pl.json';
 import uk from './locales/uk.json';
 import { detectLanguage } from './languages';
 import { dynamicKeys } from './keys';
@@ -34,6 +35,7 @@ describe('translations', () => {
 
   for (const [lang, dict] of [
     ['en', en],
+    ['pl', pl],
     ['uk', uk],
     ['kk', kk],
   ] as const) {
@@ -49,6 +51,7 @@ describe('translations', () => {
   it('locales share one key set (ru is the source: keys are the Russian text)', () => {
     expect(Object.keys(uk).sort()).toEqual(Object.keys(en).sort());
     expect(Object.keys(kk).sort()).toEqual(Object.keys(en).sort());
+    expect(Object.keys(pl).sort()).toEqual(Object.keys(en).sort());
   });
 });
 
@@ -57,6 +60,7 @@ describe('language detection', () => {
     expect(detectLanguage('uk', ['en-US'])).toBe('uk');
     expect(detectLanguage(null, ['kk-KZ', 'ru'])).toBe('kk');
     expect(detectLanguage(null, ['en-GB'])).toBe('en');
+    expect(detectLanguage(null, ['pl-PL', 'en'])).toBe('pl');
     expect(detectLanguage(null, ['be-BY'])).toBe('ru');
     expect(detectLanguage('xx', ['de-DE', 'fr'])).toBe('ru');
     expect(detectLanguage(null, [])).toBe('ru');
@@ -70,9 +74,9 @@ describe('region rules for Ukrainian', () => {
     expect(isByRuTimeZone('Asia/Vladivostok')).toBe(true);
     expect(isByRuTimeZone('Europe/Kyiv')).toBe(false);
     expect(isByRuTimeZone(null)).toBe(false);
-    expect(offeredLanguages('Europe/Moscow', 'ru').map((l) => l.code)).toEqual(['ru', 'en', 'kk']);
-    expect(offeredLanguages('Europe/Moscow', 'uk').map((l) => l.code)).toEqual(['ru', 'en', 'uk', 'kk']);
-    expect(offeredLanguages('Europe/Warsaw', 'ru').map((l) => l.code)).toEqual(['ru', 'en', 'uk', 'kk']);
+    expect(offeredLanguages('Europe/Moscow', 'ru').map((l) => l.code)).toEqual(['ru', 'en', 'pl', 'kk']);
+    expect(offeredLanguages('Europe/Moscow', 'uk').map((l) => l.code)).toEqual(['ru', 'en', 'pl', 'uk', 'kk']);
+    expect(offeredLanguages('Europe/Warsaw', 'ru').map((l) => l.code)).toEqual(['ru', 'en', 'pl', 'uk', 'kk']);
   });
   it('never auto-detects Ukrainian in BY/RU but keeps a saved choice', () => {
     expect(detectLanguage(null, ['uk-UA'], true)).toBe('ru');

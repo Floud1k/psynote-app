@@ -1,8 +1,9 @@
-export type Lang = 'ru' | 'en' | 'uk' | 'kk';
+export type Lang = 'ru' | 'en' | 'pl' | 'uk' | 'kk';
 
 export const LANGUAGES: { code: Lang; label: string; locale: string }[] = [
   { code: 'ru', label: 'Русский', locale: 'ru-RU' },
   { code: 'en', label: 'English', locale: 'en-GB' },
+  { code: 'pl', label: 'Polski', locale: 'pl-PL' },
   { code: 'uk', label: 'Українська', locale: 'uk-UA' },
   { code: 'kk', label: 'Қазақша', locale: 'kk-KZ' },
 ];

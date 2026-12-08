@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { DataTab } from './DataTab';
 import { useResettableState } from '@/shared/lib/useSyncedState';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { Plus, Trash2, X } from 'lucide-react';
 import { Password, type Service } from '@psynote/contracts';
 import { useScheduleMutations, useServices, useVacations, useWorkSettings } from '@/entities/practice/api';
@@ -515,7 +515,16 @@ function Subscription(): ReactNode {
             </div>
           ))}
         </div>
-        <p className="text-meta text-muted-foreground">{tx('Для продления свяжитесь с администратором.')}</p>
+        <p className="text-meta text-muted-foreground">
+          {tx('Для продления или отмены подписки свяжитесь с администратором.')}{' '}
+          <Link to="/pricing" className="text-cta hover:underline">
+            {tx('Тарифы')}
+          </Link>
+          {' · '}
+          <Link to="/refund" className="text-cta hover:underline">
+            {tx('Отмена и возврат средств')}
+          </Link>
+        </p>
       </Section>
     </div>
   );

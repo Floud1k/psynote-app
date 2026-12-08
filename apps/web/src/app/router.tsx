@@ -17,6 +17,10 @@ const PlaceholderPage = lazy(() => import('@/pages/placeholder/PlaceholderPage')
 const PrivacyPage = lazy(() => import('@/pages/legal/LegalPage').then((m) => ({ default: m.PrivacyPage })));
 const WelcomePage = lazy(() => import('@/pages/onboarding/WelcomePage'));
 const TermsPage = lazy(() => import('@/pages/legal/LegalPage').then((m) => ({ default: m.TermsPage })));
+const RefundPage = lazy(() => import('@/pages/legal/LegalPage').then((m) => ({ default: m.RefundPage })));
+const PricingPage = lazy(() =>
+  import('@/pages/legal/PricingPage').then((m) => ({ default: m.PricingPage })),
+);
 
 /** Lazy screen with the page skeleton as fallback. */
 function page(node: ReactNode): ReactNode {
@@ -44,6 +48,22 @@ export const routes: RouteObject[] = [
     element: (
       <Suspense fallback={null}>
         <TermsPage />
+      </Suspense>
+    ),
+  },
+  {
+    path: '/refund',
+    element: (
+      <Suspense fallback={null}>
+        <RefundPage />
+      </Suspense>
+    ),
+  },
+  {
+    path: '/pricing',
+    element: (
+      <Suspense fallback={null}>
+        <PricingPage />
       </Suspense>
     ),
   },

@@ -1,4 +1,8 @@
+import { PRICING } from '@psynote/contracts';
 import type { LegalTexts } from './types';
+
+const TRIAL = `${PRICING.trialPriceMinor / 100} €`;
+const MONTHLY = `${PRICING.monthlyPriceMinor / 100} €`;
 
 const OPERATOR = 'Lets Improove, ul. Dzielna 72 lok. 15, 01-029 Warszawa, Polska, NIP: PL5214111745';
 const EMAIL = 'hlebishenko@gmail.com';
@@ -7,7 +11,12 @@ export const en: LegalTexts = {
   ui: {
     version: 'Version of',
     back: 'Back',
-    otherDoc: { privacy: 'Privacy Policy', terms: 'Terms of Use' },
+    otherDoc: {
+      privacy: 'Privacy Policy',
+      terms: 'Terms of Use',
+      refund: 'Cancellation and Refunds',
+      pricing: 'Pricing',
+    },
     contents: 'Contents',
   },
 
@@ -46,7 +55,7 @@ export const en: LegalTexts = {
             list: [
               'name, email address, password hash (the password itself is not stored);',
               'settings: time zone, currency, theme, work schedule, services and prices;',
-              'subscription and payment information (date, plan, term; the Service does not store payment card details);',
+              'subscription and payment information (date, plan, amount, term, payment status; the Service does not receive or store payment card details — they are processed by the payment provider);',
               'technical data: IP address and browser information at sign-in, security event log.',
             ],
           },
@@ -116,6 +125,7 @@ export const en: LegalTexts = {
           'The Service is hosted on the cloud infrastructure of Railway (Railway Corporation, USA). Servers may be located outside the European Economic Area and outside the user’s country. Transfers outside the EEA rely on the European Commission’s standard contractual clauses (Art. 46 GDPR) or other permitted mechanisms.',
           'For users from Belarus and Russia this means a cross-border transfer of personal data, including to countries that may not provide a level of protection considered adequate under their law. By registering you consent to such a transfer. Client data remains encrypted.',
           'The infrastructure provider has no access to the content of encrypted data and processes it only to the extent necessary for hosting.',
+          'Payments are processed by Stripe (Stripe Payments Europe, Ltd., Ireland). Stripe receives the email address, the amount and payment method details and processes them as an independent controller under its own privacy policy (stripe.com/privacy). The psychologist’s client data is not shared with Stripe.',
         ],
       },
       {
@@ -220,14 +230,18 @@ export const en: LegalTexts = {
       },
       {
         id: 'subscription',
-        title: '4. Trial and subscription',
+        title: '4. Trial, subscription and payment',
         blocks: [
           {
             list: [
-              'a free 7-day trial starts after registration;',
-              'after that, access is provided under a subscription according to the plans shown in the Service; payment is made by the methods communicated by the Operator;',
+              `the trial period is ${PRICING.trialDays} days for ${TRIAL}; it gives full access to all features;`,
+              `unless you cancel the subscription before the end of the trial period, it renews automatically at ${MONTHLY} per month; you are charged at the start of each billing month until the subscription is cancelled;`,
+              'prices are in euros and include VAT where applicable; current plans are published on the “Pricing” page;',
+              'payment is accepted by bank card and other methods through the payment provider Stripe; the Operator does not receive or store card details;',
+              'you can cancel the subscription at any time in the settings or by writing to the Operator; access remains until the end of the paid period and there will be no further charges;',
+              'the Operator will notify you of a price change at least 30 days in advance; the new price applies from the next billing period, and you may cancel the subscription before it applies;',
               'when the subscription ends, data is not deleted: the Service works in read-only mode and data export remains available;',
-              'refunds are handled as provided by applicable law, including consumer protection rules.',
+              'cancellation, the right of withdrawal and refunds are described in the “Cancellation and Refunds” document, which forms part of these Terms.',
             ],
           },
         ],
@@ -270,6 +284,79 @@ export const en: LegalTexts = {
           'The Operator may amend these Terms by notifying users in the Service. By continuing to use the Service after the changes take effect, you accept the new version.',
           'These Terms are governed by the law of the Republic of Poland. The parties will try to settle disputes through negotiation. Either party, including the Operator, may bring a claim to court; disputes are resolved by the competent court in Warsaw (sąd właściwy dla m.st. Warszawy). A consumer user keeps the protection afforded by the mandatory rules of the law of their country of residence, including the right to sue in the courts of their place of residence where those rules provide for it.',
           `Contacts: ${EMAIL}. Operator: ${OPERATOR}.`,
+        ],
+      },
+    ],
+  },
+
+  refund: {
+    title: 'Cancellation and Refunds',
+    lead: 'How to cancel your subscription and when we refund your money.',
+    sections: [
+      {
+        id: 'prices',
+        title: '1. What you pay for',
+        blocks: [
+          {
+            list: [
+              `trial period — ${TRIAL} for ${PRICING.trialDays} days of full access;`,
+              `subscription — ${MONTHLY} per month, renewed automatically until you cancel it;`,
+              'prices include VAT where applicable. The seller is the Operator named in the Terms of Use.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'cancel',
+        title: '2. How to cancel your subscription',
+        blocks: [
+          {
+            list: [
+              'you can cancel the subscription at any time: in Settings → Subscription or by writing to ' + EMAIL + ' from the email address your account is registered with;',
+              'to avoid paying for the first month, cancel the subscription before the trial period ends;',
+              'after cancellation, access remains until the end of the period already paid for, and no new charges are made;',
+              'when access ends, data is not deleted: the account works in read-only mode and all data can be exported. The account can be deleted separately.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'withdrawal',
+        title: '3. Right of withdrawal (14 days)',
+        blocks: [
+          `If you are a consumer (including a sole trader for whom the contract is not of a professional nature, in the cases provided for by Polish law), you may withdraw from the contract within ${PRICING.withdrawalDays} days of its conclusion without giving any reason. To do so, simply write to ${EMAIL}.`,
+          'By registering and paying for the trial period, you ask us to start providing the service immediately, before the withdrawal period expires. Therefore, if you withdraw, we refund the amount paid minus a part proportional to the time during which the Service was available (Art. 35 of the Polish Consumer Rights Act, Art. 14 of Directive 2011/83/EU).',
+          'Withdrawing from the contract does not deprive you of the right to export your data.',
+        ],
+      },
+      {
+        id: 'refunds',
+        title: '4. When we refund money',
+        blocks: [
+          {
+            list: [
+              'double or erroneous charge — full refund;',
+              'charge after the subscription was cancelled in time — full refund;',
+              'the Service was unavailable through the Operator’s fault for more than 72 consecutive hours during a paid period — we refund a part of the fee proportional to the downtime or extend the subscription by that time, at your choice;',
+              'withdrawal from the contract within 14 days — as described in section 3.',
+            ],
+          },
+          'In all other cases, the fee for a billing period that has already started is not refunded: you can cancel the subscription, and access will remain until the end of that period. This does not limit the rights granted to you by mandatory consumer protection law.',
+        ],
+      },
+      {
+        id: 'how',
+        title: '5. How to get a refund',
+        blocks: [
+          `Write to ${EMAIL} from your account email address and state the date and amount of the payment. We reply within 5 business days. An approved refund is made by the same method as the original payment no later than 14 days from approval; the time until the funds arrive depends on your bank.`,
+          'If you dispute a payment through your bank (chargeback) without contacting us first, access to the account may be suspended until the dispute is resolved; your data is retained.',
+        ],
+      },
+      {
+        id: 'contacts',
+        title: '6. Contacts',
+        blocks: [
+          `Questions about payments and refunds: ${EMAIL}. Operator: ${OPERATOR}.`,
         ],
       },
     ],

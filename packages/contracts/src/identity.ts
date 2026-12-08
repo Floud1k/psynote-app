@@ -13,6 +13,18 @@ export const Password = z
 /** Current version of the privacy policy & terms; bump it when the documents change. */
 export const LEGAL_VERSION = '2026-12-08';
 
+/**
+ * Public prices (pricing page, terms, refund policy). Gross amounts in minor units, VAT included.
+ * The trial is a paid introductory period that turns into the monthly plan unless cancelled.
+ */
+export const PRICING = {
+  currency: 'EUR',
+  trialDays: 7,
+  trialPriceMinor: 200,
+  monthlyPriceMinor: 1500,
+  withdrawalDays: 14,
+} as const;
+
 export const RegisterRequest = z.object({
   email: Email,
   password: Password,

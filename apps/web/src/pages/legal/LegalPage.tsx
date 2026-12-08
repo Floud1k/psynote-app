@@ -44,14 +44,16 @@ function BlockView({ block }: { block: Block }): ReactNode {
   );
 }
 
-/** Public, readable document page (privacy policy / terms), for guests and signed-in users. */
-export function LegalPage({ kind }: { kind: 'privacy' | 'terms' }): ReactNode {
+export type LegalKind = 'privacy' | 'terms' | 'refund';
+const ALL_DOCS: LegalKind[] = ['terms', 'privacy', 'refund'];
+
+/** Public, readable document page (privacy policy / terms / refunds), for guests and signed-in users. */
+export function LegalPage({ kind }: { kind: LegalKind }): ReactNode {
   const texts = legalTexts();
   const { status } = useAuth();
   const doc = texts[kind];
   const navigate = useNavigate();
   const { hash } = useLocation();
-  const other = kind === 'privacy' ? 'terms' : 'privacy';
 
   useEffect(() => {
     document.title = `${doc.title} — PsyNote`;
@@ -135,9 +137,16 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'terms' }): ReactNode {
           </div>
           <div className="flex flex-wrap justify-between gap-3">
             <Copyright />
-            <Link to={`/${other}`} className="text-cta hover:underline">
-              {texts.ui.otherDoc[other]}
-            </Link>
+            <nav className="flex flex-wrap gap-x-4 gap-y-1">
+              <Link to="/pricing" className="text-cta hover:underline">
+                {texts.ui.otherDoc.pricing}
+              </Link>
+              {ALL_DOCS.filter((d) => d !== kind).map((d) => (
+                <Link key={d} to={`/${d}`} className="text-cta hover:underline">
+                  {texts.ui.otherDoc[d]}
+                </Link>
+              ))}
+            </nav>
           </div>
         </footer>
       </article>
@@ -147,3 +156,4 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'terms' }): ReactNode {
 
 export const PrivacyPage = () => <LegalPage kind="privacy" />;
 export const TermsPage = () => <LegalPage kind="terms" />;
+export const RefundPage = () => <LegalPage kind="refund" />;

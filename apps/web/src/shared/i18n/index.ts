@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
 import kk from './locales/kk.json';
+import pl from './locales/pl.json';
 import uk from './locales/uk.json';
 import { DEFAULT_LANG, detectLanguage, LANG_STORAGE_KEY, localeOf, type Lang } from './languages';
 import { deviceTimeZone, isByRuTimeZone } from './region';
@@ -11,7 +12,7 @@ export * from './region';
 
 /**
  * UI strings are keyed by their Russian source text: Russian needs no dictionary (a missing key
- * shows the key), en/uk/kk map "Russian → translation". Switching language reloads the page, so
+ * shows the key), en/pl/uk/kk map "Russian → translation". Switching language reloads the page, so
  * strings computed at module load are in the right language too.
  */
 function initialLanguage(): Lang {
@@ -30,6 +31,7 @@ void i18n.use(initReactI18next).init({
   resources: {
     ru: { translation: {} },
     en: { translation: en },
+    pl: { translation: pl },
     uk: { translation: uk },
     kk: { translation: kk },
   },

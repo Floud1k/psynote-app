@@ -18,6 +18,13 @@ export interface LegalDoc {
 export interface LegalTexts {
   privacy: LegalDoc;
   terms: LegalDoc;
+  /** Cancellation and refund policy. */
+  refund: LegalDoc;
   /** UI strings of the legal pages. */
-  ui: { version: string; back: string; otherDoc: { privacy: string; terms: string }; contents: string };
+  ui: {
+    version: string;
+    back: string;
+    otherDoc: { privacy: string; terms: string; refund: string; pricing: string };
+    contents: string;
+  };
 }

@@ -154,7 +154,7 @@ describe('settings and profile', () => {
     const p = await t.http.patch('/api/me/profile').set(u.auth).send({ name: 'Новое имя' }).expect(200);
     expect(p.body.name).toBe('Новое имя');
     const plans = await t.http.get('/api/me/plans').set(u.auth).expect(200);
-    expect(plans.body.map((x: { key: string }) => x.key)).toEqual(['month', 'half', 'year']);
+    expect(plans.body).toMatchObject([{ key: 'month', priceMinor: 1500, currency: 'EUR' }]);
   });
 });
 
