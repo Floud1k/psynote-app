@@ -72,6 +72,8 @@ export const ClientSummary = z.object({
   timezone: z.string().nullable(),
   archived: z.boolean(),
   sessionsDone: z.int(),
+  /** Scheduled meetings that have not happened yet. */
+  sessionsPlanned: z.int(),
   nextSession: z.object({ id: Id, date: LocalDate, time: TimeOfDay }).nullable(),
   debtMinor: z.int(),
   /** Text matched in notes when searching with searchNotes. */

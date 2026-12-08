@@ -23,7 +23,7 @@ import { SessionRow } from '@/widgets/practice/session-status';
 import { CommunityCard } from './CommunityCard';
 import { formatDuration, minutesUntil } from './countdown';
 import { WeekStrip, type StripDay } from './WeekStrip';
-import { dayOffset, dayStats, freeSlotsOf, lastWeek, weekOf, weekRange } from './week';
+import { dayOffset, dayStats, firstWeek, freeSlotsOf, lastWeek, weekOf, weekRange } from './week';
 import { currentLocale, tx } from '@/shared/i18n';
 
 export default function TodayPage(): ReactNode {
@@ -104,7 +104,7 @@ function Home({ data }: { data: TodayView }): ReactNode {
   // Neighbouring weeks are prefetched, so ‹ › and swipes are instant.
   useEffect(() => {
     for (const w of [week - 1, week + 1])
-      if (w > 0 && w <= lastWeek()) void loadWeek(qc, today, w).catch(() => undefined);
+      if (w !== 0 && w >= firstWeek() && w <= lastWeek()) void loadWeek(qc, today, w).catch(() => undefined);
   }, [qc, today, week]);
 
   const dayOffOf = new Map(
@@ -131,7 +131,7 @@ function Home({ data }: { data: TodayView }): ReactNode {
   const free =
     offset === 0
       ? data.freeSlots
-      : dayOff
+      : offset < 0 || dayOff
         ? []
         : work && daySessions
           ? freeSlotsOf(work.slots, work.defaultDurationMin, daySessions)
@@ -282,7 +282,11 @@ function Home({ data }: { data: TodayView }): ReactNode {
               </div>
             ) : (
               <p className="text-meta text-muted-foreground">
-                {dayOff ? tx('В выходной окна не показываем.') : tx('Свободных окон на этот день нет.')}
+                {offset < 0
+                  ? tx('Этот день уже прошёл.')
+                  : dayOff
+                    ? tx('В выходной окна не показываем.')
+                    : tx('Свободных окон на этот день нет.')}
               </p>
             )}
           </Section>

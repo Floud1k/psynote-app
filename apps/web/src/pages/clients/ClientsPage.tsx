@@ -9,6 +9,7 @@ import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage } from '@/shared/api/errors';
 import { dayMonth } from '@/shared/lib/dates';
 import { formatMoney } from '@/shared/lib/money';
+import { plural } from '@/shared/lib/plural';
 import {
   Button,
   Dialog,
@@ -104,7 +105,8 @@ export default function ClientsPage(): ReactNode {
                         ? c.match
                         : [
                             SESSION_MODE_LABEL[c.mode],
-                            tx('{{v0}} встреч', { v0: c.sessionsDone }),
+                            `${c.sessionsDone} ${plural(c.sessionsDone, ['встреча', 'встречи', 'встреч'])}`,
+                            c.sessionsPlanned ? tx('запланировано {{v0}}', { v0: c.sessionsPlanned }) : null,
                             c.nextSession
                               ? tx('следующая {{v0}} в {{v1}}', {
                                   v0: dayMonth(c.nextSession.date),

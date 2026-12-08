@@ -4,18 +4,22 @@ import { addDays, diffDays } from '@/shared/lib/dates';
 /** How far ahead the home screen lets you look (legacy HORIZON: weekly series are kept this far). */
 export const HORIZON = 62;
 
-/** Selected day as an offset from today, clamped to 0…HORIZON (legacy `s.day`). */
+/** How far back the home screen lets you look: 9 whole weeks of history. */
+export const PAST = 63;
+
+/** Selected day as an offset from today, clamped to -PAST…HORIZON (legacy `s.day`). */
 export function dayOffset(selected: string | null, today: string): number {
   if (!selected || !/^\d{4}-\d{2}-\d{2}$/.test(selected)) return 0;
   const off = diffDays(selected, today);
-  return off >= 0 && off <= HORIZON ? off : 0;
+  return off >= -PAST && off <= HORIZON ? off : 0;
 }
 
-/** Weeks are 7-day blocks starting from today, not calendar weeks (legacy wkNav). */
+/** Weeks are 7-day blocks starting from today, not calendar weeks (legacy wkNav); past weeks are negative. */
 export function weekOf(offset: number): number {
   return Math.floor(offset / 7);
 }
 
+export const firstWeek = (): number => weekOf(-PAST);
 export const lastWeek = (): number => weekOf(HORIZON);
 
 export function weekRange(today: string, week: number): { from: string; to: string } {

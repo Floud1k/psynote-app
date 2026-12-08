@@ -120,6 +120,7 @@ export class ClientsService {
           timezone: p.timezone,
           archived: c.archived,
           sessionsDone: st.sessionsDone,
+          sessionsPlanned: st.sessionsPlanned,
           nextSession: st.next ? { id: st.next.id, date: st.next.date, time: st.next.time } : null,
           debtMinor: st.debtMinor,
           match: matches.get(c.id) ?? null,

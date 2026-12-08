@@ -4,7 +4,7 @@ import { addDays, WEEKDAYS_SHORT, weekday } from '@/shared/lib/dates';
 import { plural } from '@/shared/lib/plural';
 import { currentLocale, tx } from '@/shared/i18n';
 import { Button, cn } from '@/shared/ui';
-import { HORIZON, lastWeek, weekLabel, weekOf, weekRange } from './week';
+import { firstWeek, HORIZON, lastWeek, PAST, weekLabel, weekOf, weekRange } from './week';
 
 export interface StripDay {
   date: string;
@@ -14,7 +14,7 @@ export interface StripDay {
 
 /**
  * Legacy home-screen week strip: ‹ 8–14 декабря · эта неделя › over seven day chips.
- * Weeks are 7-day blocks from today up to the booking horizon; tapping a chip only selects
+ * Weeks are 7-day blocks from today, PAST days back and up to the booking horizon; tapping a chip only selects
  * the day (the lists below follow), a horizontal swipe over the strip flips the week,
  * ←/→ on a chip moves the selection by a day.
  */
@@ -46,7 +46,7 @@ export function WeekStrip({
     ref.current?.querySelector<HTMLButtonElement>(`[data-date="${selected}"]`)?.focus();
   }, [selected, days]);
 
-  const prev = () => week > 0 && onWeek(week - 1);
+  const prev = () => week > firstWeek() && onWeek(week - 1);
   const next = () => week < lastWeek() && onWeek(week + 1);
 
   const onDown = (e: PointerEvent) => {
@@ -69,7 +69,7 @@ export function WeekStrip({
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!step) return;
     const to = offset + step;
-    if (to < 0 || to > HORIZON) return;
+    if (to < -PAST || to > HORIZON) return;
     e.preventDefault();
     focusNext.current = true;
     onSelect(to);
@@ -82,7 +82,7 @@ export function WeekStrip({
           variant="secondary"
           size="icon-sm"
           aria-label={tx('Предыдущая неделя')}
-          disabled={week <= 0}
+          disabled={week <= firstWeek()}
           onClick={prev}
         >
           <ChevronLeft className="size-4" />

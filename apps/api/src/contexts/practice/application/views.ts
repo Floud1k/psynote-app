@@ -59,6 +59,8 @@ export function sessionDetail(
 
 export interface ClientStats {
   sessionsDone: number;
+  /** Scheduled meetings that have not finished yet (incl. weekly-series occurrences already created). */
+  sessionsPlanned: number;
   noShows: number;
   paidMinor: number;
   debtMinor: number;
@@ -79,9 +81,11 @@ export function clientStats(client: Client, sessions: readonly Session[], defaul
   const paidMinor =
     prior.receivedMinor + done.filter((s) => s.paid && !s.packageId).reduce((a, s) => a + s.priceMinor, 0) + packagesMinor;
   const debtMinor = prior.debtMinor + done.filter((s) => !s.paid).reduce((a, s) => a + s.priceMinor, 0);
-  const next = mine.find((s) => s.status === 'scheduled' && s.timing(now.date, now.minutes, defaultDur) !== 'done') ?? null;
+  const upcoming = mine.filter((s) => s.status === 'scheduled' && s.timing(now.date, now.minutes, defaultDur) !== 'done');
+  const next = upcoming[0] ?? null;
   return {
     sessionsDone: prior.count + done.length,
+    sessionsPlanned: upcoming.length,
     noShows: finished.filter((s) => s.status === 'no_show').length,
     paidMinor,
     debtMinor,

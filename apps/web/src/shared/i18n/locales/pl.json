@@ -1094,5 +1094,10 @@
   "Тарифы синхронизированы со Stripe": "Plany zsynchronizowane ze Stripe",
   "Синхронизировать со Stripe": "Synchronizuj ze Stripe",
   "Меньше": "Mniej",
-  "Больше": "Więcej"
+  "Больше": "Więcej",
+  "встреча": "spotkanie",
+  "встречи": "spotkania",
+  "встреч": "spotkań",
+  "запланировано {{v0}}": "zaplanowano {{v0}}",
+  "Этот день уже прошёл.": "Ten dzień już minął."
 }
