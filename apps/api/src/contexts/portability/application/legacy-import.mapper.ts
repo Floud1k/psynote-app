@@ -306,7 +306,7 @@ export function mapLegacyBackup(payload: LegacyBackupPayload, ctx: MapperContext
       return [{ slug: slug ?? `legacy-${str(t.id).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'unknown'}`, title: str(t.title) || str(t.id), rating }];
     });
     const pkg = s.pkg ? (pkgIds.get(s.pkg) ?? null) : null;
-    if (s.pkg && !pkg) warn('Списание с удалённого пакета снято');
+    if (s.pkg && !pkg) warn('Списание с удалённого абонемента снято');
     const note = s.note
       ? { did: str(s.note.did), obs: str(s.note.obs), hw: str(s.note.hw), plan: str(s.note.plan) }
       : null;

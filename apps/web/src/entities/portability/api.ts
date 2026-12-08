@@ -13,7 +13,7 @@ export const COUNT_LABELS: [keyof ImportCounts, string][] = [
   ['notes', tx('Заметки о клиентах')],
   ['goals', tx('Цели')],
   ['scales', tx('Результаты шкал')],
-  ['packages', tx('Пакеты встреч')],
+  ['packages', tx('Абонементы')],
   ['expenses', tx('Траты практики')],
   ['supervision', tx('Супервизии и обучение')],
   ['supervisionTopics', tx('Темы к супервизии')],

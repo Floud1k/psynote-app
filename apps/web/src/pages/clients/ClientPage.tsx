@@ -39,7 +39,7 @@ const TABS: { value: Tab; label: string }[] = [
   { value: 'progress', label: tx('Прогресс') },
   { value: 'techniques', label: tx('Техники') },
   { value: 'notes', label: tx('Заметки') },
-  { value: 'packages', label: tx('Пакеты') },
+  { value: 'packages', label: tx('Абонементы') },
 ];
 
 export default function ClientPage(): ReactNode {

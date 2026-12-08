@@ -20,7 +20,7 @@ export function sessionStatus(s: Pick<SessionView, 'status' | 'timing' | 'paid' 
   if (s.status === 'no_show') return { label: tx('Не пришёл'), tone: 'danger' };
   if (s.timing === 'now') return { label: tx('Идёт сейчас'), tone: 'primary' };
   if (s.timing === 'done') {
-    if (s.packageId) return { label: tx('Из пакета'), tone: 'success' };
+    if (s.packageId) return { label: tx('По абонементу'), tone: 'success' };
     return s.paid
       ? { label: tx('Оплачено'), tone: 'success' }
       : { label: tx('Ждём оплаты'), tone: 'warning' };

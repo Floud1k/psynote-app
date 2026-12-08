@@ -203,7 +203,7 @@ export class Client extends AggregateRoot {
   }
 
   addPackage(input: { sessionsCount: number; priceMinor: number; purchasedOn: string; id?: string }): ClientPackage {
-    invariant(input.sessionsCount > 0, 'В пакете должна быть хотя бы одна встреча');
+    invariant(input.sessionsCount > 0, 'В абонементе должна быть хотя бы одна встреча');
     invariant(input.priceMinor >= 0, 'Цена не может быть отрицательной');
     const pkg = { id: input.id ?? newId(), ...input };
     this.props.packages.push(pkg);
@@ -213,6 +213,6 @@ export class Client extends AggregateRoot {
   removePackage(packageId: string): void {
     const before = this.props.packages.length;
     this.props.packages = this.props.packages.filter((p) => p.id !== packageId);
-    if (this.props.packages.length === before) throw DomainError.notFound('Пакет');
+    if (this.props.packages.length === before) throw DomainError.notFound('Абонемент');
   }
 }

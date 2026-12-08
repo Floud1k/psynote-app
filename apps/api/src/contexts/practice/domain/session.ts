@@ -203,7 +203,7 @@ export class Session {
 
   /** Written off against a prepaid package (legacy auto-allocation). */
   chargeToPackage(packageId: string): void {
-    if (this.props.noPackage) throw DomainError.rule('Встреча исключена из пакета');
+    if (this.props.noPackage) throw DomainError.rule('Встреча исключена из абонемента');
     this.props.packageId = packageId;
     this.props.paid = true;
   }

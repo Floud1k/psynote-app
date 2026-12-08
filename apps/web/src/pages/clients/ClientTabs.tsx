@@ -217,15 +217,15 @@ export function PackagesTab({ client }: { client: ClientDetail }): ReactNode {
     e.preventDefault();
     const n = parseInt(count, 10);
     const p = parseMoney(price);
-    if (!n || n < 1) return setErr(tx('Сколько встреч в пакете?'));
-    if (p == null) return setErr(tx('Укажите цену пакета'));
+    if (!n || n < 1) return setErr(tx('Сколько встреч в абонементе?'));
+    if (p == null) return setErr(tx('Укажите цену абонемента'));
     setErr(undefined);
     mut.addPackage.mutate(
       { sessionsCount: n, priceMinor: p, purchasedOn: date },
       {
         onSuccess: () => {
           setPrice('');
-          toast.success(tx('Пакет добавлен'));
+          toast.success(tx('Абонемент добавлен'));
         },
         onError: (x) => setErr(errorMessage(x)),
       },
@@ -234,10 +234,10 @@ export function PackagesTab({ client }: { client: ClientDetail }): ReactNode {
 
   return (
     <div className="flex flex-col gap-4">
-      <Section title={tx('Пакеты встреч')}>
+      <Section title={tx('Абонементы')}>
         <p className="text-meta text-muted-foreground">
           {tx(
-            'Деньги за пакет считаются доходом в день покупки. Проведённые неоплаченные встречи после покупки списываются с пакета сами.',
+            'Абонемент — оплата сразу за несколько встреч. Деньги считаются доходом в день покупки, а каждая проведённая встреча засчитывается в абонемент сама: отмечать оплату не нужно.',
           )}
         </p>
         {client.packages.length ? (
@@ -272,7 +272,7 @@ export function PackagesTab({ client }: { client: ClientDetail }): ReactNode {
           </ul>
         ) : null}
       </Section>
-      <Section title={tx('Продать пакет')}>
+      <Section title={tx('Новый абонемент')}>
         <form onSubmit={add} className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
           <FormField label={tx('Встреч')}>
             {(p) => (

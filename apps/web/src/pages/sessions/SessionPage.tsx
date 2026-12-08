@@ -304,7 +304,7 @@ function PaymentBlock({ s }: { s: SessionDetail }): ReactNode {
           <span className="text-meta text-muted-foreground">
             {s.paid
               ? s.packageId
-                ? tx('{{v0}} · списано с пакета встреч', { v0: formatMoney(s.priceMinor) })
+                ? tx('{{v0}} · засчитано в абонемент', { v0: formatMoney(s.priceMinor) })
                 : `${formatMoney(s.priceMinor)} · ${PAYMENT_METHOD_LABEL[s.paymentMethod].toLowerCase()}`
               : tx('Ждём оплату {{v0}}', { v0: formatMoney(s.priceMinor) })}
           </span>
@@ -351,8 +351,8 @@ function PaymentBlock({ s }: { s: SessionDetail }): ReactNode {
         </div>
       </div>
       <LabeledSwitch
-        label={tx('Не списывать с пакета')}
-        hint={tx('Встреча не будет автоматически оплачиваться из пакета')}
+        label={tx('Не засчитывать в абонемент')}
+        hint={tx('Эту встречу оплатят отдельно')}
         checked={s.noPackage}
         onCheckedChange={(v) => mut.noPackage.mutate(v, { onError: fail })}
       />

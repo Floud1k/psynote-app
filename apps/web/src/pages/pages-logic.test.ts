@@ -157,7 +157,7 @@ describe('small helpers', () => {
       tone: 'warning',
     });
     expect(sessionStatus({ status: 'scheduled', timing: 'done', paid: true, packageId: 'p' }).label).toBe(
-      'Из пакета',
+      'По абонементу',
     );
     expect(sessionStatus({ status: 'no_show', timing: 'done', paid: false, packageId: null }).label).toBe(
       'Не пришёл',
