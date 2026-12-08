@@ -40,17 +40,18 @@ export function Railbar({ app, admin, activeKey }: Props): ReactNode {
   );
 
   return (
-    <div className="flex w-15 shrink-0 flex-col items-center gap-3 py-3">
+    <div className="flex max-h-full min-h-0 w-15 shrink-0 flex-col items-center gap-3 py-3">
       <RailButton asChild label={tx('PsyNote — Сегодня')}>
         <Link to="/today" className="rounded-field grid size-10 shrink-0 place-items-center">
           <Logo />
         </Link>
       </RailButton>
       <Divider />
-      <ul className="flex min-h-0 w-full flex-1 flex-col items-center gap-1.5 overflow-y-auto py-0.5 [scrollbar-width:none]">
+      <ul className="flex min-h-0 w-full flex-col items-center gap-1.5 overflow-y-auto py-0.5 [scrollbar-width:none]">
         {top.map(item)}
       </ul>
-      <ul className="flex w-full flex-col items-center gap-1.5">
+      <Divider />
+      <ul className="flex w-full shrink-0 flex-col items-center gap-1.5">
         {admin.length ? (
           <li>
             <AdminMenu admin={admin} activeKey={activeKey} />
