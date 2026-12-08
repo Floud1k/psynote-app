@@ -100,11 +100,30 @@ describe('refresh token rotation', () => {
     expect(c2).toBeDefined();
     expect(r1.body.accessToken).toBeTruthy();
 
-    // The old token was rotated: presenting it again revokes the family.
+    // The old token was rotated: presenting it again after the grace window revokes the family.
+    t.clock.advance(61_000);
     const reuse = await t.http.post('/api/auth/refresh').set('Cookie', u.cookie).expect(401);
     expect(reuse.body.error.code).toBe('UNAUTHORIZED');
     // Even the newest token of that family is dead now.
     await t.http.post('/api/auth/refresh').set('Cookie', c2).expect(401);
+  });
+
+  it('a lost refresh response (reload mid-request) does not sign the user out', async () => {
+    const u = await registerUser(t);
+    const r1 = await t.http.post('/api/auth/refresh').set('Cookie', u.cookie).expect(200);
+    // The browser never stored r1's cookie and sends the old one again within the grace window.
+    const again = await t.http.post('/api/auth/refresh').set('Cookie', u.cookie).expect(200);
+    const c3 = refreshCookieOf(again)!;
+    await t.http.post('/api/auth/refresh').set('Cookie', c3).expect(200);
+    // The other branch (r1) also stays usable: e.g. a second tab that did get it.
+    await t.http.post('/api/auth/refresh').set('Cookie', refreshCookieOf(r1)!).expect(200);
+  });
+
+  it('grace does not revive a session that was logged out', async () => {
+    const u = await registerUser(t);
+    const r1 = await t.http.post('/api/auth/refresh').set('Cookie', u.cookie).expect(200);
+    await t.http.post('/api/auth/logout').set('Cookie', refreshCookieOf(r1)!).expect(200);
+    await t.http.post('/api/auth/refresh').set('Cookie', u.cookie).expect(401);
   });
 
   it('rejects refresh from a foreign origin', async () => {

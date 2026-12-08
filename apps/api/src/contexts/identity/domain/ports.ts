@@ -23,6 +23,7 @@ export interface UserRepository {
 
 export interface RefreshTokenRepository {
   findByHash(hash: string): Promise<RefreshToken | null>;
+  findById(id: string): Promise<RefreshToken | null>;
   save(token: RefreshToken): Promise<void>;
   revokeFamily(familyId: string, now: Date): Promise<void>;
   revokeAllForUser(userId: string, now: Date): Promise<void>;

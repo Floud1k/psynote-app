@@ -54,6 +54,9 @@ export interface AuthenticatedUser {
 
 export const hashToken = (raw: string): string => createHash('sha256').update(raw).digest('hex');
 
+/** A rotated refresh token presented again within this window is treated as a lost response. */
+export const REUSE_GRACE_MS = 60_000;
+
 @Injectable()
 export class AuthService {
   /** Real hash of a throwaway password: unknown emails cost the same time as wrong passwords. */
@@ -125,19 +128,24 @@ export class AuthService {
   async refresh(rawToken: string | undefined, meta: ClientMeta): Promise<IssuedSession> {
     if (!rawToken) throw new DomainError('UNAUTHORIZED', 'Сессия истекла');
     const now = this.clock.now();
-    const current = await this.tokens.findByHash(hashToken(rawToken));
+    let current = await this.tokens.findByHash(hashToken(rawToken));
     if (!current) throw new DomainError('UNAUTHORIZED', 'Сессия истекла');
     // Revocations below run outside a transaction on purpose: they must survive the thrown error.
     if (current.wasRotated) {
-      // Reuse of a rotated token: the chain leaked. Kill the whole family.
-      await this.tokens.revokeFamily(current.familyId, now);
-      await this.audit.record({
-        action: 'auth.refresh_reuse_detected',
-        targetType: 'user',
-        targetId: current.userId,
-        ownerId: current.userId,
-      });
-      throw new DomainError('UNAUTHORIZED', 'Сессия отозвана, войдите заново');
+      // A lost response (reload mid-refresh, two tabs): continue the chain from its live tip.
+      const tip = current.rotatedWithin(now, REUSE_GRACE_MS) ? await this.liveTip(current, now) : null;
+      if (!tip) {
+        // Reuse of a rotated token: the chain leaked. Kill the whole family.
+        await this.tokens.revokeFamily(current.familyId, now);
+        await this.audit.record({
+          action: 'auth.refresh_reuse_detected',
+          targetType: 'user',
+          targetId: current.userId,
+          ownerId: current.userId,
+        });
+        throw new DomainError('UNAUTHORIZED', 'Сессия отозвана, войдите заново');
+      }
+      current = tip;
     }
     if (!current.isUsable(now)) throw new DomainError('UNAUTHORIZED', 'Сессия истекла');
     const user = await this.users.findById(current.userId);
@@ -170,6 +178,13 @@ export class AuthService {
         impersonatorId: null,
       };
     });
+  }
+
+  /** Follows the rotation chain; null if the family was revoked meanwhile (logout, password change). */
+  private async liveTip(token: RefreshToken, now: Date): Promise<RefreshToken | null> {
+    let t: RefreshToken | null = token;
+    for (let hops = 0; t?.replacedBy && hops < 10; hops++) t = await this.tokens.findById(t.replacedBy);
+    return t && t.isUsable(now) ? t : null;
   }
 
   async logout(rawToken: string | undefined): Promise<void> {

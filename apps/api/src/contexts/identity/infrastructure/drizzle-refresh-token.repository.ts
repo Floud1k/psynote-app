@@ -18,6 +18,11 @@ export class DrizzleRefreshTokenRepository implements RefreshTokenRepository {
     return r ? RefreshToken.restore(r) : null;
   }
 
+  async findById(id: string): Promise<RefreshToken | null> {
+    const [r] = await this.db.select().from(refreshTokens).where(eq(refreshTokens.id, id)).limit(1);
+    return r ? RefreshToken.restore(r) : null;
+  }
+
   async save(token: RefreshToken): Promise<void> {
     const s = token.snapshot();
     await this.db

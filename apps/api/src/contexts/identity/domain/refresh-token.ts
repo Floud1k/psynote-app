@@ -63,6 +63,17 @@ export class RefreshToken {
   get wasRotated() {
     return this.props.replacedBy !== null;
   }
+  get replacedBy() {
+    return this.props.replacedBy;
+  }
+
+  /**
+   * Rotated a moment ago: a client that presents it again most likely lost the response (page
+   * reload or tab close mid-request, two tabs refreshing at once), not a stolen token.
+   */
+  rotatedWithin(now: Date, ms: number): boolean {
+    return this.wasRotated && !!this.props.revokedAt && now.getTime() - this.props.revokedAt.getTime() <= ms;
+  }
 
   snapshot(): Readonly<RefreshTokenProps> {
     return { ...this.props };
