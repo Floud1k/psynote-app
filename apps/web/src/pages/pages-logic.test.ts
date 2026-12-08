@@ -6,7 +6,6 @@ import { previewScore, series, trend } from './clients/questionnaire';
 import { budgetProgress } from './home/HomePage';
 import { changeVsPrevious } from './money/MoneyPage';
 import { buildBooking, slotIsTaken, type BookingForm } from './sessions/booking';
-import { slugify } from './sessions/SessionPage';
 import { normalizeSlots } from './settings/SettingsPage';
 import { hoursLabel } from './time/TimePage';
 import { formatDuration, minutesUntil } from './today/countdown';
@@ -100,10 +99,8 @@ describe('small helpers', () => {
     expect(budgetProgress(2500, 10000)).toEqual({ pct: 25, over: false });
     expect(budgetProgress(1, null)).toBeNull();
   });
-  it('normalizes slots and slugs', () => {
+  it('normalizes slots', () => {
     expect(normalizeSlots(['18:00', '09:00', '09:00', '25:00', 'x'])).toEqual(['09:00', '18:00']);
-    expect(slugify('Заземление «5-4-3-2-1»')).toBe('my-zazemlenie-5-4-3-2-1');
-    expect(slugify('!!!')).toBe('my-technique');
   });
   it('maps session status like the legacy chips', () => {
     expect(sessionStatus({ status: 'scheduled', timing: 'done', paid: false, packageId: null })).toEqual({ label: 'Ждём оплаты', tone: 'warning' });

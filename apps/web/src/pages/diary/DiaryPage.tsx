@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { useResettableState } from '@/shared/lib/useSyncedState';
 import { Link } from 'react-router';
 import { LifeBuoy, Pencil, Phone, Trash2 } from 'lucide-react';
 import { DIARY_MOODS, DIARY_TAG_LABEL, DiaryTag, type DiaryEntry } from '@psynote/contracts';
@@ -117,10 +118,7 @@ function EntryCard({ e, today }: { e: DiaryEntry; today: string }): ReactNode {
 export function CrisisPlanPage(): ReactNode {
   const { data } = useCrisisPlan();
   const mut = useJournalMutations();
-  const [text, setText] = useState('');
-  useEffect(() => {
-    if (data) setText(data.text);
-  }, [data]);
+  const [text, setText] = useResettableState(data, (d) => d?.text ?? '');
   return (
     <Page>
       <PageHeader title="Кризисная памятка" back={{ to: '/diary', label: 'Дневник' }} />

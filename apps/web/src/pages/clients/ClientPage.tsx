@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Archive, ArchiveRestore, CalendarPlus, Pencil, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, CalendarPlus, Pencil, Sparkles, Trash2 } from 'lucide-react';
 import {
   ARCHIVE_REASON_LABEL,
   ArchiveReason,
@@ -82,6 +82,11 @@ export default function ClientPage(): ReactNode {
                 <Archive className="size-4" /> В архив
               </Button>
             )}
+            <Button asChild variant="ghost" size="sm">
+              <Link to={c.request ? `/techniques?q=${encodeURIComponent(c.request)}` : '/techniques'}>
+                <Sparkles className="size-4" /> Подобрать техники
+              </Link>
+            </Button>
             {!c.archive ? (
               <Button asChild>
                 <Link to={`/sessions/new?clientId=${c.id}`}>

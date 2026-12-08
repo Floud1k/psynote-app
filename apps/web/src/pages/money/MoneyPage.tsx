@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { useResettableState } from '@/shared/lib/useSyncedState';
 import { useSearchParams } from 'react-router';
 import { Copy, Download, Trash2 } from 'lucide-react';
 import { ReportPeriod, type Expense, type TaxBase } from '@psynote/contracts';
@@ -125,8 +126,7 @@ export function ExpensesEditor({ month, copyFrom, large }: { month: string; copy
 
 function ExpenseRow({ x }: { x: Expense }): ReactNode {
   const mut = useFinanceMutations();
-  const [amount, setAmount] = useState(moneyInput(x.amountMinor));
-  useEffect(() => setAmount(moneyInput(x.amountMinor)), [x.amountMinor]);
+  const [amount, setAmount] = useResettableState(x.amountMinor, moneyInput);
   return (
     <li className="bg-paper-sunk rounded-well flex items-center gap-2 px-3 py-1.5">
       <span className="text-control min-w-0 flex-1 truncate">{x.name}</span>
@@ -152,14 +152,8 @@ function ExpenseRow({ x }: { x: Expense }): ReactNode {
 export function TaxSettingsForm(): ReactNode {
   const { data } = useTaxSettings();
   const mut = useFinanceMutations();
-  const [rate, setRate] = useState('');
-  const [base, setBase] = useState<TaxBase>('income');
-  useEffect(() => {
-    if (data) {
-      setRate(String(data.rate).replace('.', ','));
-      setBase(data.base);
-    }
-  }, [data]);
+  const [rate, setRate] = useResettableState(data, (d) => (d ? String(d.rate).replace('.', ',') : ''));
+  const [base, setBase] = useResettableState<typeof data, TaxBase>(data, (d) => d?.base ?? 'income');
   const save = (e: FormEvent) => {
     e.preventDefault();
     const r = parseFloat(rate.replace(',', '.'));

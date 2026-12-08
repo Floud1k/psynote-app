@@ -75,7 +75,7 @@ export function Mono({ name, tone, size, round, className, transitionName }: Mon
     <span
       aria-hidden
       className={cn(monoVariants({ tone, size, round }), className)}
-      // eslint-disable-next-line no-restricted-syntax -- a name per topic, from data; not a design value.
+       
       style={transitionName ? { viewTransitionName: transitionName } : undefined}
     >
       {monoOf(name)}

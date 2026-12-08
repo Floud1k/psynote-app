@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { useResettableState } from '@/shared/lib/useSyncedState';
 import { Link } from 'react-router';
 import { ChartPie, Trash2 } from 'lucide-react';
 import { HOUSEHOLD_CATEGORIES, type HouseholdCategory, type HouseholdExpense } from '@psynote/contracts';
@@ -113,8 +114,7 @@ function QuickAdd(): ReactNode {
 
 function BudgetEditor({ value }: { value: number | null }): ReactNode {
   const mut = useHouseholdMutations();
-  const [v, setV] = useState(moneyInput(value));
-  useEffect(() => setV(moneyInput(value)), [value]);
+  const [v, setV] = useResettableState(value, moneyInput);
   return (
     <div className="flex items-center gap-2">
       <span className="text-label text-muted-foreground">Бюджет на месяц</span>

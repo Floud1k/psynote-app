@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { useResettableState } from '@/shared/lib/useSyncedState';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Ban, CalendarClock, Plus, RotateCcw, Trash2, UserX } from 'lucide-react';
 import {
@@ -18,11 +19,6 @@ import { formatMoney, moneyInput, parseMoney } from '@/shared/lib/money';
 import { useDebouncedEffect } from '@/shared/lib/useDebounced';
 import {
   Button,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   FormField,
   Input,
   Notice,
@@ -164,26 +160,18 @@ function NoteEditor({ s }: { s: SessionDetail }): ReactNode {
   );
 }
 
-/** Lowercase latin slug for a free-text technique (custom techniques use "my-…"). */
-export function slugify(title: string): string {
-  const map: Record<string, string> = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' };
-  const latin = title.toLowerCase().split('').map((c) => map[c] ?? c).join('');
-  const slug = latin.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100);
-  return `my-${slug || 'technique'}`;
-}
-
 function TechniquesBlock({ s }: { s: SessionDetail }): ReactNode {
   const mut = useSessionMutations(s.id);
-  const [adding, setAdding] = useState(false);
-  const [title, setTitle] = useState('');
   const save = (list: SessionTechnique[]) => mut.techniques.mutate(list, { onError: (x) => toast.error(errorMessage(x)) });
 
   return (
     <Section
       title="Техники"
       actions={
-        <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
-          <Plus className="size-4" /> Добавить
+        <Button asChild size="sm" variant="secondary">
+          <Link to={`/techniques?pickFor=${s.id}`}>
+            <Plus className="size-4" /> Подобрать
+          </Link>
         </Button>
       }
     >
@@ -215,40 +203,13 @@ function TechniquesBlock({ s }: { s: SessionDetail }): ReactNode {
       ) : (
         <p className="text-meta text-muted-foreground">Отметьте, какие техники применяли и сработали ли они.</p>
       )}
-      <Dialog open={adding} onOpenChange={setAdding}>
-        <DialogContent>
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!title.trim()) return;
-              const slug = slugify(title);
-              if (!s.techniques.some((x) => x.slug === slug)) save([...s.techniques, { slug, title: title.trim(), rating: null }]);
-              setTitle('');
-              setAdding(false);
-            }}
-          >
-            <DialogHeader>
-              <DialogTitle>Добавить технику</DialogTitle>
-            </DialogHeader>
-            <FormField label="Название техники" hint="Поиск по базе «Под рукой» появится в разделе «Техники»">
-              {(p) => <Input {...p} value={title} onChange={(e) => setTitle(e.target.value)} autoFocus placeholder="Заземление «5-4-3-2-1»" />}
-            </FormField>
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setAdding(false)}>Отмена</Button>
-              <Button type="submit" disabled={!title.trim()}>Добавить</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
     </Section>
   );
 }
 
 function PaymentBlock({ s }: { s: SessionDetail }): ReactNode {
   const mut = useSessionMutations(s.id);
-  const [price, setPrice] = useState(moneyInput(s.priceMinor));
-  useEffect(() => setPrice(moneyInput(s.priceMinor)), [s.priceMinor]);
+  const [price, setPrice] = useResettableState(s.priceMinor, moneyInput);
   const fail = (x: unknown) => toast.error(errorMessage(x));
   const savePrice = () => {
     const p = parseMoney(price);

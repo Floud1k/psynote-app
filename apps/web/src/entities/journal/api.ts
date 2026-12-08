@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   DayNote,
   DayNoteRequest,
@@ -10,6 +10,7 @@ import type {
   SupervisionTopicPatch,
   SupervisionTopicRequest,
 } from '@psynote/contracts';
+import { useApiMutation } from '@/shared/api/mutation';
 import { api } from '@/shared/api/client';
 
 export const jk = {
@@ -42,32 +43,31 @@ export function useJournalMutations() {
       qc.invalidateQueries({ queryKey: ['practice', 'calendar'] }),
       qc.invalidateQueries({ queryKey: ['finance'] }),
     ]);
-  const m = <A, R>(fn: (a: A) => Promise<R>) => useMutation({ mutationFn: fn, onSuccess: inv });
   return {
-    addDiary: m((b: DiaryEntryRequest) => api.post<DiaryEntry>('/diary', b)),
-    updateDiary: m((a: { id: string } & DiaryEntryRequest) => {
+    addDiary: useApiMutation((b: DiaryEntryRequest) => api.post<DiaryEntry>('/diary', b), inv),
+    updateDiary: useApiMutation((a: { id: string } & DiaryEntryRequest) => {
       const { id, ...b } = a;
       return api.patch<DiaryEntry>(`/diary/${id}`, b);
-    }),
-    removeDiary: m((id: string) => api.delete(`/diary/${id}`)),
-    addDayNote: m((b: DayNoteRequest) => api.post<DayNote>('/day-notes', b)),
-    updateDayNote: m((a: { id: string } & DayNoteRequest) => {
+    }, inv),
+    removeDiary: useApiMutation((id: string) => api.delete(`/diary/${id}`), inv),
+    addDayNote: useApiMutation((b: DayNoteRequest) => api.post<DayNote>('/day-notes', b), inv),
+    updateDayNote: useApiMutation((a: { id: string } & DayNoteRequest) => {
       const { id, ...b } = a;
       return api.patch<DayNote>(`/day-notes/${id}`, b);
-    }),
-    removeDayNote: m((id: string) => api.delete(`/day-notes/${id}`)),
-    addSupervision: m((b: SupervisionRecordRequest) => api.post<SupervisionRecord>('/supervision', b)),
-    updateSupervision: m((a: { id: string } & SupervisionRecordRequest) => {
+    }, inv),
+    removeDayNote: useApiMutation((id: string) => api.delete(`/day-notes/${id}`), inv),
+    addSupervision: useApiMutation((b: SupervisionRecordRequest) => api.post<SupervisionRecord>('/supervision', b), inv),
+    updateSupervision: useApiMutation((a: { id: string } & SupervisionRecordRequest) => {
       const { id, ...b } = a;
       return api.patch<SupervisionRecord>(`/supervision/${id}`, b);
-    }),
-    removeSupervision: m((id: string) => api.delete(`/supervision/${id}`)),
-    addTopic: m((b: SupervisionTopicRequest) => api.post<SupervisionTopic>('/supervision-topics', b)),
-    updateTopic: m((a: { id: string } & SupervisionTopicPatch) => {
+    }, inv),
+    removeSupervision: useApiMutation((id: string) => api.delete(`/supervision/${id}`), inv),
+    addTopic: useApiMutation((b: SupervisionTopicRequest) => api.post<SupervisionTopic>('/supervision-topics', b), inv),
+    updateTopic: useApiMutation((a: { id: string } & SupervisionTopicPatch) => {
       const { id, ...b } = a;
       return api.patch<SupervisionTopic>(`/supervision-topics/${id}`, b);
-    }),
-    removeTopic: m((id: string) => api.delete(`/supervision-topics/${id}`)),
-    saveCrisisPlan: m((text: string) => api.put<{ text: string }>('/crisis-plan', { text })),
+    }, inv),
+    removeTopic: useApiMutation((id: string) => api.delete(`/supervision-topics/${id}`), inv),
+    saveCrisisPlan: useApiMutation((text: string) => api.put<{ text: string }>('/crisis-plan', { text }), inv),
   };
 }

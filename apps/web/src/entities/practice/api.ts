@@ -33,6 +33,7 @@ import type {
   VacationRequest,
   WorkSettings,
 } from '@psynote/contracts';
+import { useApiMutation } from '@/shared/api/mutation';
 import { api } from '@/shared/api/client';
 
 export const pk = {
@@ -111,22 +112,21 @@ export function useCreateClient() {
 
 export function useClientMutations(id: string) {
   const inv = useInvalidate();
-  const m = <A, R>(fn: (a: A) => Promise<R>) => useMutation({ mutationFn: fn, onSuccess: inv });
   return {
-    update: m((b: UpdateClientRequest) => api.patch<ClientDetail>(`/clients/${id}`, b)),
-    remove: m(() => api.delete(`/clients/${id}`)),
-    archive: m((b: ArchiveClientRequest) => api.post<ClientDetail>(`/clients/${id}/archive`, b)),
-    unarchive: m(() => api.post<ClientDetail>(`/clients/${id}/unarchive`)),
-    addGoal: m((text: string) => api.post<ClientGoal>(`/clients/${id}/goals`, { text })),
-    updateGoal: m((a: { goalId: string; text: string }) => api.patch(`/clients/${id}/goals/${a.goalId}`, { text: a.text })),
-    removeGoal: m((goalId: string) => api.delete(`/clients/${id}/goals/${goalId}`)),
-    addPackage: m((b: PackageRequest) => api.post<ClientPackage>(`/clients/${id}/packages`, b)),
-    removePackage: m((packageId: string) => api.delete(`/clients/${id}/packages/${packageId}`)),
-    addNote: m((b: ClientNoteRequest) => api.post<ClientNote>(`/clients/${id}/notes`, b)),
-    updateNote: m((a: { noteId: string } & ClientNoteRequest) => api.patch(`/client-notes/${a.noteId}`, { date: a.date, text: a.text })),
-    removeNote: m((noteId: string) => api.delete(`/client-notes/${noteId}`)),
-    recordScale: m((b: RecordScaleRequest) => api.post<ScaleResult>(`/clients/${id}/scales`, b)),
-    removeScale: m((scaleId: string) => api.delete(`/scales/${scaleId}`)),
+    update: useApiMutation((b: UpdateClientRequest) => api.patch<ClientDetail>(`/clients/${id}`, b), inv),
+    remove: useApiMutation(() => api.delete(`/clients/${id}`), inv),
+    archive: useApiMutation((b: ArchiveClientRequest) => api.post<ClientDetail>(`/clients/${id}/archive`, b), inv),
+    unarchive: useApiMutation(() => api.post<ClientDetail>(`/clients/${id}/unarchive`), inv),
+    addGoal: useApiMutation((text: string) => api.post<ClientGoal>(`/clients/${id}/goals`, { text }), inv),
+    updateGoal: useApiMutation((a: { goalId: string; text: string }) => api.patch(`/clients/${id}/goals/${a.goalId}`, { text: a.text }), inv),
+    removeGoal: useApiMutation((goalId: string) => api.delete(`/clients/${id}/goals/${goalId}`), inv),
+    addPackage: useApiMutation((b: PackageRequest) => api.post<ClientPackage>(`/clients/${id}/packages`, b), inv),
+    removePackage: useApiMutation((packageId: string) => api.delete(`/clients/${id}/packages/${packageId}`), inv),
+    addNote: useApiMutation((b: ClientNoteRequest) => api.post<ClientNote>(`/clients/${id}/notes`, b), inv),
+    updateNote: useApiMutation((a: { noteId: string } & ClientNoteRequest) => api.patch(`/client-notes/${a.noteId}`, { date: a.date, text: a.text }), inv),
+    removeNote: useApiMutation((noteId: string) => api.delete(`/client-notes/${noteId}`), inv),
+    recordScale: useApiMutation((b: RecordScaleRequest) => api.post<ScaleResult>(`/clients/${id}/scales`, b), inv),
+    removeScale: useApiMutation((scaleId: string) => api.delete(`/scales/${scaleId}`), inv),
   };
 }
 
@@ -140,26 +140,22 @@ export function useBookSession() {
 export function useSessionMutations(id: string) {
   const qc = useQueryClient();
   const inv = useInvalidate();
-  const m = <A,>(fn: (a: A) => Promise<SessionDetail | unknown>) =>
-    useMutation({
-      mutationFn: fn,
-      onSuccess: (data) => {
-        if (data && typeof data === 'object' && 'id' in data) qc.setQueryData(pk.session(id), data);
-        return inv();
-      },
-    });
+  const onSession = (data: unknown) => {
+    if (data && typeof data === 'object' && 'id' in data) qc.setQueryData(pk.session(id), data);
+    return inv();
+  };
   return {
-    reschedule: m((b: RescheduleSessionRequest) => api.patch<SessionDetail>(`/sessions/${id}`, b)),
-    remove: m(() => api.delete(`/sessions/${id}`)),
-    cancel: m(() => api.post<SessionDetail>(`/sessions/${id}/cancel`)),
-    noShow: m(() => api.post<SessionDetail>(`/sessions/${id}/no-show`)),
-    restore: m(() => api.post<SessionDetail>(`/sessions/${id}/restore`)),
-    payment: m((b: PaymentRequest) => api.put<SessionDetail>(`/sessions/${id}/payment`, b)),
-    noPackage: m((noPackage: boolean) => api.put<SessionDetail>(`/sessions/${id}/package`, { noPackage })),
-    note: m((b: SessionNote) => api.put<SessionDetail>(`/sessions/${id}/note`, b)),
-    techniques: m((techniques: SessionTechnique[]) => api.put<SessionDetail>(`/sessions/${id}/techniques`, { techniques })),
-    goalMarks: m((marks: Record<string, GoalMark>) => api.put<SessionDetail>(`/sessions/${id}/goal-marks`, { marks })),
-    load: m((load: number | null) => api.put<SessionDetail>(`/sessions/${id}/load`, { load })),
+    reschedule: useApiMutation((b: RescheduleSessionRequest) => api.patch<SessionDetail>(`/sessions/${id}`, b), onSession),
+    remove: useApiMutation(() => api.delete(`/sessions/${id}`), onSession),
+    cancel: useApiMutation(() => api.post<SessionDetail>(`/sessions/${id}/cancel`), onSession),
+    noShow: useApiMutation(() => api.post<SessionDetail>(`/sessions/${id}/no-show`), onSession),
+    restore: useApiMutation(() => api.post<SessionDetail>(`/sessions/${id}/restore`), onSession),
+    payment: useApiMutation((b: PaymentRequest) => api.put<SessionDetail>(`/sessions/${id}/payment`, b), onSession),
+    noPackage: useApiMutation((noPackage: boolean) => api.put<SessionDetail>(`/sessions/${id}/package`, { noPackage }), onSession),
+    note: useApiMutation((b: SessionNote) => api.put<SessionDetail>(`/sessions/${id}/note`, b), onSession),
+    techniques: useApiMutation((techniques: SessionTechnique[]) => api.put<SessionDetail>(`/sessions/${id}/techniques`, { techniques }), onSession),
+    goalMarks: useApiMutation((marks: Record<string, GoalMark>) => api.put<SessionDetail>(`/sessions/${id}/goal-marks`, { marks }), onSession),
+    load: useApiMutation((load: number | null) => api.put<SessionDetail>(`/sessions/${id}/load`, { load }), onSession),
   };
 }
 
@@ -176,16 +172,15 @@ export function useMarkPaid() {
 
 export function useScheduleMutations() {
   const inv = useInvalidate();
-  const m = <A, R>(fn: (a: A) => Promise<R>) => useMutation({ mutationFn: fn, onSuccess: inv });
   return {
-    saveWork: m((b: WorkSettings) => api.put<WorkSettings>('/settings/work', b)),
-    addVacation: m((b: VacationRequest) => api.post<Vacation>('/vacations', b)),
-    removeVacation: m((id: string) => api.delete(`/vacations/${id}`)),
-    addService: m((b: ServiceRequest) => api.post<Service>('/services', b)),
-    updateService: m((a: { id: string } & ServicePatch) => {
+    saveWork: useApiMutation((b: WorkSettings) => api.put<WorkSettings>('/settings/work', b), inv),
+    addVacation: useApiMutation((b: VacationRequest) => api.post<Vacation>('/vacations', b), inv),
+    removeVacation: useApiMutation((id: string) => api.delete(`/vacations/${id}`), inv),
+    addService: useApiMutation((b: ServiceRequest) => api.post<Service>('/services', b), inv),
+    updateService: useApiMutation((a: { id: string } & ServicePatch) => {
       const { id, ...patch } = a;
       return api.patch<Service>(`/services/${id}`, patch);
-    }),
-    removeService: m((id: string) => api.delete(`/services/${id}`)),
+    }, inv),
+    removeService: useApiMutation((id: string) => api.delete(`/services/${id}`), inv),
   };
 }

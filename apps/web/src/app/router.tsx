@@ -5,7 +5,7 @@ import { Skeleton } from '@/shared/ui';
 import { AppLayout } from '@/widgets/app-layout/AppLayout';
 import { NotFoundPage } from '@/pages/errors/NotFoundPage';
 import { adminRoutes } from '@/pages/admin/routes';
-import { ADMIN_SCREENS, APP_SCREENS } from './routes';
+import { ADMIN_SCREENS, type APP_SCREENS } from './routes';
 import { APP_ROUTES } from './app-routes';
 
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage').then((m) => ({ default: m.LoginPage })));

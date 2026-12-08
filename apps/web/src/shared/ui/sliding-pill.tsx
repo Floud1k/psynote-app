@@ -64,7 +64,7 @@ export function useSlidingPill<E extends HTMLElement>({
         'bg-paper shadow-seg pointer-events-none absolute left-0 rounded-full transition-[transform,width] duration-300 ease-out motion-reduce:transition-none',
         className,
       )}
-      // eslint-disable-next-line no-restricted-syntax -- a position measured from the DOM, not a design value.
+       
       style={{ width: place.width, transform: `translateX(${String(place.x)}px)` }}
     />
   ) : null;

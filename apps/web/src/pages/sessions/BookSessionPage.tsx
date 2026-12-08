@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useOnChange } from '@/shared/lib/useSyncedState';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Repeat } from 'lucide-react';
 import { PAYMENT_METHOD_LABEL, SESSION_MODE_LABEL, type PaymentMethod, type SessionMode } from '@psynote/contracts';
@@ -38,16 +39,16 @@ export default function BookSessionPage(): ReactNode {
   const set = <K extends keyof BookingForm>(k: K, v: BookingForm[K]) => setF((x) => ({ ...x, [k]: v }));
 
   // Defaults once settings arrive.
-  useEffect(() => {
-    if (work) setF((x) => (x.durationMin === 50 && work.defaultDurationMin !== 50 ? { ...x, durationMin: work.defaultDurationMin } : x));
-  }, [work]);
-  useEffect(() => {
-    if (settings) setF((x) => (x.price ? x : { ...x, price: moneyInput(settings.defaultPriceMinor) }));
-  }, [settings]);
+  useOnChange(work, (w) => {
+    if (w) setF((x) => (x.durationMin === 50 && w.defaultDurationMin !== 50 ? { ...x, durationMin: w.defaultDurationMin } : x));
+  });
+  useOnChange(settings, (st) => {
+    if (st) setF((x) => (x.price ? x : { ...x, price: moneyInput(st.defaultPriceMinor) }));
+  });
   const client = clients?.find((c) => c.id === f.clientId);
-  useEffect(() => {
-    if (client) setF((x) => ({ ...x, mode: client.mode }));
-  }, [client]);
+  useOnChange(client, (c) => {
+    if (c) setF((x) => ({ ...x, mode: c.mode }));
+  });
 
   const { data: av } = useAvailability({ date: f.date, durationMin: f.durationMin }, /^\d{4}-\d{2}-\d{2}$/.test(f.date));
   const durations = useMemo(() => [...new Set([...DURATIONS, f.durationMin])].sort((a, b) => a - b), [f.durationMin]);

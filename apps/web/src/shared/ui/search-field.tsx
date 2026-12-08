@@ -26,38 +26,40 @@ export function SearchField({
   className,
 }: SearchFieldProps): ReactNode {
   const [text, setText] = useState(value);
-  // The latest handler, read when the timer fires: callers pass a new arrow
-  // each render, and depending on it would restart the wait on every render.
-  const send = useRef(onChange);
-  send.current = onChange;
-
-  // What this box last sent. A value coming back that equals it is this box's
-  // own echo — taking it would undo letters typed since, or a space still
-  // being typed — so only a value it did not send replaces the text: a reset.
-  const sent = useRef(value);
-  useEffect(() => {
-    if (value !== sent.current) {
-      sent.current = value;
+  // What this box last sent. A value coming back that equals it is this box's own echo —
+  // taking it would undo letters typed since — so only a value it did not send replaces the text.
+  const [sent, setSent] = useState(value);
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    if (value !== sent) {
+      setSent(value);
       setText(value);
     }
-  }, [value]);
+  }
+
+  // The latest handler, read when the timer fires: callers pass a new arrow each render.
+  const send = useRef(onChange);
+  useEffect(() => {
+    send.current = onChange;
+  });
 
   const emit = (next: string): void => {
-    sent.current = next;
+    setSent(next);
     send.current(next);
   };
 
   useEffect(() => {
     const next = text.trim();
-    if (next === sent.current) return;
+    if (next === sent) return;
     const timer = setTimeout(() => {
-      sent.current = next;
+      setSent(next);
       send.current(next);
     }, SEARCH_DELAY_MS);
     return () => {
       clearTimeout(timer);
     };
-  }, [text]);
+  }, [text, sent]);
 
   return (
     <label

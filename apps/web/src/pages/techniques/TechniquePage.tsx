@@ -1,0 +1,226 @@
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { Clock, Pencil, Plus, RotateCcw, Send, Trash2, Users } from 'lucide-react';
+import type { TechniqueView } from '@psynote/contracts';
+import { Button, Checkbox, Skeleton, Textarea, toast } from '@/shared/ui';
+import { ConfirmButton, Page, Pill, Section } from '@/shared/ui-ext';
+import { PageHeader } from '@/shared/data-ui';
+import { dayMonth } from '@/shared/lib/dates';
+import { errorMessage } from '@/shared/api/errors';
+import {
+  useCatalogMeta,
+  useLibraryMutations,
+  useSimilar,
+  useTechnique,
+  useTechniqueNotes,
+  useTouchRecent,
+} from '@/entities/catalog/api';
+import { clientText, shareText, sourceBadge } from '@/entities/catalog/lib';
+import { FavoriteStar, modalityName } from './parts';
+import { usePick } from './usePick';
+
+export default function TechniquePage(): ReactNode {
+  const { slug = '' } = useParams();
+  const q = useTechnique(slug);
+  const touch = useTouchRecent();
+  const touchRecent = touch.mutate;
+  useEffect(() => {
+    if (slug) touchRecent(slug);
+  }, [slug, touchRecent]);
+
+  if (q.isLoading) return <Skeleton className="rounded-card h-[40rem]" />;
+  if (!q.data)
+    return (
+      <Page>
+        <PageHeader title="Техника не найдена" back={{ to: '/techniques', label: 'Техники' }} />
+      </Page>
+    );
+  // Remount per technique: checked steps are per card.
+  return <TechniqueCard key={slug} t={q.data} />;
+}
+
+function TechniqueCard({ t }: { t: TechniqueView }): ReactNode {
+  const meta = useCatalogMeta();
+  const mut = useLibraryMutations();
+  const navigate = useNavigate();
+  const { pickFor, onPick, picking } = usePick();
+  const [done, setDone] = useState<Set<number>>(new Set());
+  const badge = sourceBadge(t);
+  const formats = t.formats.map((f) => meta.data?.formats.find((x) => x.key === f)?.label ?? f).join(', ');
+
+  const share = async () => {
+    const r = await shareText(clientText(t));
+    if (r === 'copied') toast.success('Текст скопирован — вставьте его в мессенджер');
+    if (r === 'failed') toast.error('Не получилось — скопируйте текст вручную');
+  };
+  const fail = (e: unknown) => toast.error(errorMessage(e));
+
+  const list = (title: string, items: string[]) =>
+    items.length ? (
+      <Section title={title}>
+        <ul className="text-body list-disc space-y-1 pl-5">
+          {items.map((x, i) => (
+            <li key={i}>{x}</li>
+          ))}
+        </ul>
+      </Section>
+    ) : null;
+
+  return (
+    <Page>
+      <PageHeader
+        title={t.title}
+        back={pickFor ? { to: `/techniques?pickFor=${pickFor}`, label: 'Подбор техники' } : { to: '/techniques', label: 'Техники' }}
+        meta={badge ? <Pill tone={t.source === 'custom' ? 'primary' : 'info'}>{badge}</Pill> : undefined}
+        actions={
+          <>
+            <FavoriteStar slug={t.slug} on={t.favorite} title={t.title} />
+            <Button variant="ghost" size="sm" onClick={share}>
+              <Send className="size-4" /> Отправить клиенту
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link to={`/techniques/${t.slug}/edit`}>
+                <Pencil className="size-4" /> Изменить
+              </Link>
+            </Button>
+            {pickFor ? (
+              <Button onClick={() => onPick(t)} disabled={picking}>
+                <Plus className="size-4" /> Добавить к сессии
+              </Button>
+            ) : null}
+          </>
+        }
+      />
+      <Section>
+        <div className="text-meta text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="text-ink font-semibold">{modalityName(meta.data, t.modality)}</span>
+          <span className="inline-flex items-center gap-1">
+            <Clock className="size-3.5" aria-hidden /> {t.durationMin} мин
+          </span>
+          {formats ? (
+            <span className="inline-flex items-center gap-1">
+              <Users className="size-3.5" aria-hidden /> {formats}
+            </span>
+          ) : null}
+        </div>
+        {t.goal ? <p className="text-lead">{t.goal}</p> : null}
+        {t.overridden ? (
+          <div className="bg-info-wash text-info rounded-well text-meta flex flex-wrap items-center gap-2 px-3 py-2">
+            Это ваша версия базовой техники.
+            <Button
+              size="sm"
+              variant="ghost"
+              className="ml-auto"
+              onClick={() => mut.resetOverride.mutate(t.slug, { onSuccess: () => toast.success('Вернули исходную версию'), onError: fail })}
+            >
+              <RotateCcw className="size-4" /> Вернуть исходную
+            </Button>
+          </div>
+        ) : null}
+      </Section>
+      {list('Материалы', t.materials)}
+      {t.steps.length ? (
+        <Section title="Шаги">
+          <ol className="flex flex-col gap-2">
+            {t.steps.map((s, i) => (
+              <li key={i} className="flex items-start gap-2">
+                <Checkbox
+                  label={`${i + 1}. ${s}`}
+                  checked={done.has(i)}
+                  onCheckedChange={(v) =>
+                    setDone((prev) => {
+                      const next = new Set(prev);
+                      if (v) next.add(i);
+                      else next.delete(i);
+                      return next;
+                    })
+                  }
+                />
+              </li>
+            ))}
+          </ol>
+        </Section>
+      ) : null}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {list('Вопросы для рефлексии', t.reflection)}
+        {list('Ограничения и предостережения', t.limits)}
+      </div>
+      {t.keywords ? <p className="text-meta text-muted-foreground">С какими запросами работает: {t.keywords}</p> : null}
+      <Notes slug={t.slug} />
+      <Similar slug={t.slug} pickFor={pickFor} />
+      {t.source === 'custom' ? (
+        <div className="flex justify-end">
+          <ConfirmButton
+            variant="outline"
+            confirmLabel="Удалить технику?"
+            onConfirm={() =>
+              mut.removeCustom.mutate(t.slug, {
+                onSuccess: () => {
+                  toast.success('Техника удалена');
+                  navigate('/techniques/mine');
+                },
+                onError: fail,
+              })
+            }
+          >
+            <Trash2 className="size-4" /> Удалить
+          </ConfirmButton>
+        </div>
+      ) : null}
+    </Page>
+  );
+}
+
+function Notes({ slug }: { slug: string }): ReactNode {
+  const notes = useTechniqueNotes(slug);
+  const mut = useLibraryMutations();
+  const [text, setText] = useState('');
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    mut.addNote.mutate({ slug, text }, { onSuccess: () => setText(''), onError: (x) => toast.error(errorMessage(x)) });
+  };
+  return (
+    <Section title="Заметки о практике">
+      <form onSubmit={submit} className="flex flex-col gap-2">
+        <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Как сработало, что учесть в следующий раз" aria-label="Новая заметка" rows={2} />
+        <Button type="submit" size="sm" className="self-end" disabled={!text.trim() || mut.addNote.isPending}>
+          Сохранить заметку
+        </Button>
+      </form>
+      {notes.data?.length ? (
+        <ul className="flex flex-col gap-2">
+          {notes.data.map((n) => (
+            <li key={n.id} className="bg-paper-sunk rounded-well flex items-start gap-2 px-3 py-2">
+              <div className="min-w-0 flex-1">
+                <p className="text-caption text-muted-foreground">{dayMonth(n.date.slice(0, 10))}</p>
+                <p className="text-body whitespace-pre-line">{n.text}</p>
+              </div>
+              <ConfirmButton size="icon-sm" confirmLabel="Удалить?" onConfirm={() => mut.removeNote.mutate(n.id)}>
+                <Trash2 className="size-3.5" />
+              </ConfirmButton>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </Section>
+  );
+}
+
+function Similar({ slug, pickFor }: { slug: string; pickFor: string | null }): ReactNode {
+  const { data } = useSimilar(slug);
+  if (!data?.length) return null;
+  return (
+    <Section title="Похожие техники">
+      <ul className="flex flex-col gap-1">
+        {data.map((s) => (
+          <li key={s.slug}>
+            <Link to={`/techniques/${s.slug}${pickFor ? `?pickFor=${pickFor}` : ''}`} className="text-cta text-item hover:underline">
+              {s.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}

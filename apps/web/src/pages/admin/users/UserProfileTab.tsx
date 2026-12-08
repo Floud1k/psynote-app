@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { useResettableState } from '@/shared/lib/useSyncedState';
 import { useNavigate } from 'react-router';
 import { KeyRound, Lock, LockOpen, LogIn, Trash2 } from 'lucide-react';
 import { AdminUpdateUserRequest, Password, type AdminUser } from '@psynote/contracts';
@@ -10,7 +11,7 @@ import { useAuth } from '@/shared/auth/AuthContext';
 import { ConfirmDialog } from '@/widgets/admin/ConfirmDialog';
 
 export function UserProfileTab({ user }: { user: AdminUser }): ReactNode {
-  const [form, setForm] = useState({ name: user.name, email: user.email, role: user.role });
+  const [form, setForm] = useResettableState(user, (u) => ({ name: u.name, email: u.email, role: u.role }));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [resetOpen, setResetOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -21,8 +22,6 @@ export function UserProfileTab({ user }: { user: AdminUser }): ReactNode {
   const auth = useAuth();
   const navigate = useNavigate();
   const isSelf = auth.user?.id === user.id;
-
-  useEffect(() => setForm({ name: user.name, email: user.email, role: user.role }), [user]);
 
   const dirty = form.name !== user.name || form.email !== user.email || form.role !== user.role;
 

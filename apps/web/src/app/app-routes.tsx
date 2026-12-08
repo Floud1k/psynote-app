@@ -14,8 +14,6 @@ const load = (factory: () => Promise<{ default: ComponentType }>) => {
 const named = <K extends string>(factory: () => Promise<Record<K, ComponentType>>, name: K) =>
   load(() => factory().then((m) => ({ default: m[name] })));
 
-const Placeholder = lazy(() => import('@/pages/placeholder/PlaceholderPage'));
-
 function CalendarDateRedirect(): ReactNode {
   const { date } = useParams();
   return <Navigate to={`/calendar?date=${date ?? ''}`} replace />;
@@ -33,14 +31,15 @@ export const APP_ROUTES: RouteObject[] = [
   { path: '/calendar/:date', element: <CalendarDateRedirect /> },
   { path: '/money/*', element: load(() => import('@/pages/money/MoneyPage')) },
   { path: '/time/*', element: load(() => import('@/pages/time/TimePage')) },
-  {
-    path: '/techniques/*',
-    element: (
-      <Suspense fallback={null}>
-        <Placeholder title="Техники" />
-      </Suspense>
-    ),
-  },
+  { path: '/techniques', element: load(() => import('@/pages/techniques/TechniquesSearchPage')) },
+  { path: '/techniques/favorites', element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'FavoritesPage') },
+  { path: '/techniques/mine', element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'MinePage') },
+  { path: '/techniques/notes', element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'NotesPage') },
+  { path: '/techniques/modalities', element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'ModalitiesPage') },
+  { path: '/techniques/modalities/:key', element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'ModalityPage') },
+  { path: '/techniques/new', element: named(() => import('@/pages/techniques/TechniqueEditPage'), 'NewTechniquePage') },
+  { path: '/techniques/:slug/edit', element: named(() => import('@/pages/techniques/TechniqueEditPage'), 'EditTechniquePage') },
+  { path: '/techniques/:slug', element: load(() => import('@/pages/techniques/TechniquePage')) },
   { path: '/diary', element: named(() => import('@/pages/diary/DiaryPage'), 'DiaryPage') },
   { path: '/diary/crisis-plan', element: named(() => import('@/pages/diary/DiaryPage'), 'CrisisPlanPage') },
   { path: '/home', element: named(() => import('@/pages/home/HomePage'), 'HomePage') },

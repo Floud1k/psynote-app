@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   Expense,
   ExpenseRequest,
@@ -9,6 +9,7 @@ import type {
   TechniqueEffectiveness,
   TimeStats,
 } from '@psynote/contracts';
+import { useApiMutation } from '@/shared/api/mutation';
 import { api, http } from '@/shared/api/client';
 
 export const fk = {
@@ -37,16 +38,15 @@ export const useTechniqueStats = () =>
 export function useFinanceMutations() {
   const qc = useQueryClient();
   const inv = () => qc.invalidateQueries({ queryKey: fk.all });
-  const m = <A, R>(fn: (a: A) => Promise<R>) => useMutation({ mutationFn: fn, onSuccess: inv });
   return {
-    addExpense: m((b: ExpenseRequest) => api.post<Expense>('/finance/expenses', b)),
-    updateExpense: m((a: { id: string; name?: string; amountMinor?: number }) => {
+    addExpense: useApiMutation((b: ExpenseRequest) => api.post<Expense>('/finance/expenses', b), inv),
+    updateExpense: useApiMutation((a: { id: string; name?: string; amountMinor?: number }) => {
       const { id, ...patch } = a;
       return api.patch<Expense>(`/finance/expenses/${id}`, patch);
-    }),
-    removeExpense: m((id: string) => api.delete(`/finance/expenses/${id}`)),
-    copyExpenses: m((b: { from: string; to: string }) => api.post<Expense[]>('/finance/expenses/copy', b)),
-    saveTax: m((b: TaxSettings) => api.put<TaxSettings>('/finance/tax-settings', b)),
+    }, inv),
+    removeExpense: useApiMutation((id: string) => api.delete(`/finance/expenses/${id}`), inv),
+    copyExpenses: useApiMutation((b: { from: string; to: string }) => api.post<Expense[]>('/finance/expenses/copy', b), inv),
+    saveTax: useApiMutation((b: TaxSettings) => api.put<TaxSettings>('/finance/tax-settings', b), inv),
   };
 }
 

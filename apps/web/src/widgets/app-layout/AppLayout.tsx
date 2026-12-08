@@ -37,14 +37,16 @@ export function AppLayout(): ReactNode {
   const active = activeItem(pathname, [...app, ...admin]);
   useSection(active?.section);
 
-  const [expanded, setExpanded] = useState(false);
+  // The panel closes on navigation: it is "open for this path" only.
+  const [expandedAt, setExpandedAt] = useState<string | null>(null);
+  const expanded = expandedAt === pathname;
+  const setExpanded = (open: boolean) => setExpandedAt(open ? pathname : null);
   const timer = useRef<number | undefined>(undefined);
   const schedule = (open: boolean) => {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setExpanded(open), open ? OPEN_DELAY_MS : CLOSE_DELAY_MS);
   };
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  useEffect(() => setExpanded(false), [pathname]);
 
   return (
     <div className="bg-field flex h-dvh gap-2 p-2 md:gap-5 md:py-4 md:pr-3 md:pl-4">

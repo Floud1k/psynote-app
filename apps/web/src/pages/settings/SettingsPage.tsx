@@ -1,4 +1,6 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { DataTab } from './DataTab';
+import { useResettableState } from '@/shared/lib/useSyncedState';
 import { useNavigate, useParams } from 'react-router';
 import { Plus, Trash2, X } from 'lucide-react';
 import { Password, type Service } from '@psynote/contracts';
@@ -64,11 +66,7 @@ export default function SettingsPage(): ReactNode {
       {tab === 'tax' && <Section title="Налог"><TaxSettingsForm /></Section>}
       {tab === 'appearance' && <Appearance />}
       {tab === 'subscription' && <Subscription />}
-      {tab === 'data' && (
-        <Section title="Данные">
-          <Notice surface="well">Импорт из старой версии PsyNote и экспорт данных — скоро.</Notice>
-        </Section>
-      )}
+      {tab === 'data' && <DataTab />}
     </Page>
   );
 }
@@ -128,18 +126,11 @@ function Schedule(): ReactNode {
   const { data: work } = useWorkSettings();
   const { data: vacations } = useVacations();
   const mut = useScheduleMutations();
-  const [days, setDays] = useState<number[]>([]);
-  const [dur, setDur] = useState('50');
-  const [slots, setSlots] = useState<string[]>([]);
+  const [days, setDays] = useResettableState(work, (w) => w?.workDays ?? []);
+  const [dur, setDur] = useResettableState(work, (w) => String(w?.defaultDurationMin ?? 50));
+  const [slots, setSlots] = useResettableState(work, (w) => w?.slots ?? []);
   const [newSlot, setNewSlot] = useState('');
   const [vac, setVac] = useState({ from: '', to: '' });
-  useEffect(() => {
-    if (work) {
-      setDays(work.workDays);
-      setDur(String(work.defaultDurationMin));
-      setSlots(work.slots);
-    }
-  }, [work]);
   if (!work) return <Skeleton className="rounded-card h-72" />;
 
   const save = () =>
@@ -264,10 +255,7 @@ function Appearance(): ReactNode {
   const { theme, setTheme } = useTheme();
   const { data: s } = useSettings();
   const update = useUpdateSettings();
-  const [price, setPrice] = useState('');
-  useEffect(() => {
-    if (s) setPrice(moneyInput(s.defaultPriceMinor));
-  }, [s]);
+  const [price, setPrice] = useResettableState(s, (x) => (x ? moneyInput(x.defaultPriceMinor) : ''));
   if (!s) return <Skeleton className="rounded-card h-60" />;
   const save = (patch: Parameters<typeof update.mutate>[0]) => update.mutate(patch, { onError: (x) => toast.error(errorMessage(x)) });
   const pickTheme = (t: Theme) => {

@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { useResettableState } from '@/shared/lib/useSyncedState';
 import { useNavigate, useParams } from 'react-router';
 import { Archive } from 'lucide-react';
 import { AdminTechniqueRequest, type AdminTechnique } from '@psynote/contracts';
@@ -68,14 +69,10 @@ export default function TechniqueFormPage(): ReactNode {
   const update = useUpdateTechnique(id ?? '');
   const archive = useArchiveTechnique();
   const navigate = useNavigate();
-  const [d, setD] = useState<Draft>(EMPTY);
+  const [d, setD] = useResettableState(existing.data, (t) => (t ? toDraft(t) : EMPTY));
   const [slugTouched, setSlugTouched] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [archiveOpen, setArchiveOpen] = useState(false);
-
-  useEffect(() => {
-    if (existing.data) setD(toDraft(existing.data));
-  }, [existing.data]);
 
   if (!isNew && existing.isLoading) return <Skeleton className="rounded-card h-[40rem]" />;
   if (!isNew && !existing.data)

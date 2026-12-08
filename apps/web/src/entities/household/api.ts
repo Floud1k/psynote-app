@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { HouseholdExpense, HouseholdExpenseRequest, HouseholdStats } from '@psynote/contracts';
+import { useApiMutation } from '@/shared/api/mutation';
 import { api } from '@/shared/api/client';
 
 export const hk = {
@@ -19,14 +20,13 @@ export const useBudget = () =>
 export function useHouseholdMutations() {
   const qc = useQueryClient();
   const inv = () => qc.invalidateQueries({ queryKey: hk.all });
-  const m = <A, R>(fn: (a: A) => Promise<R>) => useMutation({ mutationFn: fn, onSuccess: inv });
   return {
-    add: m((b: HouseholdExpenseRequest) => api.post<HouseholdExpense>('/household/expenses', b)),
-    update: m((a: { id: string } & HouseholdExpenseRequest) => {
+    add: useApiMutation((b: HouseholdExpenseRequest) => api.post<HouseholdExpense>('/household/expenses', b), inv),
+    update: useApiMutation((a: { id: string } & HouseholdExpenseRequest) => {
       const { id, ...b } = a;
       return api.patch<HouseholdExpense>(`/household/expenses/${id}`, b);
-    }),
-    remove: m((id: string) => api.delete(`/household/expenses/${id}`)),
-    setBudget: m((monthlyBudgetMinor: number | null) => api.put('/household/budget', { monthlyBudgetMinor })),
+    }, inv),
+    remove: useApiMutation((id: string) => api.delete(`/household/expenses/${id}`), inv),
+    setBudget: useApiMutation((monthlyBudgetMinor: number | null) => api.put('/household/budget', { monthlyBudgetMinor }), inv),
   };
 }
