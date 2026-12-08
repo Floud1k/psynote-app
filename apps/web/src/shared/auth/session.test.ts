@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AxiosAdapter, InternalAxiosRequestConfig } from 'axios';
 import { http } from '../api/client';
 import { ApiError } from '../api/errors';
-import { onSessionDropped, refreshSession } from './session';
+import { onSessionDropped, refreshRetry, refreshSession, RefreshUnavailableError } from './session';
+
+refreshRetry.delaysMs = [1, 1];
 import { tokenStore } from './tokenStore';
 
 const ok = (config: InternalAxiosRequestConfig, data: unknown, status = 200) =>
@@ -18,6 +20,7 @@ const fail = (config: InternalAxiosRequestConfig, status: number, body: unknown)
 
 const original = http.defaults.adapter;
 afterEach(() => {
+  vi.useRealTimers();
   http.defaults.adapter = original;
   tokenStore.clear();
 });
@@ -61,6 +64,34 @@ describe('refresh', () => {
   it('returns null when the cookie is gone', async () => {
     http.defaults.adapter = (config) => fail(config, 401, { error: { code: 'UNAUTHORIZED', message: 'x' } });
     expect(await refreshSession()).toBeNull();
+  });
+
+  it('retries a transient failure and keeps the session when the server stays down', async () => {
+    tokenStore.set('old');
+    const dropped = vi.fn();
+    const off = onSessionDropped(dropped);
+    let calls = 0;
+    http.defaults.adapter = (config) => {
+      if (config.url === '/auth/refresh') calls++;
+      return config.url === '/auth/refresh'
+        ? fail(config, 502, 'Bad gateway')
+        : fail(config, 401, { error: { code: 'UNAUTHORIZED', message: 'x' } });
+    };
+    const pending = http.get('/clients').catch((e: unknown) => e);
+    const err = await pending;
+    expect(err).toBeInstanceOf(ApiError);
+    expect(calls).toBe(3); // first try + 2 retries
+    expect(dropped).not.toHaveBeenCalled();
+    expect(tokenStore.get()).toBe('old');
+    await expect(refreshSession()).rejects.toBeInstanceOf(RefreshUnavailableError);
+    off();
+  });
+
+  it('a retried refresh that succeeds restores the session', async () => {
+    let calls = 0;
+    http.defaults.adapter = (config) => (++calls === 1 ? fail(config, 503, '') : ok(config, auth('back')));
+    const pending = refreshSession();
+    expect((await pending)?.accessToken).toBe('back');
   });
 
   it('refreshes on 401 and replays the request with the new token', async () => {

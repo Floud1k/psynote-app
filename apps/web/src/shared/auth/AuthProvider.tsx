@@ -18,17 +18,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Start: restore the session from the refresh cookie (the access token was lost on reload).
+  // While the server is unreachable (deploy, offline) keep trying instead of signing out.
   useEffect(() => {
     let cancelled = false;
-    void refreshSession().then((res) => {
-      if (cancelled) return;
-      if (res) {
-        setUser(res.user);
-        setStatus('authenticated');
-      } else setStatus('anonymous');
-    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const attempt = (delay: number) => {
+      refreshSession().then(
+        (res) => {
+          if (cancelled) return;
+          if (res) {
+            setUser(res.user);
+            setStatus('authenticated');
+          } else setStatus('anonymous');
+        },
+        () => {
+          if (!cancelled) timer = setTimeout(() => attempt(Math.min(delay * 2, 15_000)), delay);
+        },
+      );
+    };
+    attempt(2000);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, []);
 

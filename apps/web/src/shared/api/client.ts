@@ -4,12 +4,15 @@ import { toApiError } from './errors';
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
 
-let refreshHandler: () => Promise<boolean> = async () => false;
+/** refreshed: replay; expired: the server rejected the session; unavailable: try again later. */
+export type RefreshOutcome = 'refreshed' | 'expired' | 'unavailable';
+
+let refreshHandler: () => Promise<RefreshOutcome> = async () => 'expired';
 let sessionExpiredHandler: () => void = () => undefined;
 
 /** Wires the session module (refresh + expiry) into the HTTP layer without an import cycle. */
 export function configureHttp(options: {
-  refresh?: () => Promise<boolean>;
+  refresh?: () => Promise<RefreshOutcome>;
   onSessionExpired?: () => void;
 }): void {
   if (options.refresh) refreshHandler = options.refresh;
@@ -36,8 +39,10 @@ http.interceptors.response.use(undefined, async (error: AxiosError) => {
   // Expired access token: refresh once and replay.
   if (error.response?.status === 401 && original && !original._retried && !isAuthEndpoint) {
     original._retried = true;
-    if (await refreshHandler()) return http(original);
-    sessionExpiredHandler();
+    const outcome = await refreshHandler();
+    if (outcome === 'refreshed') return http(original);
+    // Only a rejected session signs the user out; a server hiccup just fails this request.
+    if (outcome === 'expired') sessionExpiredHandler();
   }
   throw toApiError(error);
 });
