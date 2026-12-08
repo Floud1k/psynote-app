@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-export const THEMES = ['system', 'light', 'dark', 'graphite'] as const;
+/** In the order the pickers show them: «Графит» before «Как в системе». */
+export const THEMES = ['light', 'dark', 'graphite', 'system'] as const;
 export type Theme = (typeof THEMES)[number];
 
 /** Palette themes from the original app: set `data-theme` on <html> (styles.css overrides the tokens). */

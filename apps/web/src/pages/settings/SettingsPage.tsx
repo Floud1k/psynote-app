@@ -13,7 +13,7 @@ import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage } from '@/shared/api/errors';
 import { dayMonth, WEEKDAYS_SHORT } from '@/shared/lib/dates';
 import { moneyInput, parseMoney, withCurrency } from '@/shared/lib/money';
-import { useTheme, type Theme } from '@/shared/theme/theme';
+import { THEMES, useTheme, type Theme } from '@/shared/theme/theme';
 import { THEME_LABEL, ThemeMark } from '@/widgets/app-layout/AccountMenu';
 import {
   Button,
@@ -410,7 +410,7 @@ function Appearance(): ReactNode {
       </Section>
       <Section title={tx('Тема')}>
         <div className="flex flex-wrap gap-1.5">
-          {(['light', 'dark', 'system', 'graphite'] as Theme[]).map((t) => (
+          {THEMES.map((t) => (
             <ToggleChip key={t} on={theme === t} onClick={() => pickTheme(t)}>
               <ThemeMark theme={t} className="mr-1.5" />
               {THEME_LABEL[t]}
