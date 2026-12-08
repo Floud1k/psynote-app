@@ -13,7 +13,9 @@ COPY apps/web/package.json apps/web/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/catalog/package.json packages/catalog/
 COPY packages/legacy/package.json packages/legacy/
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+# No BuildKit cache mounts: Railway requires service-specific cache ids, which would tie this
+# Dockerfile to one service. Layer caching of the dependency step still applies.
+RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm -r build
 # Self-contained production bundle of the API with its workspace dependencies.
