@@ -13,15 +13,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>PsyNote — блокнот психолога</title>
-    <script>
-      // Тема до загрузки бандла — без вспышки светлой страницы (см. src/shared/theme/theme.ts).
-      try {
-        var t = localStorage.getItem('psynote.theme');
-        if (t === 'dark' || ((t === null || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) {}
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

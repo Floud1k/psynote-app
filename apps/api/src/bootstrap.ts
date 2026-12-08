@@ -48,6 +48,8 @@ export async function createApp(env: Env, opts: CreateAppOptions = {}): Promise<
           'worker-src': ["'self'", 'blob:'],
           'manifest-src': ["'self'"],
           'frame-ancestors': ["'none'"],
+          // TLS is terminated by the platform; upgrading would break plain-http local runs.
+          'upgrade-insecure-requests': null,
         },
       },
       crossOriginEmbedderPolicy: false,
