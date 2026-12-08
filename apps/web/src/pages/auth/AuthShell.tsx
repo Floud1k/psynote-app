@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { BookOpenText, CalendarHeart, LockKeyhole, Wallet } from 'lucide-react';
-import { Snowfall } from '@/shared/fx/Snowfall';
 import { installRipple } from '@/shared/fx/motion';
 
 installRipple();
@@ -53,7 +52,6 @@ export function AuthShell({
     <div className="bg-field relative isolate min-h-dvh overflow-hidden">
       {/* Soft aurora behind everything */}
       <div aria-hidden className="auth-aurora pointer-events-none absolute inset-0 -z-10" />
-      <Snowfall />
 
       <div className="absolute top-4 right-4 z-20 sm:top-6 sm:right-6">
         <LanguageSelect instant compact />

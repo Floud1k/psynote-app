@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { cn } from '@/shared/ui';
 import { SantaHat } from '@/shared/fx/SantaHat';
-import { isSnowSeason } from '@/shared/fx/Snowfall';
+import { isSnowSeason } from '@/shared/fx/season';
 
 /** PsyNote mark: a notebook leaf with a soft accent dot. */
 export function Logo({

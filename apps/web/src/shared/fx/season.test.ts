@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSnowSeason } from './Snowfall';
+import { isSnowSeason } from './season';
 
 describe('snow season', () => {
   it('runs from 1 December to 15 January', () => {

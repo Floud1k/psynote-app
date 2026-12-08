@@ -6,7 +6,6 @@ import { useAuth } from '@/shared/auth/AuthContext';
 import { useSection } from '@/shared/theme/section';
 import { useThemeSync } from '@/shared/theme/useThemeSync';
 import { ScrollArea, cn, useMediaQuery } from '@/shared/ui';
-import { Snowfall } from '@/shared/fx/Snowfall';
 import { installRipple } from '@/shared/fx/motion';
 
 installRipple();
@@ -59,7 +58,6 @@ export function AppLayout(): ReactNode {
   return (
     <div className="relative isolate flex h-dvh gap-2 px-4 pt-4 md:gap-5 md:py-4 md:pr-3 md:pl-4">
       <div aria-hidden className="app-backdrop" />
-      <Snowfall className="pointer-events-none fixed inset-0 -z-[1]" />
       {narrow ? (
         <MobileNav app={app} admin={admin} activeKey={active?.key} />
       ) : (

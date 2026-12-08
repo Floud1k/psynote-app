@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/ui';
-import { isSnowSeason } from './Snowfall';
+import { isSnowSeason } from './season';
 
 /**
  * Santa hat artwork: "Santa Claus Hat" by erics, Openclipart (public domain / CC0),
