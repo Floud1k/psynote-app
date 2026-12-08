@@ -51,6 +51,7 @@ export const CODE_MESSAGE: Partial<Record<ErrorCode, string>> = {
   REGISTRATION_CLOSED: 'Регистрация закрыта',
   SLOT_TAKEN: 'Это время уже занято',
   RATE_LIMITED: 'Слишком много попыток, попробуйте позже',
+  PAYMENT_PROVIDER_ERROR: 'Платёжный сервис временно недоступен, попробуйте позже',
   INTERNAL: 'Внутренняя ошибка сервера',
 };
 

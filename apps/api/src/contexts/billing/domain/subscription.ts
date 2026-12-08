@@ -121,4 +121,24 @@ export class Subscription {
       updatedBy: by,
     };
   }
+
+  /**
+   * Mirrors the payment provider's subscription. Returns false when nothing changed (webhooks
+   * repeat), so no history row is written for duplicates.
+   */
+  syncFromProvider(input: { kind: SubscriptionKind; planKey: string | null; expiresAt: Date; now: Date }): boolean {
+    const p = this.props;
+    if (p.kind === input.kind && p.planKey === input.planKey && p.expiresAt.getTime() === input.expiresAt.getTime()) return false;
+    const continuing = p.expiresAt > input.now && p.kind === input.kind;
+    this.props = {
+      ...p,
+      kind: input.kind,
+      planKey: input.planKey,
+      startsAt: continuing ? p.startsAt : input.now,
+      expiresAt: input.expiresAt,
+      note: 'Stripe',
+      updatedBy: null,
+    };
+    return true;
+  }
 }

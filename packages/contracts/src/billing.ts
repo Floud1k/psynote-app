@@ -1,0 +1,68 @@
+import { z } from 'zod';
+
+/** A plan as offered for purchase. Prices are net: VAT is added at checkout. */
+export const OfferPlan = z.object({
+  key: z.string(),
+  title: z.string(),
+  months: z.int(),
+  priceMinor: z.int(),
+  currency: z.string(),
+});
+export type OfferPlan = z.infer<typeof OfferPlan>;
+
+/** Public prices for the pricing page. */
+export const PricingView = z.object({
+  /** Online payments are configured (Stripe). */
+  paymentsEnabled: z.boolean(),
+  /** Paid introductory period; null when there is none. */
+  trial: z.object({ days: z.int(), priceMinor: z.int(), currency: z.string() }).nullable(),
+  plans: z.array(OfferPlan),
+  /** VAT is added on top of the prices, by the buyer's country. */
+  taxExclusive: z.boolean(),
+});
+export type PricingView = z.infer<typeof PricingView>;
+
+export const ProviderStatus = z.enum([
+  'incomplete',
+  'incomplete_expired',
+  'trialing',
+  'active',
+  'past_due',
+  'canceled',
+  'unpaid',
+  'paused',
+]);
+export type ProviderStatus = z.infer<typeof ProviderStatus>;
+
+/** The signed-in user's online billing: what can be bought and the current Stripe subscription. */
+export const BillingView = PricingView.extend({
+  /** The user has not had a paid subscription yet, so the trial is offered. */
+  trialEligible: z.boolean(),
+  /** A Stripe customer exists (invoices and payment methods in the billing portal). */
+  hasCustomer: z.boolean(),
+  subscription: z
+    .object({
+      status: ProviderStatus,
+      planKey: z.string().nullable(),
+      cancelAtPeriodEnd: z.boolean(),
+      /** End of the current (or trial) period: next charge, or the end of access when cancelled. */
+      periodEnd: z.string().nullable(),
+    })
+    .nullable(),
+});
+export type BillingView = z.infer<typeof BillingView>;
+
+/** UI language for Stripe's pages. */
+const Locale = z.string().max(10).optional();
+
+export const CheckoutRequest = z.object({ planKey: z.string().min(1).max(40), locale: Locale });
+export type CheckoutRequest = z.infer<typeof CheckoutRequest>;
+
+export const ConfirmCheckoutRequest = z.object({ sessionId: z.string().min(1).max(255) });
+export type ConfirmCheckoutRequest = z.infer<typeof ConfirmCheckoutRequest>;
+
+export const PortalRequest = z.object({ locale: Locale });
+export type PortalRequest = z.infer<typeof PortalRequest>;
+
+export const RedirectResponse = z.object({ url: z.string() });
+export type RedirectResponse = z.infer<typeof RedirectResponse>;

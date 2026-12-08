@@ -126,8 +126,26 @@ pnpm dev                           # API на :3000 и веб на :5173 (про
    | `APP_ORIGIN` | публичный URL сервиса (тот же, что `APP_URL`) |
    | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | первый администратор |
    | `COOKIE_SECURE` | `true` (по умолчанию) |
+   | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | онлайн-оплата, см. ниже (необязательно) |
+   | `TRIAL_DAYS`, `TRIAL_PRICE_MINOR` | пробный период: 7 дней за 250 центов по умолчанию |
 
    Остальные переменные описаны в `.env.example`. Healthcheck `/api/health` настроен в `railway.json`.
+
+### Онлайн-оплата (Stripe)
+
+Без `STRIPE_SECRET_KEY` оплата выключена: при регистрации даётся бесплатный пробный период (`TRIAL_DAYS`), подписку продлевает администратор. С ключом:
+- после регистрации доступа нет (только чтение), пока пользователь не оформит подписку в **Настройки → Подписка**;
+- оформление идёт через Stripe Checkout. Тарифы берутся из админки (**Тарифы**: цена без НДС, период 1–36 месяцев, активные показываются покупателям). Первый раз добавляется платный пробный период: `TRIAL_DAYS` дней за `TRIAL_PRICE_MINOR` (в центах). Пробный период даётся один раз на аккаунт;
+- НДС начисляется сверху Stripe Tax по стране покупателя (`STRIPE_AUTOMATIC_TAX=true`). Компании могут указать VAT ID;
+- отмена в конце периода и возобновление — кнопками в настройках; карта и счета — в Stripe Billing Portal;
+- состояние подписки синхронизируется вебхуками, а также сразу после возврата с оплаты.
+
+Настройка:
+1. Stripe → **Developers → API keys**: секретный ключ → `STRIPE_SECRET_KEY`.
+2. **Developers → Webhooks → Add endpoint**: `https://<домен>/api/billing/stripe/webhook`, события `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`, `customer.subscription.resumed`, `invoice.paid`, `invoice.payment_failed`. Signing secret → `STRIPE_WEBHOOK_SECRET`.
+3. **Settings → Tax**: адрес компании и регистрации (OSS) — без этого Checkout с `automatic_tax` не создаётся. Если Stripe Tax не нужен, задайте `STRIPE_AUTOMATIC_TAX=false`.
+4. **Settings → Billing → Customer portal**: включите портал (отмена, смена карты, счета).
+5. Проверьте на тестовых ключах (`sk_test_…`, карта `4242 4242 4242 4242`), затем замените на боевые.
 
 **Резервные копии БД — 30 дней.** Так написано в политике конфиденциальности: удалённые данные пропадают из копий не позже чем через 30 дней. В Railway откройте сервис Postgres → **Backups**, включите ежедневные копии и задайте срок хранения 30 дней (или настройте внешнее хранилище с таким же сроком). Если срок изменится, обновите политику.
 

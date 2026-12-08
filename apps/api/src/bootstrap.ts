@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import type { Provider } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
@@ -21,6 +22,8 @@ export interface CreateAppOptions {
   clock?: Clock;
   /** Skip request logging (tests). */
   quiet?: boolean;
+  /** Extra global providers, e.g. a fake payment gateway in tests. */
+  providers?: Provider[];
 }
 
 export async function createApp(env: Env, opts: CreateAppOptions = {}): Promise<NestExpressApplication> {
@@ -28,7 +31,7 @@ export async function createApp(env: Env, opts: CreateAppOptions = {}): Promise<
   const database = new Database({ url: env.DATABASE_URL, ssl: env.DATABASE_SSL, max: env.DATABASE_POOL_MAX });
 
   const app = await NestFactory.create<NestExpressApplication>(
-    AppModule.forRoot({ env, database, ...(opts.clock ? { clock: opts.clock } : {}) }),
+    AppModule.forRoot({ env, database, ...(opts.clock ? { clock: opts.clock } : {}), ...(opts.providers ? { providers: opts.providers } : {}) }),
     { logger: new PinoNestLogger(pino), bodyParser: false, abortOnError: false },
   );
 
@@ -58,6 +61,8 @@ export async function createApp(env: Env, opts: CreateAppOptions = {}): Promise<
   app.use(compression());
   app.use(cookieParser());
   app.use('/api/portability/import', express.json({ limit: '25mb' }));
+  // The payment webhook signature is computed over the exact bytes: keep the raw body there.
+  app.use('/api/billing/stripe/webhook', express.raw({ type: '*/*', limit: '1mb' }));
   app.use(express.json({ limit: '1mb' }));
   if (!opts.quiet) app.use(pinoHttp({ logger: pino, autoLogging: { ignore: (req) => req.url === '/api/health' } }));
   app.use(requestContextMiddleware);

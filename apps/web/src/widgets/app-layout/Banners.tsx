@@ -30,7 +30,19 @@ export function ImpersonationBanner(): ReactNode {
 export function SubscriptionBanner(): ReactNode {
   const { user } = useAuth();
   const sub = user?.subscription;
-  if (!user || user.role === 'admin' || !sub) return null;
+  if (!user || user.role === 'admin') return null;
+  if (!sub)
+    return (
+      <div role="status" className={cn(bar, 'bg-info-wash text-info')}>
+        <Lock className="size-4 shrink-0" aria-hidden />
+        <span className="min-w-0 flex-1">
+          {tx('Подписка не оформлена — данные доступны только для чтения.')}
+        </span>
+        <Button size="sm" variant="outline" asChild>
+          <Link to="/settings/subscription">{tx('Начать пробный период')}</Link>
+        </Button>
+      </div>
+    );
   if (sub.state === 'expired')
     return (
       <div role="alert" className={cn(bar, 'bg-bad-wash text-bad')}>

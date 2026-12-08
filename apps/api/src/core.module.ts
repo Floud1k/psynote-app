@@ -13,6 +13,8 @@ export interface CoreOptions {
   env: Env;
   clock?: Clock;
   database?: Database;
+  /** Extra global providers (tests replace adapters of external services this way). */
+  providers?: Provider[];
 }
 
 /** Process-wide infrastructure shared by every bounded context. */
@@ -40,6 +42,7 @@ export class CoreModule {
             parsePreviousKeys(env.ENCRYPTION_KEYS_PREVIOUS),
           ),
       },
+      ...(opts.providers ?? []),
     ];
     return { module: CoreModule, providers, exports: providers.map((p) => (p as { provide: symbol }).provide) };
   }

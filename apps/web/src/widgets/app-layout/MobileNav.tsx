@@ -11,7 +11,7 @@ import { tx } from '@/shared/i18n';
 
 /**
  * Phone navigation: a glass bottom bar with the main sections and "Ещё", which slides up a sheet
- * with every section, the theme switch and sign-out.
+ * with the other sections, the theme switch and sign-out.
  */
 export function MobileNav({
   app,
@@ -47,7 +47,7 @@ export function MobileNav({
         aria-hidden
         onClick={() => setOpen(false)}
         className={cn(
-          'bg-overlay fixed inset-0 z-[44] transition-opacity duration-200',
+          'bg-overlay fixed inset-0 z-[44] transition-opacity duration-300 ease-out',
           open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       />
@@ -58,8 +58,11 @@ export function MobileNav({
         aria-label={tx('Меню')}
         className={cn(
           'bg-glass-thick rounded-t-glass shadow-glass fixed inset-x-0 bottom-0 z-[45] max-h-[85dvh] overflow-y-auto px-3 pt-3 pb-24 backdrop-blur-xl',
-          'transition-[translate,visibility] duration-200 ease-out',
-          open ? 'visible translate-y-0' : 'invisible translate-y-full',
+          // Compositor-only motion with Material easing: decelerate in, accelerate out.
+          'transform-gpu will-change-transform transition-[translate,visibility]',
+          open
+            ? 'visible translate-y-0 duration-[380ms] ease-[cubic-bezier(0.05,0.7,0.1,1)]'
+            : 'invisible translate-y-full duration-[220ms] ease-[cubic-bezier(0.3,0,0.8,0.15)]',
         )}
       >
         <div className="flex items-center gap-3 px-2 pb-3">
@@ -70,7 +73,8 @@ export function MobileNav({
           </div>
         </div>
         <ul className="flex flex-col gap-0.5">
-          {[...app, ...admin].map((i) => (
+          {/* The bottom bar already shows the primary sections. */}
+          {[...app.filter((i) => !i.primary), ...admin].map((i) => (
             <li key={i.key}>
               <Link
                 to={i.to}

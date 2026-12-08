@@ -27,6 +27,13 @@ export const EnvSchema = z.object({
   ADMIN_PASSWORD: z.string().optional(),
   ADMIN_FORCE_RESET: bool(false),
   TRIAL_DAYS: z.coerce.number().int().min(0).max(365).default(7),
+  /** Price of the introductory trial in minor units (net, VAT is added at checkout). 0 = free trial. */
+  TRIAL_PRICE_MINOR: z.coerce.number().int().min(0).default(250),
+  /** Online payments: with a key, sign-up gives no free trial and plans are bought through Stripe Checkout. */
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  /** Stripe Tax adds VAT by the buyer's country (needs Stripe Tax set up in the dashboard). */
+  STRIPE_AUTOMATIC_TAX: bool(true),
   APP_ORIGIN: z.string().default('http://localhost:5173'),
   ALLOW_REGISTRATION: bool(true),
   ALLOW_IMPERSONATION: bool(false),
@@ -42,10 +49,15 @@ export const EnvSchema = z.object({
 
 export type Env = z.infer<typeof EnvSchema>;
 
+const StripeRule = EnvSchema.refine((e) => !e.STRIPE_SECRET_KEY || !!e.STRIPE_WEBHOOK_SECRET, {
+  path: ['STRIPE_WEBHOOK_SECRET'],
+  message: 'Required when STRIPE_SECRET_KEY is set (Stripe → Developers → Webhooks → signing secret)',
+});
+
 export const ENV = Symbol('Env');
 
 export function loadEnv(source: Record<string, string | undefined> = process.env): Env {
-  const parsed = EnvSchema.safeParse(source);
+  const parsed = StripeRule.safeParse(source);
   if (!parsed.success) {
     const lines = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`);
     throw new Error(`Invalid environment configuration:\n${lines.join('\n')}`);

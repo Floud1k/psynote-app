@@ -1,3 +1,4 @@
+import type { Provider } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import type TestAgent from 'supertest/lib/agent.js';
@@ -19,7 +20,11 @@ export interface TestApp {
   close: () => Promise<void>;
 }
 
-export async function startApp(overrides: Partial<Record<keyof Env, string>> = {}, now = '2026-12-08T09:00:00Z'): Promise<TestApp> {
+export async function startApp(
+  overrides: Partial<Record<keyof Env, string>> = {},
+  now = '2026-12-08T09:00:00Z',
+  providers: Provider[] = [],
+): Promise<TestApp> {
   const database = await createTestDatabase();
   const env = loadEnv({
     NODE_ENV: 'test',
@@ -36,7 +41,7 @@ export async function startApp(overrides: Partial<Record<keyof Env, string>> = {
     ...overrides,
   });
   const clock = new FixedClock(new Date(now));
-  const app = await createApp(env, { clock, quiet: !process.env.TEST_LOGS });
+  const app = await createApp(env, { clock, quiet: !process.env.TEST_LOGS, providers });
   const http = request(app.getHttpServer());
   return {
     app,

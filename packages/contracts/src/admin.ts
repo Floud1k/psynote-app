@@ -59,9 +59,11 @@ export const Plan = z.object({
     .max(40)
     .regex(/^[a-z0-9_-]+$/),
   title: z.string().trim().min(1).max(120),
-  months: z.int().min(1).max(120),
+  // Stripe bills at most every 36 months.
+  months: z.int().min(1).max(36),
+  /** Net price (VAT is added at checkout by the buyer's country). */
   priceMinor: z.int().min(0),
-  currency: z.string().length(3).default('BYN'),
+  currency: z.string().length(3).default('EUR'),
   active: z.boolean().default(true),
   sort: z.int().default(0),
 });

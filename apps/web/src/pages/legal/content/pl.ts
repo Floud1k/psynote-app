@@ -1,8 +1,6 @@
-import { PRICING } from '@psynote/contracts';
+import { WITHDRAWAL_DAYS } from '@psynote/contracts';
 import type { LegalTexts } from './types';
 
-const TRIAL = `${PRICING.trialPriceMinor / 100} €`;
-const MONTHLY = `${PRICING.monthlyPriceMinor / 100} €`;
 
 const OPERATOR = 'Lets Improove, ul. Dzielna 72 lok. 15, 01-029 Warszawa, Polska, NIP: PL5214111745';
 const EMAIL = 'hlebishenko@gmail.com';
@@ -125,7 +123,7 @@ export const pl: LegalTexts = {
           'Serwis jest hostowany w infrastrukturze chmurowej dostawcy Railway (Railway Corporation, USA). Serwery mogą znajdować się poza Europejskim Obszarem Gospodarczym i poza krajem Użytkownika. Przekazywanie danych poza EOG odbywa się na podstawie standardowych klauzul umownych Komisji Europejskiej (art. 46 RODO) lub innych dopuszczalnych mechanizmów.',
           'Dla Użytkowników z Białorusi i Rosji oznacza to transgraniczne przekazywanie danych osobowych, w tym do państw, które mogą nie zapewniać poziomu ochrony uznawanego za odpowiedni w świetle ich prawa. Rejestrując się, wyrażasz zgodę na takie przekazywanie. Dane klientów są przy tym przechowywane w postaci zaszyfrowanej.',
           'Dostawca infrastruktury nie ma dostępu do treści zaszyfrowanych danych i przetwarza je wyłącznie w zakresie niezbędnym do hostingu.',
-          'Płatności obsługuje Stripe (Stripe Payments Europe, Ltd., Irlandia). Stripe otrzymuje adres e-mail, kwotę i dane instrumentu płatniczego i przetwarza je jako odrębny administrator danych zgodnie z własną polityką prywatności (stripe.com/privacy). Dane klientów psychologa nie są przekazywane do Stripe.',
+          'Płatności obsługuje Stripe (Stripe Payments Europe, Ltd., Irlandia). Stripe otrzymuje adres e-mail, kwotę, dane instrumentu płatniczego, a także adres i numer VAT (jeśli został podany) niezbędne do naliczenia podatku, i przetwarza je jako odrębny administrator danych zgodnie z własną polityką prywatności (stripe.com/privacy). Dane klientów psychologa nie są przekazywane do Stripe.',
         ],
       },
       {
@@ -234,9 +232,10 @@ export const pl: LegalTexts = {
         blocks: [
           {
             list: [
-              `okres próbny trwa ${PRICING.trialDays} dni i kosztuje ${TRIAL}; zapewnia pełny dostęp do wszystkich funkcji;`,
-              `jeśli nie anulujesz subskrypcji przed końcem okresu próbnego, zostanie ona automatycznie przedłużona w cenie ${MONTHLY} miesięcznie; opłata jest pobierana na początku każdego miesiąca rozliczeniowego, dopóki subskrypcja nie zostanie anulowana;`,
-              'ceny są podane w euro i zawierają VAT, jeśli ma on zastosowanie; aktualne ceny są opublikowane na stronie „Cennik”;',
+              'dostęp jest udzielany w ramach subskrypcji; plany oraz czas trwania i cena okresu próbnego są opublikowane na stronie „Cennik” i wyświetlane przed dokonaniem płatności;',
+              'okres próbny jest płatny przy zakupie subskrypcji i zapewnia pełny dostęp do wszystkich funkcji;',
+              'jeśli nie anulujesz subskrypcji przed końcem okresu próbnego, zostanie ona automatycznie przedłużona w wybranym planie; następnie opłata jest pobierana na początku każdego okresu rozliczeniowego, dopóki subskrypcja nie zostanie anulowana;',
+              'ceny są podane jako ceny netto (bez VAT); podatek VAT i inne mające zastosowanie podatki są doliczane według stawki właściwej dla kraju nabywcy i wyświetlane na stronie płatności przed jej potwierdzeniem; czynni podatnicy VAT z UE mogą podać swój numer VAT;',
               'płatności są przyjmowane kartami płatniczymi i innymi metodami za pośrednictwem dostawcy usług płatniczych Stripe; Operator nie otrzymuje ani nie przechowuje danych kart;',
               'subskrypcję można anulować w każdej chwili w ustawieniach lub wiadomością do Operatora; dostęp zostaje zachowany do końca opłaconego okresu, kolejne opłaty nie będą pobierane;',
               'o zmianie ceny Operator informuje z co najmniej 30-dniowym wyprzedzeniem; nowa cena obowiązuje od następnego okresu rozliczeniowego, a Ty możesz anulować subskrypcję przed jej zastosowaniem;',
@@ -299,9 +298,9 @@ export const pl: LegalTexts = {
         blocks: [
           {
             list: [
-              `okres próbny — ${TRIAL} za ${PRICING.trialDays} dni pełnego dostępu;`,
-              `subskrypcja — ${MONTHLY} miesięcznie, przedłużana automatycznie, dopóki jej nie anulujesz;`,
-              'ceny zawierają VAT, jeśli ma on zastosowanie. Sprzedawcą jest Operator wskazany w Regulaminie.',
+              'okres próbny — kilka dni pełnego dostępu za niewielką opłatą, jednorazowo dla każdego konta;',
+              'subskrypcja w wybranym planie — przedłużana automatycznie, dopóki jej nie anulujesz;',
+              'aktualne ceny są podane na stronie „Cennik”. Ceny są cenami netto (bez VAT): podatek VAT naliczany jest według stawki kraju nabywcy i widoczny na stronie płatności. Sprzedawcą jest Operator wskazany w Regulaminie.',
             ],
           },
         ],
@@ -324,7 +323,7 @@ export const pl: LegalTexts = {
         id: 'withdrawal',
         title: '3. Prawo odstąpienia od umowy (14 dni)',
         blocks: [
-          `Jeśli jesteś konsumentem (w tym przedsiębiorcą na prawach konsumenta, tj. osobą fizyczną prowadzącą działalność gospodarczą, dla której umowa nie ma charakteru zawodowego, w przypadkach przewidzianych prawem polskim), możesz odstąpić od umowy w terminie ${PRICING.withdrawalDays} dni od dnia jej zawarcia bez podawania przyczyny. Wystarczy w tym celu napisać na adres ${EMAIL}.`,
+          `Jeśli jesteś konsumentem (w tym przedsiębiorcą na prawach konsumenta, tj. osobą fizyczną prowadzącą działalność gospodarczą, dla której umowa nie ma charakteru zawodowego, w przypadkach przewidzianych prawem polskim), możesz odstąpić od umowy w terminie ${WITHDRAWAL_DAYS} dni od dnia jej zawarcia bez podawania przyczyny. Wystarczy w tym celu napisać na adres ${EMAIL}.`,
           'Rejestrując się i opłacając okres próbny, żądasz rozpoczęcia świadczenia usługi od razu, przed upływem terminu do odstąpienia od umowy. Dlatego w przypadku odstąpienia zwracamy zapłaconą kwotę pomniejszoną o część proporcjonalną do okresu, w którym Serwis był dostępny (art. 35 ustawy z dnia 30 maja 2014 r. o prawach konsumenta, art. 14 dyrektywy 2011/83/UE).',
           'Odstąpienie od umowy nie pozbawia Cię prawa do pobrania swoich danych.',
         ],

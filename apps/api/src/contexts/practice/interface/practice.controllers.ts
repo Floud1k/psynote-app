@@ -29,7 +29,7 @@ import {
   type ScaleResult as ScaleView,
   type SessionDetail,
 } from '@psynote/contracts';
-import { Owner } from '../../../infrastructure/http/decorators.js';
+import { AllowExpired, Owner } from '../../../infrastructure/http/decorators.js';
 import { IdParam, ZBody, ZQuery } from '../../../infrastructure/http/zod.js';
 import type { OwnerId } from '../../../shared-kernel/domain/ids.js';
 import { ClientsService } from '../application/clients.service.js';
@@ -319,6 +319,8 @@ export class ScheduleController {
     return this.schedule.getWorkSettings(owner);
   }
 
+  // Part of onboarding, which comes before the first payment when online payments are on.
+  @AllowExpired()
   @Put('settings/work')
   updateWork(@Owner() owner: OwnerId, @ZBody(WorkSettings) body: WorkSettings) {
     return this.schedule.updateWorkSettings(owner, body);

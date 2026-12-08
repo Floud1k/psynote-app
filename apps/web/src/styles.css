@@ -657,6 +657,32 @@ svg.animate-spin {
   transform-origin: 50% 0;
 }
 
+/* Swipe between sections (phones): the page comes in from the side the finger moved to. */
+@keyframes md-slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes md-slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+.md-slide-next {
+  animation: md-slide-next 260ms var(--md-ease-emphasized-decel) both;
+}
+.md-slide-prev {
+  animation: md-slide-prev 260ms var(--md-ease-emphasized-decel) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-slide-next,
+  .md-slide-prev {
+    animation: none;
+  }
+}
+
 /* Ink ripple (state layer) */
 .md-ripple-host {
   overflow: hidden;

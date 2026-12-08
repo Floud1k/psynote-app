@@ -53,6 +53,7 @@ export const ErrorCode = z.enum([
   'SLOT_TAKEN',
   'DOMAIN_RULE',
   'RATE_LIMITED',
+  'PAYMENT_PROVIDER_ERROR',
   'INTERNAL',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;

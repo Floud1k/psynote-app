@@ -34,6 +34,15 @@ export class UserBlocked implements DomainEvent {
   ) {}
 }
 
+/** Raised right before an account is deleted: other contexts release what lives outside our DB. */
+export class UserDeleting implements DomainEvent {
+  readonly type = 'identity.user_deleting';
+  constructor(
+    readonly userId: string,
+    readonly occurredAt: Date,
+  ) {}
+}
+
 export function normalizeEmail(email: string): string {
   const e = email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) || e.length > 254) throw DomainError.rule('Неверный email');

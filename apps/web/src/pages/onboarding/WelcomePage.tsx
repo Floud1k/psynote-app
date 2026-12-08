@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowLeft, ArrowRight, Check, FileUp, Plus, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CreditCard, FileUp, Plus, Send, Sparkles, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { WorkSettings } from '@psynote/contracts';
 import { useScheduleMutations, useWorkSettings } from '@/entities/practice/api';
@@ -66,6 +66,8 @@ function Welcome(): ReactNode {
   const [busy, setBusy] = useState(false);
 
   const steps = [tx('Где вы работаете'), tx('Расписание'), tx('Готово')];
+  // With online payments a new account starts without access: the trial is bought first.
+  const needsPlan = !!user && user.role !== 'admin' && !user.subscription;
   const priceMinor = parseMoney(price);
 
   const pickTimezone = (tz: string | null) => {
@@ -273,24 +275,39 @@ function Welcome(): ReactNode {
                 </div>
               </div>
             </>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+          ) : needsPlan ? (
+            <>
               <Choice
-                icon={<Sparkles className="size-5" />}
-                title={tx('Начать с чистого листа')}
-                text={tx('Добавьте первого клиента и запишите на сессию.')}
-                onClick={() => void finish('/today')}
+                icon={<CreditCard className="size-5" />}
+                title={tx('Начать пробный период')}
+                text={tx('Несколько дней полного доступа за символическую плату. Потом можно перенести данные из старой версии.')}
+                onClick={() => void finish('/settings/subscription')}
                 disabled={busy}
                 primary
               />
-              <Choice
-                icon={<FileUp className="size-5" />}
-                title={tx('Перенести данные')}
-                text={tx('Есть резервная копия из старой версии PsyNote? Загрузите её.')}
-                onClick={() => void finish('/settings/data')}
-                disabled={busy}
-              />
-            </div>
+              <CommunityLink />
+            </>
+          ) : (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Choice
+                  icon={<Sparkles className="size-5" />}
+                  title={tx('Начать с чистого листа')}
+                  text={tx('Добавьте первого клиента и запишите на сессию.')}
+                  onClick={() => void finish('/today')}
+                  disabled={busy}
+                  primary
+                />
+                <Choice
+                  icon={<FileUp className="size-5" />}
+                  title={tx('Перенести данные')}
+                  text={tx('Есть резервная копия из старой версии PsyNote? Загрузите её.')}
+                  onClick={() => void finish('/settings/data')}
+                  disabled={busy}
+                />
+              </div>
+              <CommunityLink />
+            </>
           )}
         </section>
 
@@ -353,5 +370,27 @@ function Choice({
       <span className="text-title font-semibold">{title}</span>
       <span className="text-meta text-muted-foreground">{text}</span>
     </button>
+  );
+}
+
+/** Telegram community: news, questions and ideas from other psychologists. */
+export const COMMUNITY_URL = 'https://t.me/psynoteapp';
+
+function CommunityLink(): ReactNode {
+  return (
+    <a
+      href={COMMUNITY_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="bg-paper-sunk rounded-well hover:bg-glass-fill flex items-center gap-3 p-3 transition-colors"
+    >
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#2AABEE] text-white">
+        <Send className="size-4 -translate-x-px" aria-hidden />
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="text-control font-semibold">{tx('Сообщество PsyNote в Telegram')}</span>
+        <span className="text-meta text-muted-foreground">{tx('Новости, советы и ответы на вопросы. Присоединяйтесь!')}</span>
+      </span>
+    </a>
   );
 }

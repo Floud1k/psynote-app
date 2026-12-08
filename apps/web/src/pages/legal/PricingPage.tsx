@@ -1,23 +1,39 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, Check } from 'lucide-react';
-import { PRICING } from '@psynote/contracts';
+import { WITHDRAWAL_DAYS, type OfferPlan, type PricingView } from '@psynote/contracts';
+import { usePricing } from '@/entities/billing/api';
 import { Logo } from '@/widgets/app-layout/Logo';
 import { LanguageSelect } from '@/widgets/app-layout/LanguageSelect';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { currentLocale, tx } from '@/shared/i18n';
 import { plural } from '@/shared/lib/plural';
-import { cn } from '@/shared/ui';
+import { Skeleton, cn } from '@/shared/ui';
 import { legalTexts } from './content';
 import { Copyright } from './Copyright';
 
-/** 1500 → "15 €" / "€15" depending on the UI language. */
-export function euro(minor: number): string {
+/** 1500 EUR → "15 €" / "€15", 250 → "2,50 €", by the UI language. */
+export function price(minor: number, currency: string): string {
   return new Intl.NumberFormat(currentLocale(), {
     style: 'currency',
-    currency: PRICING.currency,
-    maximumFractionDigits: minor % 100 ? 2 : 0,
+    currency,
+    minimumFractionDigits: minor % 100 ? 2 : 0,
+    maximumFractionDigits: 2,
   }).format(minor / 100);
+}
+
+/** Shown name of a plan, in the UI language (admin titles are internal and Russian). */
+export function planName(months: number): string {
+  if (months === 1) return tx('Помесячно');
+  if (months === 12) return tx('На год');
+  return tx('На {{v0}}', { v0: `${months} ${plural(months, ['месяц', 'месяца', 'месяцев'])}` });
+}
+
+/** "в месяц" / "за 6 месяцев" / "в год". */
+export function periodLabel(months: number): string {
+  if (months === 1) return tx('в месяц');
+  if (months === 12) return tx('в год');
+  return tx('за {{v0}}', { v0: `${months} ${plural(months, ['месяц', 'месяца', 'месяцев'])}` });
 }
 
 /** Everything is included in both plans: the list is the same for the trial and the subscription. */
@@ -30,45 +46,16 @@ const features = () => [
   tx('Шифрование данных клиентов и экспорт в любой момент'),
 ];
 
-/** Public pricing page: the paid trial and the monthly plan, with the billing terms in plain words. */
+/** Public pricing page: the paid trial and the plans, with the billing terms in plain words. */
 export function PricingPage(): ReactNode {
   const texts = legalTexts();
   const { status } = useAuth();
   const navigate = useNavigate();
-  const days = PRICING.trialDays;
-  const daysLabel = `${days} ${plural(days, ['день', 'дня', 'дней'])}`;
+  const { data } = usePricing();
 
   useEffect(() => {
     document.title = `${tx('Тарифы')} — PsyNote`;
   }, []);
-
-  const plans = [
-    {
-      name: tx('Пробный период'),
-      price: euro(PRICING.trialPriceMinor),
-      per: tx('за {{v0}}', { v0: daysLabel }),
-      note: tx('Полный доступ ко всем функциям. Отмените до конца пробного периода — и больше ничего не спишется.'),
-      highlight: false,
-    },
-    {
-      name: tx('Подписка'),
-      price: euro(PRICING.monthlyPriceMinor),
-      per: tx('в месяц'),
-      note: tx('Продлевается автоматически каждый месяц. Отменить можно в любой момент.'),
-      highlight: true,
-    },
-  ];
-
-  const facts = [
-    tx('Цены указаны в евро и включают НДС.'),
-    tx('После пробного периода подписка продлевается за {{v0}} в месяц, если вы её не отменили.', {
-      v0: euro(PRICING.monthlyPriceMinor),
-    }),
-    tx('После отмены доступ сохраняется до конца оплаченного периода.'),
-    tx('Когда подписка закончится, данные не удаляются: доступен просмотр и экспорт.'),
-    tx('{{v0}} дней на отказ от договора для потребителей — по закону ЕС.', { v0: PRICING.withdrawalDays }),
-    tx('Оплата картой через Stripe — данные карты к нам не попадают.'),
-  ];
 
   return (
     <div className="bg-field h-dvh overflow-y-auto px-4 py-8 sm:py-12">
@@ -90,43 +77,16 @@ export function PricingPage(): ReactNode {
         <div className="flex flex-col items-center gap-3 text-center">
           <h1 className="text-hero font-bold tracking-tight">{tx('Тарифы')}</h1>
           <p className="text-lead text-muted-foreground max-w-xl">
-            {tx('Один тариф со всеми функциями. Попробуйте неделю за символическую плату.')}
+            {tx('Все функции в каждом тарифе. Начните с короткого пробного периода за символическую плату.')}
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          {plans.map((p) => (
-            <section
-              key={p.name}
-              className={cn(
-                'bg-paper rounded-card shadow-paper flex flex-col gap-4 p-6 sm:p-8',
-                p.highlight && 'outline-cta outline-2 -outline-offset-2',
-              )}
-            >
-              <h2 className="text-title font-semibold">{p.name}</h2>
-              <p className="flex items-baseline gap-2">
-                <span className="text-[2.75rem] leading-none font-bold tracking-tight tabular-nums">
-                  {p.price}
-                </span>
-                <span className="text-meta text-muted-foreground">{p.per}</span>
-              </p>
-              <p className="text-meta text-muted-foreground">{p.note}</p>
-              <ul className="text-control flex flex-col gap-2">
-                {features().map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <Check className="text-cta mt-0.5 size-4 shrink-0" aria-hidden />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        {data ? <PlanCards pricing={data} /> : <Skeleton className="rounded-card h-96" />}
 
         <section className="bg-paper rounded-card shadow-paper text-body flex flex-col gap-3 p-5 sm:p-8">
           <h2 className="text-section font-semibold">{tx('Как работает оплата')}</h2>
           <ul className="marker:text-muted-foreground flex list-disc flex-col gap-1.5 pl-5 leading-relaxed">
-            {facts.map((f) => (
+            {facts(data).map((f) => (
               <li key={f}>{f}</li>
             ))}
           </ul>
@@ -146,8 +106,11 @@ export function PricingPage(): ReactNode {
         <footer className="text-meta text-muted-foreground flex flex-col gap-4 pb-6">
           <div className="flex flex-wrap items-center justify-center gap-2">
             {status === 'authenticated' ? (
-              <Link to="/today" className="bg-cta text-on-cta shadow-cta rounded-full px-5 py-2.5 font-semibold">
-                {tx('Вернуться в приложение')}
+              <Link
+                to="/settings/subscription"
+                className="bg-cta text-on-cta shadow-cta rounded-full px-5 py-2.5 font-semibold"
+              >
+                {tx('Перейти к подписке')}
               </Link>
             ) : (
               <>
@@ -155,7 +118,7 @@ export function PricingPage(): ReactNode {
                   to="/register"
                   className="bg-cta text-on-cta shadow-cta rounded-full px-5 py-2.5 font-semibold"
                 >
-                  {tx('Попробовать за {{v0}}', { v0: euro(PRICING.trialPriceMinor) })}
+                  {tx('Зарегистрироваться')}
                 </Link>
                 <Link to="/login" className="text-ink hover:bg-glass-fill rounded-full px-4 py-2.5 font-semibold">
                   {tx('Войти')}
@@ -175,6 +138,92 @@ export function PricingPage(): ReactNode {
           </div>
         </footer>
       </div>
+    </div>
+  );
+}
+
+function facts(p: PricingView | undefined): string[] {
+  const list = [tx('Цены указаны без НДС: налог по ставке вашей страны добавится на странице оплаты.')];
+  if (p?.trial)
+    list.push(
+      tx('После пробного периода подписка продлевается автоматически, если вы её не отменили.'),
+    );
+  list.push(
+    tx('Отменить можно в любой момент в настройках — доступ сохранится до конца оплаченного периода.'),
+    tx('Когда подписка закончится, данные не удаляются: доступен просмотр и экспорт.'),
+    tx('{{v0}} дней на отказ от договора для потребителей — по закону ЕС.', { v0: WITHDRAWAL_DAYS }),
+    tx('Оплата картой через Stripe — данные карты к нам не попадают.'),
+  );
+  return list;
+}
+
+/** Trial card (if any) and one card per plan; the cheapest per month is highlighted. */
+export function PlanCards({
+  pricing,
+  action,
+}: {
+  pricing: PricingView;
+  /** Button under a plan card (the subscription screen buys from here). */
+  action?: (plan: OfferPlan) => ReactNode;
+}): ReactNode {
+  const { trial, plans } = pricing;
+  const best = plans.reduce<OfferPlan | null>(
+    (b, p) => (!b || p.priceMinor / p.months < b.priceMinor / b.months ? p : b),
+    null,
+  );
+  const cards = [
+    ...(trial && !action
+      ? [
+          {
+            key: 'trial',
+            name: tx('Пробный период'),
+            price: price(trial.priceMinor, trial.currency),
+            per: tx('за {{v0}}', { v0: `${trial.days} ${plural(trial.days, ['день', 'дня', 'дней'])}` }),
+            note: tx('Полный доступ ко всем функциям. Отмените до конца пробного периода — и больше ничего не спишется.'),
+            highlight: false,
+            plan: null,
+          },
+        ]
+      : []),
+    ...plans.map((p) => ({
+      key: p.key,
+      name: planName(p.months),
+      price: price(p.priceMinor, p.currency),
+      per: periodLabel(p.months),
+      note: tx('Продлевается автоматически. Отменить можно в любой момент.'),
+      highlight: plans.length > 1 ? p === best : true,
+      plan: p,
+    })),
+  ];
+  return (
+    <div className={cn('grid gap-4', cards.length > 1 && 'sm:grid-cols-2', cards.length > 2 && 'lg:grid-cols-3')}>
+      {cards.map((c) => (
+        <section
+          key={c.key}
+          className={cn(
+            'bg-paper rounded-card shadow-paper flex flex-col gap-4 p-6 sm:p-8',
+            c.highlight && 'outline-cta outline-2 -outline-offset-2',
+          )}
+        >
+          <h2 className="text-title font-semibold">{c.name}</h2>
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <span className="text-[2.75rem] leading-none font-bold tracking-tight tabular-nums">{c.price}</span>
+            <span className="text-meta text-muted-foreground">
+              {c.per} · {tx('+ НДС')}
+            </span>
+          </p>
+          <p className="text-meta text-muted-foreground">{c.note}</p>
+          <ul className="text-control flex flex-col gap-2">
+            {features().map((f) => (
+              <li key={f} className="flex items-start gap-2">
+                <Check className="text-cta mt-0.5 size-4 shrink-0" aria-hidden />
+                {f}
+              </li>
+            ))}
+          </ul>
+          {action && c.plan ? <div className="mt-auto pt-2">{action(c.plan)}</div> : null}
+        </section>
+      ))}
     </div>
   );
 }

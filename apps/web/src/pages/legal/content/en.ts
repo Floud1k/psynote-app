@@ -1,8 +1,6 @@
-import { PRICING } from '@psynote/contracts';
+import { WITHDRAWAL_DAYS } from '@psynote/contracts';
 import type { LegalTexts } from './types';
 
-const TRIAL = `${PRICING.trialPriceMinor / 100} €`;
-const MONTHLY = `${PRICING.monthlyPriceMinor / 100} €`;
 
 const OPERATOR = 'Lets Improove, ul. Dzielna 72 lok. 15, 01-029 Warszawa, Polska, NIP: PL5214111745';
 const EMAIL = 'hlebishenko@gmail.com';
@@ -125,7 +123,7 @@ export const en: LegalTexts = {
           'The Service is hosted on the cloud infrastructure of Railway (Railway Corporation, USA). Servers may be located outside the European Economic Area and outside the user’s country. Transfers outside the EEA rely on the European Commission’s standard contractual clauses (Art. 46 GDPR) or other permitted mechanisms.',
           'For users from Belarus and Russia this means a cross-border transfer of personal data, including to countries that may not provide a level of protection considered adequate under their law. By registering you consent to such a transfer. Client data remains encrypted.',
           'The infrastructure provider has no access to the content of encrypted data and processes it only to the extent necessary for hosting.',
-          'Payments are processed by Stripe (Stripe Payments Europe, Ltd., Ireland). Stripe receives the email address, the amount and payment method details and processes them as an independent controller under its own privacy policy (stripe.com/privacy). The psychologist’s client data is not shared with Stripe.',
+          'Payments are processed by Stripe (Stripe Payments Europe, Ltd., Ireland). Stripe receives the email address, the amount, payment method details, and the address and VAT number (if provided) needed for tax calculation, and processes them as an independent controller under its own privacy policy (stripe.com/privacy). The psychologist’s client data is not shared with Stripe.',
         ],
       },
       {
@@ -234,9 +232,10 @@ export const en: LegalTexts = {
         blocks: [
           {
             list: [
-              `the trial period is ${PRICING.trialDays} days for ${TRIAL}; it gives full access to all features;`,
-              `unless you cancel the subscription before the end of the trial period, it renews automatically at ${MONTHLY} per month; you are charged at the start of each billing month until the subscription is cancelled;`,
-              'prices are in euros and include VAT where applicable; current plans are published on the “Pricing” page;',
+              'access is provided by subscription; the plans and the length and price of the trial period are published on the “Pricing” page and shown before payment;',
+              'the trial period is paid when you subscribe and gives full access to all features;',
+              'unless you cancel the subscription before the end of the trial period, it renews automatically on the plan you chose; after that you are charged at the start of each billing period until the subscription is cancelled;',
+              'prices are shown excluding VAT; VAT and other applicable taxes are added on top at the rate of the buyer’s country and are shown on the checkout page before you confirm the payment; VAT-registered businesses in the EU can enter their VAT number;',
               'payment is accepted by bank card and other methods through the payment provider Stripe; the Operator does not receive or store card details;',
               'you can cancel the subscription at any time in the settings or by writing to the Operator; access remains until the end of the paid period and there will be no further charges;',
               'the Operator will notify you of a price change at least 30 days in advance; the new price applies from the next billing period, and you may cancel the subscription before it applies;',
@@ -299,9 +298,9 @@ export const en: LegalTexts = {
         blocks: [
           {
             list: [
-              `trial period — ${TRIAL} for ${PRICING.trialDays} days of full access;`,
-              `subscription — ${MONTHLY} per month, renewed automatically until you cancel it;`,
-              'prices include VAT where applicable. The seller is the Operator named in the Terms of Use.',
+              'trial period — a few days of full access for a small fee, once per account;',
+              'subscription on the plan you chose — renewed automatically until you cancel it;',
+              'current prices are on the “Pricing” page. Prices exclude VAT: tax is charged according to the buyer’s country and is shown on the checkout page. The seller is the Operator named in the Terms of Use.',
             ],
           },
         ],
@@ -324,7 +323,7 @@ export const en: LegalTexts = {
         id: 'withdrawal',
         title: '3. Right of withdrawal (14 days)',
         blocks: [
-          `If you are a consumer (including a sole trader for whom the contract is not of a professional nature, in the cases provided for by Polish law), you may withdraw from the contract within ${PRICING.withdrawalDays} days of its conclusion without giving any reason. To do so, simply write to ${EMAIL}.`,
+          `If you are a consumer (including a sole trader for whom the contract is not of a professional nature, in the cases provided for by Polish law), you may withdraw from the contract within ${WITHDRAWAL_DAYS} days of its conclusion without giving any reason. To do so, simply write to ${EMAIL}.`,
           'By registering and paying for the trial period, you ask us to start providing the service immediately, before the withdrawal period expires. Therefore, if you withdraw, we refund the amount paid minus a part proportional to the time during which the Service was available (Art. 35 of the Polish Consumer Rights Act, Art. 14 of Directive 2011/83/EU).',
           'Withdrawing from the contract does not deprive you of the right to export your data.',
         ],

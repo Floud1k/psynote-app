@@ -11,6 +11,11 @@ import { Subscription, type PlanProps } from '../domain/subscription.js';
 export const BILLING_CONFIG = Symbol('BillingConfig');
 export interface BillingConfig {
   trialDays: number;
+  /** Net price of the introductory trial (online payments). */
+  trialPriceMinor: number;
+  /** With online payments sign-up gives no free trial: the trial is bought at checkout. */
+  paymentsEnabled: boolean;
+  appOrigin: string;
 }
 
 export const DEFAULT_PLANS: PlanProps[] = [
@@ -47,6 +52,7 @@ export class BillingService implements OnModuleInit {
   }
 
   async startTrial(userId: string, now: Date): Promise<void> {
+    if (this.config.paymentsEnabled) return;
     if (await this.subs.find(userId)) return;
     await this.subs.save(Subscription.startTrial(userId, this.config.trialDays, now), null);
   }

@@ -44,7 +44,7 @@ export const planToDraft = (p: PlanT | null): PlanDraft =>
         active: p.active,
         sort: String(p.sort),
       }
-    : { key: '', title: '', months: '1', price: '', currency: 'BYN', active: true, sort: '0' };
+    : { key: '', title: '', months: '1', price: '', currency: 'EUR', active: true, sort: '0' };
 
 /** Draft → validated Plan or field errors. */
 export function draftToPlan(d: PlanDraft): { plan: PlanT } | { errors: Record<string, string> } {
@@ -65,7 +65,7 @@ export default function PlansPage(): ReactNode {
     { key: 'months', header: tx('Месяцев'), type: 'number', cell: (p) => p.months },
     {
       key: 'price',
-      header: tx('Цена'),
+      header: tx('Цена без НДС'),
       type: 'money',
       cell: (p) => `${minorToByn(p.priceMinor)} ${p.currency}`,
     },

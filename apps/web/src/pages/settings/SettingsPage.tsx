@@ -1,17 +1,18 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { DataTab } from './DataTab';
+import { SubscriptionTab } from './SubscriptionTab';
 import { useResettableState } from '@/shared/lib/useSyncedState';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { Plus, Trash2, X } from 'lucide-react';
 import { Password, type Service } from '@psynote/contracts';
 import { useScheduleMutations, useServices, useVacations, useWorkSettings } from '@/entities/practice/api';
 import { useSettings, useUpdateSettings } from '@/entities/settings/api';
-import { useChangePassword, useMySubscription, usePlans, useUpdateProfile } from '@/entities/me/api';
+import { useChangePassword, useUpdateProfile } from '@/entities/me/api';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage } from '@/shared/api/errors';
 import { dayMonth, WEEKDAYS_SHORT } from '@/shared/lib/dates';
-import { formatMoney, moneyInput, parseMoney, withCurrency } from '@/shared/lib/money';
+import { moneyInput, parseMoney, withCurrency } from '@/shared/lib/money';
 import { useTheme, type Theme } from '@/shared/theme/theme';
 import {
   Button,
@@ -19,7 +20,6 @@ import {
   Input,
   Notice,
   Skeleton,
-  StatTile,
   ToggleChip,
   toast,
   DateField,
@@ -67,7 +67,7 @@ export default function SettingsPage(): ReactNode {
         </Section>
       )}
       {tab === 'appearance' && <Appearance />}
-      {tab === 'subscription' && <Subscription />}
+      {tab === 'subscription' && <SubscriptionTab />}
       {tab === 'data' && <DataTab />}
     </Page>
   );
@@ -459,73 +459,3 @@ function Appearance(): ReactNode {
   );
 }
 
-function Subscription(): ReactNode {
-  const { data: sub, isLoading } = useMySubscription();
-  const { data: plans } = usePlans();
-  if (isLoading) return <Skeleton className="rounded-card h-48" />;
-  const stateLabel = {
-    trial: tx('Пробный период'),
-    active: tx('Активна'),
-    expiring: tx('Скоро закончится'),
-    expired: tx('Закончилась'),
-  } as const;
-  const tone = { trial: 'info', active: 'success', expiring: 'warning', expired: 'danger' } as const;
-  return (
-    <div className="flex flex-col gap-4">
-      <Section title={tx('Подписка')}>
-        {sub ? (
-          <>
-            <div className="flex items-center gap-2">
-              <Pill tone={tone[sub.state]}>{stateLabel[sub.state]}</Pill>
-              {sub.planKey ? (
-                <span className="text-meta text-muted-foreground">
-                  {tx('тариф:')} {plans?.find((p) => p.key === sub.planKey)?.title ?? sub.planKey}
-                </span>
-              ) : null}
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:max-w-md">
-              <StatTile
-                label={tx('Действует до')}
-                value={new Date(sub.expiresAt).toLocaleDateString('ru-RU', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              />
-              <StatTile label={tx('Осталось дней')} value={sub.daysLeft} />
-            </div>
-            {sub.state === 'expired' ? (
-              <Notice surface="well" tone="error">
-                {tx('Данные доступны только для чтения, пока подписка не продлена.')}
-              </Notice>
-            ) : null}
-          </>
-        ) : (
-          <Notice surface="well">{tx('Подписка не оформлена.')}</Notice>
-        )}
-      </Section>
-      <Section title={tx('Тарифы')}>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {plans?.map((p) => (
-            <div key={p.key} className="bg-paper-sunk rounded-well flex flex-col gap-1 p-4">
-              <span className="text-title font-semibold">{p.title}</span>
-              <span className="text-section font-bold tabular-nums">
-                {formatMoney(p.priceMinor, p.currency)}
-              </span>
-            </div>
-          ))}
-        </div>
-        <p className="text-meta text-muted-foreground">
-          {tx('Для продления или отмены подписки свяжитесь с администратором.')}{' '}
-          <Link to="/pricing" className="text-cta hover:underline">
-            {tx('Тарифы')}
-          </Link>
-          {' · '}
-          <Link to="/refund" className="text-cta hover:underline">
-            {tx('Отмена и возврат средств')}
-          </Link>
-        </p>
-      </Section>
-    </div>
-  );
-}

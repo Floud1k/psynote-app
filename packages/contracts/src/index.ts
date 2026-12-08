@@ -7,5 +7,6 @@ export * from './finance.js';
 export * from './journal.js';
 export * from './catalog.js';
 export * from './admin.js';
+export * from './billing.js';
 export * from './portability.js';
 export * from './format.js';

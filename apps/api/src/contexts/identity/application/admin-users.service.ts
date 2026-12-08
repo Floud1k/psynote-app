@@ -13,7 +13,7 @@ import {
   type RefreshTokenRepository,
   type UserRepository,
 } from '../domain/ports.js';
-import { normalizeEmail, type User } from '../domain/user.js';
+import { normalizeEmail, UserDeleting, type User } from '../domain/user.js';
 import { AuthService } from './auth.service.js';
 import { USER_QUERIES, type UserQueries } from './queries.js';
 
@@ -116,6 +116,7 @@ export class AdminUsersService {
         throw DomainError.rule('Email для подтверждения не совпадает');
       if (user.role === 'admin' && (await this.users.countAdmins()) <= 1)
         throw DomainError.rule('Должен остаться хотя бы один администратор');
+      await this.events.publish([new UserDeleting(id, this.clock.now())]);
       await this.users.delete(id);
       await this.audit.record({ action: 'admin.user.delete', targetType: 'user', targetId: id, meta: { email: user.email } });
     });

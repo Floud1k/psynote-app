@@ -14,6 +14,7 @@ import { MenuPanel } from './MenuPanel';
 import { MobileNav } from './MobileNav';
 import { Railbar } from './Railbar';
 import { activeItem, visibleMenu } from './menu';
+import { useSwipeNav, type SwipeDirection } from './useSwipeNav';
 import { tx } from '@/shared/i18n';
 
 const OPEN_DELAY_MS = 120;
@@ -55,6 +56,21 @@ export function AppLayout(): ReactNode {
   };
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  // Phones: swipe between the bottom-bar sections; the new page slides in from that side.
+  const mainRef = useRef<HTMLElement>(null);
+  const primary = app.filter((i) => i.primary);
+  const [slide, setSlide] = useState<{ dir: SwipeDirection; to: string } | null>(null);
+  useSwipeNav(
+    mainRef,
+    primary.map((i) => i.to),
+    primary.findIndex((i) => i.key === active?.key),
+    (dir, to) => setSlide({ dir, to: to.split('/')[1] ?? '' }),
+    narrow,
+  );
+  const sectionKey = pathname.split('/')[1] ?? '';
+  // The direction applies to the page the swipe led to only.
+  const pageAnim = slide && slide.to === sectionKey ? `md-slide-${slide.dir}` : 'md-page-in';
+
   return (
     <div className="relative isolate flex h-dvh gap-2 px-4 pt-4 md:gap-5 md:py-4 md:pr-3 md:pl-4">
       <div aria-hidden className="app-backdrop" />
@@ -75,10 +91,10 @@ export function AppLayout(): ReactNode {
           </nav>
           <div
             className={cn(
-              'absolute inset-y-0 left-full pl-2 transition-[translate,opacity,visibility] duration-200 ease-out motion-reduce:transition-none',
+              'absolute inset-y-0 left-full transform-gpu pl-2 will-change-[translate,opacity] transition-[translate,opacity,visibility] motion-reduce:transition-none',
               expanded
-                ? 'visible translate-x-0 opacity-100'
-                : 'pointer-events-none invisible -translate-x-2 opacity-0',
+                ? 'visible translate-x-0 opacity-100 duration-[280ms] ease-[cubic-bezier(0.05,0.7,0.1,1)]'
+                : 'pointer-events-none invisible -translate-x-3 opacity-0 duration-[180ms] ease-[cubic-bezier(0.3,0,0.8,0.15)]',
             )}
           >
             <div className="bg-glass rounded-glass shadow-glass h-full overflow-hidden backdrop-blur-2xl backdrop-saturate-180">
@@ -93,7 +109,7 @@ export function AppLayout(): ReactNode {
         </div>
       )}
 
-      <main className="min-w-0 flex-1 md:min-h-0">
+      <main ref={mainRef} className="min-w-0 flex-1 md:min-h-0">
         <ScrollArea
           className="h-full"
           viewportClassName={cn('pt-3 md:px-1 [&>div>*]:mx-auto', narrow ? 'pb-32' : 'pb-6')}
@@ -102,7 +118,7 @@ export function AppLayout(): ReactNode {
             <ImpersonationBanner />
             <SubscriptionBanner />
             {/* Material "fade through" when the section changes; tabs inside a page don't re-animate. */}
-            <div key={pathname.split('/')[1] ?? ''} className="md-page-in flex flex-col gap-3">
+            <div key={sectionKey} className={cn(pageAnim, 'flex flex-col gap-3')}>
               <Outlet />
             </div>
           </div>

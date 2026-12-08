@@ -79,7 +79,7 @@ export const plans = pgTable('plans', {
   title: varchar('title', { length: 120 }).notNull(),
   months: integer('months').notNull(),
   priceMinor: integer('price_minor').notNull(),
-  currency: varchar('currency', { length: 3 }).notNull().default('BYN'),
+  currency: varchar('currency', { length: 3 }).notNull().default('EUR'),
   active: boolean('active').notNull().default(true),
   sort: integer('sort').notNull().default(0),
 });
@@ -99,6 +99,26 @@ export const subscriptions = pgTable(
     ...timestamps,
   },
   (t) => [index('subscriptions_expires_idx').on(t.expiresAt)],
+);
+
+/** The user's link to the payment provider (Stripe) and the last known state of its subscription. */
+export const billingAccounts = pgTable(
+  'billing_accounts',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    customerId: varchar('customer_id', { length: 255 }),
+    subscriptionId: varchar('subscription_id', { length: 255 }),
+    status: varchar('status', { length: 40 }),
+    planKey: varchar('plan_key', { length: 40 }),
+    cancelAtPeriodEnd: boolean('cancel_at_period_end').notNull().default(false),
+    periodEnd: timestamp('period_end', { withTimezone: true }),
+    /** A paid subscription was started once: the introductory trial is not offered again. */
+    trialUsed: boolean('trial_used').notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex('billing_accounts_customer_uq').on(t.customerId), uniqueIndex('billing_accounts_subscription_uq').on(t.subscriptionId)],
 );
 
 export const subscriptionHistory = pgTable(
