@@ -63,11 +63,10 @@ export function AppLayout(): ReactNode {
         <MobileNav app={app} admin={admin} activeKey={active?.key} />
       ) : (
         // Icons only; the name shows as a small tooltip next to the icon (no panel sliding over the page).
-        // As tall as its icons (no empty glass below them); still scrolls on a very short window.
-        <div className="relative z-[45] flex max-h-full shrink-0 self-start">
+        <div className="relative z-[45] flex shrink-0">
           <nav
             aria-label={tx('Навигация')}
-            className="bg-glass rounded-glass shadow-glass flex max-h-full min-w-0 backdrop-blur-xl backdrop-saturate-180"
+            className="bg-glass rounded-glass shadow-glass flex min-w-0 backdrop-blur-xl backdrop-saturate-180"
           >
             <Railbar app={app} admin={admin} activeKey={active?.key} />
           </nav>
