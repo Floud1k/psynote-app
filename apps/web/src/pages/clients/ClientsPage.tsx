@@ -75,7 +75,7 @@ export default function ClientsPage(): ReactNode {
             {tx('Все')}
           </ToggleChip>
           <ToggleChip on={filter === 'debt'} onClick={() => setFilter('debt')}>
-            {tx('Должны')}
+            {tx('Не оплачено')}
             {debtCount && filter !== 'archived' ? ` · ${debtCount}` : ''}
           </ToggleChip>
           <ToggleChip on={filter === 'archived'} onClick={() => setFilter('archived')}>
@@ -121,7 +121,7 @@ export default function ClientsPage(): ReactNode {
                   {c.archived ? <Pill>{tx('Архив')}</Pill> : null}
                   {c.debtMinor > 0 ? (
                     <Pill tone="warning">
-                      {tx('Долг')} {formatMoney(c.debtMinor)}
+                      {tx('Не оплачено')} {formatMoney(c.debtMinor)}
                     </Pill>
                   ) : null}
                 </Link>
@@ -136,11 +136,16 @@ export default function ClientsPage(): ReactNode {
                 ? tx('Никого не нашли')
                 : filter === 'archived'
                   ? tx('Архив пуст')
-                  : tx('Клиентов пока нет')
+                  : filter === 'debt'
+                    ? tx('Все встречи оплачены')
+                    : tx('Клиентов пока нет')
             }
             description={query ? tx('Попробуйте другое слово') : undefined}
             action={
-              !query ? <Button onClick={() => setCreating(true)}>{tx('Добавить клиента')}</Button> : undefined
+              // Adding a client only makes sense from the full list, not from "unpaid" or the archive.
+              !query && filter === 'all' ? (
+                <Button onClick={() => setCreating(true)}>{tx('Добавить клиента')}</Button>
+              ) : undefined
             }
           />
         )}

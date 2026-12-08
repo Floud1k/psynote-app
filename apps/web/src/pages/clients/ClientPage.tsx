@@ -35,17 +35,17 @@ import { tx } from '@/shared/i18n';
 
 type Tab = 'history' | 'progress' | 'techniques' | 'notes' | 'packages';
 const TABS: { value: Tab; label: string }[] = [
+  { value: 'packages', label: tx('Абонементы') },
   { value: 'history', label: tx('История') },
   { value: 'progress', label: tx('Прогресс') },
   { value: 'techniques', label: tx('Техники') },
   { value: 'notes', label: tx('Заметки') },
-  { value: 'packages', label: tx('Абонементы') },
 ];
 
 export default function ClientPage(): ReactNode {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
-  const tab = (TABS.find((t) => t.value === params.get('tab'))?.value ?? 'history') as Tab;
+  const tab = (TABS.find((t) => t.value === params.get('tab'))?.value ?? TABS[0]!.value) as Tab;
   const { data: c, isLoading, error } = useClient(id);
   const mut = useClientMutations(id);
   const navigate = useNavigate();
@@ -139,7 +139,7 @@ export default function ClientPage(): ReactNode {
           <StatTile label={tx('Встреч')} value={c.stats.sessionsDone} />
           <StatTile label={tx('Получено')} value={formatMoney(c.stats.paidMinor)} />
           <StatTile
-            label={tx('Долг')}
+            label={tx('Не оплачено')}
             value={
               <span className={c.stats.debtMinor ? 'text-warn' : ''}>{formatMoney(c.stats.debtMinor)}</span>
             }

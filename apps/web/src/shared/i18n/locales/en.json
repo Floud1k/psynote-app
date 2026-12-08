@@ -118,6 +118,7 @@
   "Вс": "Sun",
   "Все": "All",
   "Все ваши данные одним файлом JSON: клиенты, записи, заметки, финансы, дневник и техники. Файл не зашифрован — храните его в надёжном месте.": "All your data in a single JSON file: clients, sessions, notes, finances, diary and techniques. The file is not encrypted — keep it somewhere safe.",
+  "Все встречи оплачены": "All meetings are paid",
   "Все данные {{v0}} будут удалены без возможности восстановления.": "All data of {{v0}} will be deleted permanently.",
   "Все направления": "All approaches",
   "Все проведённые встречи оплачены.": "All completed sessions are paid.",
