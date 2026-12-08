@@ -1,8 +1,20 @@
+import { fileURLToPath } from 'node:url';
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 
+const pkg = (name: string) => fileURLToPath(new URL(`../../packages/${name}/src/index.ts`, import.meta.url));
+
 export default defineConfig({
-  resolve: { conditions: ['@psynote/source'] },
+  resolve: {
+    conditions: ['@psynote/source'],
+    // Workspace packages always come from source in tests — also in globalSetup, which
+    // ignores custom conditions — so tests never depend on a (possibly missing) dist/.
+    alias: {
+      '@psynote/contracts': pkg('contracts'),
+      '@psynote/catalog': pkg('catalog'),
+      '@psynote/legacy': pkg('legacy'),
+    },
+  },
   // Workspace packages are resolved from source, never from a possibly stale dist/.
   ssr: { resolve: { conditions: ['@psynote/source'], externalConditions: ['@psynote/source'] } },
   plugins: [swc.vite({ module: { type: 'es6' } })],
