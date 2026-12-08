@@ -87,6 +87,9 @@ export const TechniqueNote = z.object({ id: Id, slug: z.string(), date: z.string
 export type TechniqueNote = z.infer<typeof TechniqueNote>;
 export const TechniqueNoteRequest = z.object({ text: RequiredText(20_000) });
 
+export const SimilarTechnique = z.object({ slug: z.string(), title: z.string(), score: z.number() });
+export type SimilarTechnique = z.infer<typeof SimilarTechnique>;
+
 export const LibraryView = z.object({
   favorites: z.array(z.string()),
   recents: z.array(z.string()),
@@ -104,7 +107,23 @@ export const AdminTechniqueRequest = TechniqueFields.extend({
   tags: z.record(z.string(), z.int().min(1).max(3)).default({}),
 });
 export type AdminTechniqueRequest = z.infer<typeof AdminTechniqueRequest>;
-export const AdminTechniqueUpdate = AdminTechniqueRequest.omit({ slug: true }).partial();
+/** PATCH schema built without defaults (zod's .partial() would keep them and wipe fields). */
+export const AdminTechniqueUpdate = z
+  .object({
+    title: RequiredText(300),
+    modality: z.string().max(40).nullable(),
+    formats: z.array(z.string().max(40)).max(10),
+    durationMin: z.int().min(1).max(600),
+    goal: Text(5000),
+    materials: Lines(),
+    steps: Lines(),
+    reflection: Lines(),
+    limits: Lines(),
+    keywords: Text(1000),
+    status: TechniqueStatus,
+    tags: z.record(z.string(), z.int().min(1).max(3)),
+  })
+  .partial();
 export type AdminTechniqueUpdate = z.infer<typeof AdminTechniqueUpdate>;
 
 export const AdminTechnique = AdminTechniqueRequest.extend({

@@ -3,6 +3,7 @@ import pg from 'pg';
 import type { TestProject } from 'vitest/node';
 import { Database } from '../../src/infrastructure/db/database.js';
 import { runMigrations } from '../../src/infrastructure/db/migrate.js';
+import { DrizzleCatalogSeeder } from '../../src/contexts/catalog/infrastructure/drizzle-catalog.repository.js';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -34,7 +35,7 @@ export default async function setup(project: TestProject) {
   await admin.end();
 
   const db = new Database({ url: withDb(adminUrl, template), max: 2 });
-  await runMigrations(db);
+  await runMigrations(db, () => new DrizzleCatalogSeeder(db).seed());
   await db.close();
 
   project.provide('pgAdminUrl', adminUrl);
