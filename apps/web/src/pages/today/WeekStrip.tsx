@@ -1,10 +1,20 @@
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  type TouchEvent,
+} from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { addDays, WEEKDAYS_SHORT, weekday } from '@/shared/lib/dates';
 import { plural } from '@/shared/lib/plural';
 import { currentLocale, tx } from '@/shared/i18n';
 import { Button, cn } from '@/shared/ui';
 import { firstWeek, HORIZON, lastWeek, PAST, weekLabel, weekOf, weekRange } from './week';
+
+/** Horizontal travel that turns the week (a light flick on a phone is enough). */
+const SWIPE_MIN_DX = 40;
 
 export interface StripDay {
   date: string;
@@ -49,20 +59,33 @@ export function WeekStrip({
   const prev = () => week > firstWeek() && onWeek(week - 1);
   const next = () => week < lastWeek() && onWeek(week + 1);
 
-  const onDown = (e: PointerEvent) => {
+  const begin = (x: number, y: number, id: number) => {
     swiped.current = false;
-    swipe.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    swipe.current = { x, y, id };
   };
-  const onUp = (e: PointerEvent) => {
+  const finish = (x: number, y: number, id: number) => {
     const s = swipe.current;
     swipe.current = null;
-    if (!s || s.id !== e.pointerId) return;
-    const dx = e.clientX - s.x;
-    const dy = e.clientY - s.y;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (!s || s.id !== id) return;
+    const dx = x - s.x;
+    const dy = y - s.y;
+    if (Math.abs(dx) < SWIPE_MIN_DX || Math.abs(dx) < Math.abs(dy) * 1.2) return;
     swiped.current = true;
     if (dx < 0) next();
     else prev();
+  };
+  // Mouse: drag over the strip. Touch goes through touch events, which phones never cancel
+  // half-way (pointer events on a button can be taken over by the browser's own gestures).
+  const onDown = (e: PointerEvent) => e.pointerType === 'mouse' && begin(e.clientX, e.clientY, e.pointerId);
+  const onUp = (e: PointerEvent) => e.pointerType === 'mouse' && finish(e.clientX, e.clientY, e.pointerId);
+  const onTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0];
+    if (e.touches.length === 1 && t) begin(t.clientX, t.clientY, t.identifier);
+    else swipe.current = null;
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const t = e.changedTouches[0];
+    if (t) finish(t.clientX, t.clientY, t.identifier);
   };
 
   const onKey = (e: KeyboardEvent) => {
@@ -76,7 +99,24 @@ export function WeekStrip({
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div
+      data-no-swipe
+      className="flex touch-pan-y flex-col gap-2"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={() => (swipe.current = null)}
+      onPointerDown={onDown}
+      onPointerUp={onUp}
+      onPointerCancel={() => (swipe.current = null)}
+      onClickCapture={(e) => {
+        // A swipe that ends on a chip or an arrow must not also press it.
+        if (swiped.current) {
+          swiped.current = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+    >
       <div className="flex items-center gap-2">
         <Button
           variant="secondary"
@@ -105,19 +145,7 @@ export function WeekStrip({
         ref={ref}
         role="group"
         aria-label={tx('Неделя')}
-        data-no-swipe
-        className="flex touch-pan-y gap-1.5 select-none sm:gap-2"
-        onPointerDown={onDown}
-        onPointerUp={onUp}
-        onPointerCancel={() => (swipe.current = null)}
-        onClickCapture={(e) => {
-          // A swipe that ends on a chip must not also select it.
-          if (swiped.current) {
-            swiped.current = false;
-            e.preventDefault();
-            e.stopPropagation();
-          }
-        }}
+        className="flex gap-1.5 select-none sm:gap-2"
         onKeyDown={onKey}
       >
         {days.map((d, i) => {

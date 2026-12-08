@@ -1,4 +1,3 @@
-import { Hatted } from '@/shared/fx/SantaHat';
 import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -97,9 +96,7 @@ export function PageHeader({
         <div className="mr-auto flex min-w-0 flex-auto flex-wrap items-baseline gap-x-3 gap-y-1">
           {/* В избранное — прямо у заголовка (экран меню), по центру строки заголовка. */}
           <span className="flex min-w-0 items-center gap-1.5">
-            <h1 className="text-hero font-bold tracking-tight break-words">
-              <Hatted>{title}</Hatted>
-            </h1>
+            <h1 className="text-hero font-bold tracking-tight break-words">{title}</h1>
           </span>
           {meta ? <span className="text-meta text-muted-foreground animate-reveal">{meta}</span> : null}
         </div>
