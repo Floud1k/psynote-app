@@ -26,7 +26,7 @@ export function Hatted({ children }: { children: ReactNode }): ReactNode {
   if (!isSnowSeason()) return children;
   return (
     <span className="relative inline-block">
-      <SantaHat className="absolute -top-[0.34em] -left-[0.16em] w-[0.66em] max-w-none -rotate-[18deg]" />
+      <SantaHat className="absolute -top-[0.27em] -left-[0.03em] w-[0.74em] max-w-none -rotate-[30deg]" />
       {children}
     </span>
   );

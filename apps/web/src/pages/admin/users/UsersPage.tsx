@@ -135,7 +135,7 @@ export default function UsersPage(): ReactNode {
           maxLength={200}
           className="sm:max-w-none"
         />
-        <FilterBar>
+        <FilterBar activeCount={[filters.role, filters.status, filters.subscription].filter(Boolean).length}>
           <FilterPill
             label={tx('Роль')}
             value={filters.role}

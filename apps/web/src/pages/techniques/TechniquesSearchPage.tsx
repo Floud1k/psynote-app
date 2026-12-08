@@ -67,7 +67,7 @@ export default function TechniquesSearchPage(): ReactNode {
           maxLength={500}
           className="sm:max-w-none"
         />
-        <FilterBar>
+        <FilterBar activeCount={activeFilterCount(filters)}>
           <FilterPill
             label={tx('Направление')}
             value={filters.modality ?? ''}

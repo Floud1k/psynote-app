@@ -1,4 +1,4 @@
-import { MutationCache, QueryClient } from '@tanstack/react-query';
+import { keepPreviousData, MutationCache, QueryClient } from '@tanstack/react-query';
 import { toast } from '@/shared/ui';
 import { ApiError, errorMessage } from './errors';
 import { tx } from '@/shared/i18n';
@@ -8,6 +8,9 @@ export function createQueryClient(): QueryClient {
     defaultOptions: {
       queries: {
         staleTime: 30_000,
+        // Switching a filter or a date keeps the previous result on screen until the new one
+        // arrives: no skeleton flash between states.
+        placeholderData: keepPreviousData,
         refetchOnWindowFocus: false,
         // 4xx are not worth retrying; network and 5xx — once.
         retry: (count, error) =>

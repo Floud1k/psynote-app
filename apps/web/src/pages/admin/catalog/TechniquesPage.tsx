@@ -101,7 +101,7 @@ export default function TechniquesPage(): ReactNode {
           placeholder={tx('Название или ключевые слова')}
           className="sm:max-w-none"
         />
-        <FilterBar>
+        <FilterBar activeCount={[modality, status].filter(Boolean).length}>
           <FilterPill
             label={tx('Направление')}
             value={modality}

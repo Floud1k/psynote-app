@@ -253,9 +253,9 @@ svg.animate-spin {
  * Пришедшее содержимое проявляется, а не «выскакивает»: карточки страницы (кит Card, рамка DataTable,
  * FilterPanel) при вставке в DOM. Анимация срабатывает один раз — при появлении элемента.
  */
-main :where(.bg-paper.rounded-card),
+/* Cards don't animate on their own: re-rendered lists (filters, calendar days) would flicker.
+   Only section changes animate (.md-page-in). */
 .crm-reveal {
-  /* Cards only fade in — no vertical shift (movement on every card was tiring). */
   animation: md-fade 180ms var(--md-ease-standard) backwards;
 }
 
@@ -719,7 +719,7 @@ main a[href] > .bg-paper.shadow-paper {
 
 @media (prefers-reduced-motion: reduce) {
   .md-page-in,
-  main :where(.bg-paper.rounded-card),
+  .crm-reveal,
   [data-radix-popper-content-wrapper] > [data-state='open'] {
     animation: none;
   }

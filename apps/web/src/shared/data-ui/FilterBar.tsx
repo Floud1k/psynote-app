@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
-import { RotateCcw } from 'lucide-react';
-import { Button, Select, Spinner, cn } from '@/shared/ui';
+import { useState, type ReactNode } from 'react';
+import { RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Button, ResponsivePopover, Select, Spinner, cn, useMediaQuery } from '@/shared/ui';
 import { plural } from '@/shared/lib/plural';
 import { tx } from '@/shared/i18n';
 
@@ -9,18 +9,55 @@ import { tx } from '@/shared/i18n';
  * A picked pill is tinted and shows its value, so the active filters are visible at a glance;
  * the summary line below says how many results there are and offers a reset.
  */
-export function FilterBar({ children, className }: { children: ReactNode; className?: string }): ReactNode {
-  return (
-    // One row: scrolls sideways on a phone instead of wrapping pills onto ragged lines.
-    <div
-      className={cn(
-        'scrollbar-none -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&>*]:shrink-0',
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
+export function FilterBar({
+  children,
+  className,
+  activeCount = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Active filters, shown as a badge on the phone "Фильтры" button. */
+  activeCount?: number;
+}): ReactNode {
+  const compact = useMediaQuery('(max-width: 639.98px)');
+  const [open, setOpen] = useState(false);
+
+  if (compact)
+    // Phones: one "Фильтры" button; the pickers live in a bottom sheet, full width, thumb-sized.
+    return (
+      <ResponsivePopover
+        open={open}
+        onOpenChange={setOpen}
+        title={tx('Фильтры')}
+        trigger={
+          <button
+            type="button"
+            className={cn(
+              'text-control inline-flex h-10 items-center gap-2 self-start rounded-full px-4 font-medium',
+              activeCount ? 'bg-cta/12 text-cta' : 'bg-paper shadow-paper text-ink',
+              className,
+            )}
+          >
+            <SlidersHorizontal className="size-4" aria-hidden />
+            {tx('Фильтры')}
+            {activeCount ? (
+              <span className="bg-cta text-on-cta text-caption grid size-5 place-items-center rounded-full font-semibold tabular-nums">
+                {activeCount}
+              </span>
+            ) : null}
+          </button>
+        }
+      >
+        <div className="flex flex-col gap-2.5 pb-2 [&_[role=combobox]]:h-12 [&_[role=combobox]]:w-full [&_[role=combobox]]:max-w-none [&_[role=combobox]]:rounded-field [&>*]:w-full">
+          {children}
+        </div>
+        <Button className="mt-2 w-full" onClick={() => setOpen(false)}>
+          {tx('Показать')}
+        </Button>
+      </ResponsivePopover>
+    );
+
+  return <div className={cn('flex flex-wrap items-center gap-2', className)}>{children}</div>;
 }
 
 export interface FilterPillProps<T extends string> {
@@ -82,14 +119,18 @@ export function FilterSummary({
       className="text-meta text-muted-foreground flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1"
       aria-live="polite"
     >
-      {loading ? (
+      {total !== undefined ? (
+        <span className="inline-flex items-center gap-2">
+          <span>
+            {tx('Найдено')} <span className="text-ink font-semibold tabular-nums">{total}</span>{' '}
+            {plural(total, noun)}
+          </span>
+          {/* The count stays put while a new result loads; only a small spinner fades in. */}
+          <Spinner className={cn('size-3.5 transition-opacity duration-200', loading ? 'opacity-100' : 'opacity-0')} />
+        </span>
+      ) : loading ? (
         <span className="inline-flex items-center gap-2">
           <Spinner className="size-3.5" /> {tx('Ищем…')}
-        </span>
-      ) : total !== undefined ? (
-        <span>
-          {tx('Найдено')} <span className="text-ink font-semibold tabular-nums">{total}</span>{' '}
-          {plural(total, noun)}
         </span>
       ) : null}
       {activeCount > 0 ? (
