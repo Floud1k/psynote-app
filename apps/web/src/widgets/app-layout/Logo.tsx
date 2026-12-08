@@ -38,8 +38,8 @@ export function Logo({
         {isSnowSeason() ? (
           <SantaHat
             className={cn(
-              'absolute max-w-none -rotate-[16deg]',
-              size === 'large' ? '-top-6 -left-4 w-11' : '-top-4 -left-2.5 w-7',
+              'absolute left-1/2 max-w-none -translate-x-1/2 -rotate-[30deg]',
+              size === 'large' ? '-top-5 w-12' : '-top-3.5 w-8',
             )}
           />
         ) : null}
