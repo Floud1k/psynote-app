@@ -3,8 +3,11 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: { conditions: ['@psynote/source'] },
+  // Workspace packages are resolved from source, never from a possibly stale dist/.
+  ssr: { resolve: { conditions: ['@psynote/source'], externalConditions: ['@psynote/source'] } },
   plugins: [swc.vite({ module: { type: 'es6' } })],
   test: {
+    server: { deps: { inline: [/@psynote\//] } },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],

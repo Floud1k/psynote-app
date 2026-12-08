@@ -236,7 +236,8 @@ describe('settings', () => {
     expect(avail.body.dayOff).toBe('Выходной день');
     const svc = await api().post('/services', { name: 'Пара', priceMinor: 12000 }).expect(201);
     await api().post('/services', { name: 'пара', priceMinor: 1 }).expect(409);
-    await api().patch(`/services/${svc.body.id}`, { archived: true }).expect(200);
+    const archivedSvc = await api().patch(`/services/${svc.body.id}`, { archived: true }).expect(200);
+    expect(archivedSvc.body).toMatchObject({ archived: true, priceMinor: 12000, name: 'Пара' });
     await api().del(`/services/${svc.body.id}`).expect(200);
     const vac = await api().get('/vacations').expect(200);
     await api().del(`/vacations/${vac.body[0].id}`).expect(200);

@@ -142,6 +142,10 @@ export const Service = z.object({ id: Id, name: z.string(), priceMinor: MoneyMin
 export type Service = z.infer<typeof Service>;
 export const ServiceRequest = z.object({ name: RequiredText(120), priceMinor: MoneyMinor.nullable().default(null) });
 export type ServiceRequest = z.infer<typeof ServiceRequest>;
+export const ServicePatch = z
+  .object({ name: RequiredText(120), priceMinor: MoneyMinor.nullable(), archived: z.boolean() })
+  .partial();
+export type ServicePatch = z.infer<typeof ServicePatch>;
 
 export const WorkSettings = z.object({
   workDays: z.array(z.int().min(0).max(6)).max(7),

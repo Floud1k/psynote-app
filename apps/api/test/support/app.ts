@@ -36,7 +36,7 @@ export async function startApp(overrides: Partial<Record<keyof Env, string>> = {
     ...overrides,
   });
   const clock = new FixedClock(new Date(now));
-  const app = await createApp(env, { clock, quiet: true });
+  const app = await createApp(env, { clock, quiet: !process.env.TEST_LOGS });
   const http = request(app.getHttpServer());
   return {
     app,

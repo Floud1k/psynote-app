@@ -16,6 +16,7 @@ import {
   PaymentRequest,
   RecordScaleRequest,
   RescheduleSessionRequest,
+  ServicePatch,
   ServiceRequest,
   SessionNote,
   SessionsQuery,
@@ -354,7 +355,7 @@ export class ScheduleController {
   async updateService(
     @Owner() owner: OwnerId,
     @IdParam() id: string,
-    @ZBody(ServiceRequest.partial().extend({ archived: z.boolean().optional() })) body: Partial<ServiceRequest> & { archived?: boolean },
+    @ZBody(ServicePatch) body: ServicePatch,
   ) {
     const { ownerId: _o, ...s } = await this.schedule.updateService(owner, id, body);
     return s;

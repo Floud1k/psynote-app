@@ -62,3 +62,9 @@ export type SupervisionTopicRequest = z.infer<typeof SupervisionTopicRequest>;
 
 export const CrisisPlan = z.object({ text: Text(20_000) });
 export type CrisisPlan = z.infer<typeof CrisisPlan>;
+
+/** PATCH schema without defaults (zod's .partial() would keep them and overwrite fields). */
+export const SupervisionTopicPatch = z
+  .object({ clientId: Id.nullable(), date: LocalDate, text: RequiredText(5000), resolved: z.boolean() })
+  .partial();
+export type SupervisionTopicPatch = z.infer<typeof SupervisionTopicPatch>;

@@ -3,6 +3,7 @@ import type {
   Availability,
   AvailabilityQuery,
   CalendarView,
+  ServicePatch,
   ServiceRequest,
   SessionDetail,
   SessionsQuery,
@@ -98,7 +99,7 @@ export class ScheduleService {
     return s;
   }
 
-  async updateService(owner: OwnerId, id: string, req: Partial<ServiceRequest> & { archived?: boolean }): Promise<ServiceData> {
+  async updateService(owner: OwnerId, id: string, req: ServicePatch): Promise<ServiceData> {
     const s = await this.services.find(owner, id);
     if (!s) throw DomainError.notFound('Услуга');
     if (req.name && req.name.toLowerCase() !== s.name.toLowerCase() && (await this.services.findByName(owner, req.name)))

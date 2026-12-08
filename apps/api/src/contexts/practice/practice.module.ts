@@ -52,6 +52,15 @@ import {
     { provide: OWNER_TIME, useClass: OwnerTimeAdapter },
     { provide: DAY_NOTE_DATES, useClass: DayNoteDatesQuery },
   ],
-  exports: [ClientsService, SessionsService, ScheduleService, ReconcileService, OWNER_TIME, CLIENT_REPOSITORY, SESSION_REPOSITORY],
+  exports: [
+    ClientsService,
+    SessionsService,
+    ScheduleService,
+    ReconcileService,
+    OWNER_TIME,
+    CLIENT_REPOSITORY,
+    SESSION_REPOSITORY,
+    SCHEDULE_REPOSITORY,
+  ],
 })
 export class PracticeModule {}
