@@ -59,7 +59,10 @@ export function useAdminUser(id: string) {
 }
 
 export function useAdminUserStats(id: string) {
-  return useQuery({ queryKey: adminKeys.userStats(id), queryFn: () => api.get<AdminUserStats>(`/admin/users/${id}/stats`) });
+  return useQuery({
+    queryKey: adminKeys.userStats(id),
+    queryFn: () => api.get<AdminUserStats>(`/admin/users/${id}/stats`),
+  });
 }
 
 function useInvalidateUsers() {
@@ -99,13 +102,17 @@ export function useSetBlocked() {
 export function useResetPassword(id: string) {
   const inv = useInvalidateUsers();
   return useMutation({
-    mutationFn: (password: string) => api.post<{ ok: true }>(`/admin/users/${id}/reset-password`, { password }),
+    mutationFn: (password: string) =>
+      api.post<{ ok: true }>(`/admin/users/${id}/reset-password`, { password }),
     onSuccess: () => inv(id),
   });
 }
 
 export function useImpersonate() {
-  return useMutation({ mutationFn: (id: string) => api.post<z.infer<typeof ImpersonateResponse>>(`/admin/users/${id}/impersonate`) });
+  return useMutation({
+    mutationFn: (id: string) =>
+      api.post<z.infer<typeof ImpersonateResponse>>(`/admin/users/${id}/impersonate`),
+  });
 }
 
 export function useDeleteUser() {
@@ -120,7 +127,10 @@ export function useDeleteUser() {
 /* ───── subscriptions & plans ───── */
 
 export function useUserSubscription(id: string) {
-  return useQuery({ queryKey: adminKeys.userSub(id), queryFn: () => api.get<SubscriptionView | null>(`/admin/users/${id}/subscription`) });
+  return useQuery({
+    queryKey: adminKeys.userSub(id),
+    queryFn: () => api.get<SubscriptionView | null>(`/admin/users/${id}/subscription`),
+  });
 }
 
 export function useSubscriptionHistory(id: string) {
@@ -142,7 +152,8 @@ function useInvalidateSub(id: string) {
 export function useExtendSubscription(id: string) {
   const inv = useInvalidateSub(id);
   return useMutation({
-    mutationFn: (body: { planKey: string; note: string }) => api.post<SubscriptionView>(`/admin/users/${id}/subscription/extend`, body),
+    mutationFn: (body: { planKey: string; note: string }) =>
+      api.post<SubscriptionView>(`/admin/users/${id}/subscription/extend`, body),
     onSuccess: inv,
   });
 }
@@ -150,7 +161,8 @@ export function useExtendSubscription(id: string) {
 export function useSetSubscription(id: string) {
   const inv = useInvalidateSub(id);
   return useMutation({
-    mutationFn: (body: SetSubscriptionRequest) => api.put<SubscriptionView>(`/admin/users/${id}/subscription`, body),
+    mutationFn: (body: SetSubscriptionRequest) =>
+      api.put<SubscriptionView>(`/admin/users/${id}/subscription`, body),
     onSuccess: inv,
   });
 }
@@ -179,13 +191,19 @@ export function useAudit(params: Record<string, string | number>) {
 }
 
 export function useOverview() {
-  return useQuery({ queryKey: adminKeys.overview, queryFn: () => api.get<AdminOverview>('/admin/stats/overview') });
+  return useQuery({
+    queryKey: adminKeys.overview,
+    queryFn: () => api.get<AdminOverview>('/admin/stats/overview'),
+  });
 }
 
 /* ───── catalog ───── */
 
 export function useAdminTechniques() {
-  return useQuery({ queryKey: adminKeys.techniques, queryFn: () => api.get<AdminTechnique[]>('/admin/catalog/techniques') });
+  return useQuery({
+    queryKey: adminKeys.techniques,
+    queryFn: () => api.get<AdminTechnique[]>('/admin/catalog/techniques'),
+  });
 }
 
 export function useAdminTechnique(id: string | undefined) {
@@ -212,7 +230,8 @@ export function useCreateTechnique() {
 export function useUpdateTechnique(id: string) {
   const inv = useInvalidateCatalog();
   return useMutation({
-    mutationFn: (body: AdminTechniqueUpdate) => api.patch<AdminTechnique>(`/admin/catalog/techniques/${id}`, body),
+    mutationFn: (body: AdminTechniqueUpdate) =>
+      api.patch<AdminTechnique>(`/admin/catalog/techniques/${id}`, body),
     onSuccess: inv,
   });
 }
@@ -226,7 +245,10 @@ export function useArchiveTechnique() {
 }
 
 export function useVocabulary() {
-  return useQuery({ queryKey: adminKeys.vocabulary, queryFn: () => api.get<Vocabulary>('/admin/catalog/vocabulary') });
+  return useQuery({
+    queryKey: adminKeys.vocabulary,
+    queryFn: () => api.get<Vocabulary>('/admin/catalog/vocabulary'),
+  });
 }
 
 export type VocabKind = 'modalities' | 'concepts' | 'formats';

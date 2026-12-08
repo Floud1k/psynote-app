@@ -8,6 +8,7 @@ import { useCatalogMeta, useLibrary, useTechniques } from '@/entities/catalog/ap
 import { activeFilterCount, EXAMPLES, type TechniqueFilters } from '@/entities/catalog/lib';
 import { TechniqueList, TechniquesNav } from './parts';
 import { usePick } from './usePick';
+import { tx } from '@/shared/i18n';
 
 export default function TechniquesSearchPage(): ReactNode {
   const [params, setParams] = useSearchParams();
@@ -41,13 +42,17 @@ export default function TechniquesSearchPage(): ReactNode {
   return (
     <Page>
       <PageHeader
-        title={pickFor ? 'Подобрать технику к сессии' : 'Техники'}
-        description={pickFor ? 'Найдите технику и нажмите «К сессии»' : 'Опишите ситуацию своими словами — поиск поймёт запрос и подберёт техники'}
-        {...(pickFor ? { back: { to: `/sessions/${pickFor}`, label: 'Сессия' } } : {})}
+        title={pickFor ? tx('Подобрать технику к сессии') : tx('Техники')}
+        description={
+          pickFor
+            ? tx('Найдите технику и нажмите «К сессии»')
+            : tx('Опишите ситуацию своими словами — поиск поймёт запрос и подберёт техники')
+        }
+        {...(pickFor ? { back: { to: `/sessions/${pickFor}`, label: tx('Сессия') } } : {})}
         actions={
           <Button asChild variant="secondary">
             <Link to="/techniques/new">
-              <Plus className="size-4" /> Своя техника
+              <Plus className="size-4" /> {tx('Своя техника')}
             </Link>
           </Button>
         }
@@ -57,37 +62,39 @@ export default function TechniquesSearchPage(): ReactNode {
         <SearchField
           value={filters.q ?? ''}
           onChange={(v) => setParam('q', v || null)}
-          label="Поиск техник"
-          placeholder="Например: подросток, гнев, 10 минут"
+          label={tx('Поиск техник')}
+          placeholder={tx('Например: подросток, гнев, 10 минут')}
           maxLength={500}
           className="sm:max-w-none"
         />
         <FilterBar>
           <FilterPill
-            label="Направление"
+            label={tx('Направление')}
             value={filters.modality ?? ''}
-            options={(meta.data?.modalities ?? []).filter((m) => m.count > 0).map((m) => ({ value: m.key, label: m.name }))}
+            options={(meta.data?.modalities ?? [])
+              .filter((m) => m.count > 0)
+              .map((m) => ({ value: m.key, label: m.name }))}
             onChange={(v) => setParam('modality', v || null)}
-            allLabel="Все направления"
+            allLabel={tx('Все направления')}
           />
           <FilterPill
-            label="Формат"
+            label={tx('Формат')}
             value={filters.format ?? ''}
             options={(meta.data?.formats ?? []).map((f) => ({ value: f.key, label: f.label }))}
             onChange={(v) => setParam('format', v || null)}
-            allLabel="Любой формат"
+            allLabel={tx('Любой формат')}
           />
           <FilterPill
-            label="Время"
+            label={tx('Время')}
             value={filters.time ?? ''}
             options={(meta.data?.timeBuckets ?? []).map((b) => ({ value: b.id, label: b.label }))}
             onChange={(v) => setParam('time', v || null)}
-            allLabel="Любое время"
+            allLabel={tx('Любое время')}
           />
         </FilterBar>
         {!browsing ? (
           <div className="flex flex-col gap-1.5">
-            <span className="text-label text-muted-foreground font-medium">Например</span>
+            <span className="text-label text-muted-foreground font-medium">{tx('Например')}</span>
             <div className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap">
               {EXAMPLES.map((e) => (
                 <ToggleChip key={e} on={false} onClick={() => setParam('q', e)} className="shrink-0">
@@ -101,7 +108,7 @@ export default function TechniquesSearchPage(): ReactNode {
             total={results.data?.length}
             loading={results.isFetching}
             activeCount={activeFilterCount(filters) + (filters.q ? 1 : 0)}
-            noun={['техника', 'техники', 'техник']}
+            noun={[tx('техника'), tx('техники'), tx('техник')]}
             onReset={() => setParams(new URLSearchParams(pickFor ? { pickFor } : {}), { replace: true })}
           />
         )}
@@ -111,14 +118,30 @@ export default function TechniquesSearchPage(): ReactNode {
         results.isLoading ? (
           <Skeleton className="rounded-card h-60" />
         ) : results.data?.length ? (
-          <TechniqueList items={results.data} meta={meta.data} pickFor={pickFor} onPick={onPick} picking={picking} />
+          <TechniqueList
+            items={results.data}
+            meta={meta.data}
+            pickFor={pickFor}
+            onPick={onPick}
+            picking={picking}
+          />
         ) : (
-          <EmptyState icon={<SearchX className="size-6" />} title="Ничего не нашлось" description="Попробуйте описать запрос иначе или убрать фильтры" />
+          <EmptyState
+            icon={<SearchX className="size-6" />}
+            title={tx('Ничего не нашлось')}
+            description={tx('Попробуйте описать запрос иначе или убрать фильтры')}
+          />
         )
       ) : recents.length ? (
         <section className="flex flex-col gap-2">
-          <h2 className="text-title font-semibold">Недавние</h2>
-          <TechniqueList items={recents} meta={meta.data} pickFor={pickFor} onPick={onPick} picking={picking} />
+          <h2 className="text-title font-semibold">{tx('Недавние')}</h2>
+          <TechniqueList
+            items={recents}
+            meta={meta.data}
+            pickFor={pickFor}
+            onPick={onPick}
+            picking={picking}
+          />
         </section>
       ) : null}
     </Page>

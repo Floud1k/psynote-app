@@ -35,11 +35,8 @@ export function useSlidingPill<E extends HTMLElement>({
     if (!list) return;
     const measure = (): void => {
       const item = list.querySelector<HTMLElement>(picked);
-      const next =
-        item && item.offsetWidth > 0 ? { x: item.offsetLeft, width: item.offsetWidth } : null;
-      setPlace((current) =>
-        next && current?.x === next.x && current.width === next.width ? current : next,
-      );
+      const next = item && item.offsetWidth > 0 ? { x: item.offsetLeft, width: item.offsetWidth } : null;
+      setPlace((current) => (next && current?.x === next.x && current.width === next.width ? current : next));
     };
     measure();
     // A label that changes width — a count going up, a font arriving late —
@@ -64,7 +61,7 @@ export function useSlidingPill<E extends HTMLElement>({
         'bg-paper shadow-seg pointer-events-none absolute left-0 rounded-full transition-[transform,width] duration-300 ease-out motion-reduce:transition-none',
         className,
       )}
-       
+
       style={{ width: place.width, transform: `translateX(${String(place.x)}px)` }}
     />
   ) : null;

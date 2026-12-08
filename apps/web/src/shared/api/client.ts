@@ -8,7 +8,10 @@ let refreshHandler: () => Promise<boolean> = async () => false;
 let sessionExpiredHandler: () => void = () => undefined;
 
 /** Wires the session module (refresh + expiry) into the HTTP layer without an import cycle. */
-export function configureHttp(options: { refresh?: () => Promise<boolean>; onSessionExpired?: () => void }): void {
+export function configureHttp(options: {
+  refresh?: () => Promise<boolean>;
+  onSessionExpired?: () => void;
+}): void {
   if (options.refresh) refreshHandler = options.refresh;
   if (options.onSessionExpired) sessionExpiredHandler = options.onSessionExpired;
 }
@@ -28,7 +31,8 @@ http.interceptors.request.use((config) => {
 
 http.interceptors.response.use(undefined, async (error: AxiosError) => {
   const original = error.config as RetriableConfig | undefined;
-  const isAuthEndpoint = (original?.url ?? '').startsWith('/auth/') && !(original?.url ?? '').startsWith('/auth/me');
+  const isAuthEndpoint =
+    (original?.url ?? '').startsWith('/auth/') && !(original?.url ?? '').startsWith('/auth/me');
   // Expired access token: refresh once and replay.
   if (error.response?.status === 401 && original && !original._retried && !isAuthEndpoint) {
     original._retried = true;

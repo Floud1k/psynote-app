@@ -11,7 +11,13 @@ export function UserAuditTab({ userId }: { userId: string }): ReactNode {
   return (
     <div className="flex flex-col gap-3">
       <AuditTable rows={data?.items} loading={isLoading} showTarget={false} />
-      <Pagination page={page} pageSize={pageSize} totalCount={total} pageCount={Math.max(1, Math.ceil(total / pageSize))} onPageChange={setPage} />
+      <Pagination
+        page={page}
+        pageSize={pageSize}
+        totalCount={total}
+        pageCount={Math.max(1, Math.ceil(total / pageSize))}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

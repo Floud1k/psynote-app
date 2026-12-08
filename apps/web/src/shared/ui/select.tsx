@@ -41,9 +41,7 @@ const PickerTrigger = forwardRef<HTMLButtonElement, TriggerProps>(function Picke
       aria-controls={controls}
       aria-invalid={invalid ?? undefined}
     >
-      <span className={cn('min-w-0 flex-1 truncate', placeholder && 'text-muted-foreground')}>
-        {summary}
-      </span>
+      <span className={cn('min-w-0 flex-1 truncate', placeholder && 'text-muted-foreground')}>{summary}</span>
       <ChevronDown className="text-muted-foreground size-4 shrink-0" aria-hidden />
     </button>
   );
@@ -213,9 +211,7 @@ export function MultiSelect<T extends string>({
           setOpen(false);
         }}
         onPick={(next) => {
-          onValueChange(
-            value.includes(next) ? value.filter((item) => item !== next) : [...value, next],
-          );
+          onValueChange(value.includes(next) ? value.filter((item) => item !== next) : [...value, next]);
         }}
       />
     </ResponsivePopover>

@@ -1,9 +1,13 @@
-import { QUESTIONNAIRES, scaleLevel, type ScaleResult } from '@psynote/contracts';
+import { type ScaleResult } from '@psynote/contracts';
+import { QUESTIONNAIRES, scaleLevel } from '@/shared/lib/labels';
 
 export type QType = 'gad7' | 'phq9';
 
 /** Live score preview while filling a questionnaire (the server re-scores on save). */
-export function previewScore(type: QType, answers: (number | null)[]): { score: number; complete: boolean; level: string; risk: boolean } {
+export function previewScore(
+  type: QType,
+  answers: (number | null)[],
+): { score: number; complete: boolean; level: string; risk: boolean } {
   const q = QUESTIONNAIRES[type];
   const complete = answers.length === q.items.length && answers.every((a) => a !== null);
   const score = answers.reduce<number>((s, a) => s + (a ?? 0), 0);

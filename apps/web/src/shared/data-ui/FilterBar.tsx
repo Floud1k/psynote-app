@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { Button, Select, Spinner, cn } from '@/shared/ui';
 import { plural } from '@/shared/lib/plural';
+import { tx } from '@/shared/i18n';
 
 /**
  * Compact filtering: one row of a search box and "pill" pickers that apply at once.
@@ -39,7 +40,7 @@ export function FilterPill<T extends string>({
   value,
   options,
   onChange,
-  allLabel = 'Все',
+  allLabel = tx('Все'),
   neutral,
 }: FilterPillProps<T>): ReactNode {
   const active = !neutral && value !== '';
@@ -54,7 +55,9 @@ export function FilterPill<T extends string>({
       onValueChange={(v) => onChange(v)}
       className={cn(
         'h-9 w-auto max-w-64 rounded-full pr-2.5 pl-3.5 font-medium',
-        active ? 'bg-cta/12 text-cta hover:bg-cta/18 [&_svg]:text-cta' : 'bg-paper shadow-paper [&>span]:text-ink/85',
+        active
+          ? 'bg-cta/12 text-cta hover:bg-cta/18 [&_svg]:text-cta'
+          : 'bg-paper shadow-paper [&>span]:text-ink/85',
       )}
     />
   );
@@ -66,7 +69,7 @@ export function FilterSummary({
   loading,
   activeCount,
   onReset,
-  noun = ['результат', 'результата', 'результатов'],
+  noun = [tx('результат'), tx('результата'), tx('результатов')],
 }: {
   total: number | undefined;
   loading?: boolean;
@@ -75,19 +78,24 @@ export function FilterSummary({
   noun?: readonly [string, string, string];
 }): ReactNode {
   return (
-    <div className="text-meta text-muted-foreground flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1" aria-live="polite">
+    <div
+      className="text-meta text-muted-foreground flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1"
+      aria-live="polite"
+    >
       {loading ? (
         <span className="inline-flex items-center gap-2">
-          <Spinner className="size-3.5" /> Ищем…
+          <Spinner className="size-3.5" /> {tx('Ищем…')}
         </span>
       ) : total !== undefined ? (
         <span>
-          Найдено <span className="text-ink font-semibold tabular-nums">{total}</span> {plural(total, noun)}
+          {tx('Найдено')} <span className="text-ink font-semibold tabular-nums">{total}</span>{' '}
+          {plural(total, noun)}
         </span>
       ) : null}
       {activeCount > 0 ? (
         <Button variant="ghost" size="sm" onClick={onReset} className="-ml-1">
-          <RotateCcw className="size-3.5" aria-hidden /> Сбросить {activeCount > 1 ? `фильтры (${activeCount})` : 'фильтр'}
+          <RotateCcw className="size-3.5" aria-hidden /> {tx('Сбросить')}{' '}
+          {activeCount > 1 ? tx('фильтры ({{v0}})', { v0: activeCount }) : tx('фильтр')}
         </Button>
       ) : null}
     </div>

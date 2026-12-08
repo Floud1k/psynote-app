@@ -1,12 +1,12 @@
+import { DelayedSkeleton } from '@/shared/fx/motion';
 import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { Navigate, useParams, type RouteObject } from 'react-router';
-import { Skeleton } from '@/shared/ui';
 
 /** Psychologist-facing screens (admin routes live in routes.ts / router.tsx). */
 const load = (factory: () => Promise<{ default: ComponentType }>) => {
   const C = lazy(factory);
   return (
-    <Suspense fallback={<Skeleton className="rounded-card h-[40rem]" />}>
+    <Suspense fallback={<DelayedSkeleton />}>
       <C />
     </Suspense>
   );
@@ -32,13 +32,34 @@ export const APP_ROUTES: RouteObject[] = [
   { path: '/money/*', element: load(() => import('@/pages/money/MoneyPage')) },
   { path: '/time/*', element: load(() => import('@/pages/time/TimePage')) },
   { path: '/techniques', element: load(() => import('@/pages/techniques/TechniquesSearchPage')) },
-  { path: '/techniques/favorites', element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'FavoritesPage') },
-  { path: '/techniques/mine', element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'MinePage') },
-  { path: '/techniques/notes', element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'NotesPage') },
-  { path: '/techniques/modalities', element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'ModalitiesPage') },
-  { path: '/techniques/modalities/:key', element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'ModalityPage') },
-  { path: '/techniques/new', element: named(() => import('@/pages/techniques/TechniqueEditPage'), 'NewTechniquePage') },
-  { path: '/techniques/:slug/edit', element: named(() => import('@/pages/techniques/TechniqueEditPage'), 'EditTechniquePage') },
+  {
+    path: '/techniques/favorites',
+    element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'FavoritesPage'),
+  },
+  {
+    path: '/techniques/mine',
+    element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'MinePage'),
+  },
+  {
+    path: '/techniques/notes',
+    element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'NotesPage'),
+  },
+  {
+    path: '/techniques/modalities',
+    element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'ModalitiesPage'),
+  },
+  {
+    path: '/techniques/modalities/:key',
+    element: named(() => import('@/pages/techniques/TechniqueCollectionsPage'), 'ModalityPage'),
+  },
+  {
+    path: '/techniques/new',
+    element: named(() => import('@/pages/techniques/TechniqueEditPage'), 'NewTechniquePage'),
+  },
+  {
+    path: '/techniques/:slug/edit',
+    element: named(() => import('@/pages/techniques/TechniqueEditPage'), 'EditTechniquePage'),
+  },
   { path: '/techniques/:slug', element: load(() => import('@/pages/techniques/TechniquePage')) },
   { path: '/diary', element: named(() => import('@/pages/diary/DiaryPage'), 'DiaryPage') },
   { path: '/diary/crisis-plan', element: named(() => import('@/pages/diary/DiaryPage'), 'CrisisPlanPage') },

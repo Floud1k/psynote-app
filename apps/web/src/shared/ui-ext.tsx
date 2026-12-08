@@ -2,9 +2,20 @@ import { useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, Switch, cn } from '@/shared/ui';
 import { monthTitle, shiftMonth } from '@/shared/lib/dates';
+import { tx } from '@/shared/i18n';
 
 /** Card wrapper used across pages. */
-export function Section({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }): ReactNode {
+export function Section({
+  title,
+  actions,
+  children,
+  className,
+}: {
+  title?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}): ReactNode {
   return (
     <section className={cn('bg-paper rounded-card shadow-paper flex flex-col gap-3 p-4 sm:p-5', className)}>
       {title || actions ? (
@@ -19,17 +30,30 @@ export function Section({ title, actions, children, className }: { title?: React
 }
 
 /** ‹ Декабрь 2026 › with an optional upper bound. */
-export function MonthNav({ month, onChange, max }: { month: string; onChange: (m: string) => void; max?: string }): ReactNode {
+export function MonthNav({
+  month,
+  onChange,
+  max,
+}: {
+  month: string;
+  onChange: (m: string) => void;
+  max?: string;
+}): ReactNode {
   return (
     <div className="bg-paper-sunk flex items-center gap-1 rounded-full p-0.5">
-      <Button variant="ghost" size="icon-sm" aria-label="Предыдущий месяц" onClick={() => onChange(shiftMonth(month, -1))}>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={tx('Предыдущий месяц')}
+        onClick={() => onChange(shiftMonth(month, -1))}
+      >
         <ChevronLeft className="size-4" />
       </Button>
       <span className="text-control min-w-32 text-center font-semibold">{monthTitle(month)}</span>
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Следующий месяц"
+        aria-label={tx('Следующий месяц')}
         disabled={!!max && month >= max}
         onClick={() => onChange(shiftMonth(month, 1))}
       >
@@ -42,7 +66,7 @@ export function MonthNav({ month, onChange, max }: { month: string; onChange: (m
 /** Destructive action that asks once more inline ("Удалить?"). */
 export function ConfirmButton({
   children,
-  confirmLabel = 'Точно?',
+  confirmLabel = tx('Точно?'),
   onConfirm,
   className,
   size = 'sm',
@@ -78,7 +102,15 @@ export function ConfirmButton({
 }
 
 /** Small pill (status, debt). */
-export function Pill({ tone = 'neutral', children, className }: { tone?: 'success' | 'warning' | 'danger' | 'info' | 'primary' | 'neutral'; children: ReactNode; className?: string }): ReactNode {
+export function Pill({
+  tone = 'neutral',
+  children,
+  className,
+}: {
+  tone?: 'success' | 'warning' | 'danger' | 'info' | 'primary' | 'neutral';
+  children: ReactNode;
+  className?: string;
+}): ReactNode {
   const tones = {
     success: 'bg-good-wash text-good',
     warning: 'bg-warn-wash text-warn',
@@ -87,18 +119,39 @@ export function Pill({ tone = 'neutral', children, className }: { tone?: 'succes
     primary: 'bg-cta/15 text-cta',
     neutral: 'bg-paper-sunk text-muted-foreground',
   } as const;
-  return <span className={cn('text-caption inline-flex h-5.5 shrink-0 items-center gap-1 rounded-full px-2 font-semibold', tones[tone], className)}>{children}</span>;
+  return (
+    <span
+      className={cn(
+        'text-caption inline-flex h-5.5 shrink-0 items-center gap-1 rounded-full px-2 font-semibold',
+        tones[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
 }
 
 /** Page wrapper with the standard enter animation and spacing. */
 export function Page({ children }: { children: ReactNode }): ReactNode {
-  return <div className="animate-fade-in mx-auto flex w-full max-w-5xl flex-col gap-4 pt-1">{children}</div>;
+  return <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 pt-1">{children}</div>;
 }
 
 /** Tabs as segmented buttons bound to a value. */
-export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { value: T; label: string }[]; value: T; onChange: (v: T) => void }): ReactNode {
+export function Tabs<T extends string>({
+  tabs,
+  value,
+  onChange,
+}: {
+  tabs: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}): ReactNode {
   return (
-    <div role="tablist" className="bg-paper-sunk scrollbar-none flex max-w-full gap-0.5 overflow-x-auto rounded-full p-0.5">
+    <div
+      role="tablist"
+      className="bg-paper-sunk scrollbar-none flex max-w-full gap-0.5 overflow-x-auto rounded-full p-0.5"
+    >
       {tabs.map((t) => (
         <button
           key={t.value}
@@ -119,12 +172,24 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { valu
 }
 
 /** Switch with a visible caption (the kit's Switch carries only an aria-label). */
-export function LabeledSwitch({ label, checked, onCheckedChange, hint }: { label: string; checked: boolean; onCheckedChange: (v: boolean) => void; hint?: string }): ReactNode {
+export function LabeledSwitch({
+  label,
+  checked,
+  onCheckedChange,
+  hint,
+}: {
+  label: string;
+  checked: boolean;
+  onCheckedChange: (v: boolean) => void;
+  hint?: string;
+}): ReactNode {
   return (
     <span className="flex items-center gap-2.5">
       <Switch label={label} checked={checked} onCheckedChange={onCheckedChange} />
       <span className="flex flex-col">
-        <span className="text-control cursor-pointer" onClick={() => onCheckedChange(!checked)}>{label}</span>
+        <span className="text-control cursor-pointer" onClick={() => onCheckedChange(!checked)}>
+          {label}
+        </span>
         {hint ? <span className="text-caption text-muted-foreground">{hint}</span> : null}
       </span>
     </span>

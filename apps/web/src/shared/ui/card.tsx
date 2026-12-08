@@ -3,20 +3,14 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from './cn.js';
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>): ReactNode {
-  return (
-    <div className={cn('bg-paper text-ink rounded-card shadow-paper', className)} {...props} />
-  );
+  return <div className={cn('bg-paper text-ink rounded-card shadow-paper', className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>): ReactNode {
   return <div className={cn('flex flex-col space-y-1.5 p-6', className)} {...props} />;
 }
 
-export function CardTitle({
-  className,
-  children,
-  ...props
-}: HTMLAttributes<HTMLHeadingElement>): ReactNode {
+export function CardTitle({ className, children, ...props }: HTMLAttributes<HTMLHeadingElement>): ReactNode {
   // `children` is destructured and rendered explicitly rather than left to the
   // spread: a heading whose content arrives invisibly cannot be checked for
   // being empty, and an empty heading is a real accessibility defect.
@@ -27,10 +21,7 @@ export function CardTitle({
   );
 }
 
-export function CardDescription({
-  className,
-  ...props
-}: HTMLAttributes<HTMLParagraphElement>): ReactNode {
+export function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>): ReactNode {
   return <p className={cn('text-muted-foreground text-sm', className)} {...props} />;
 }
 

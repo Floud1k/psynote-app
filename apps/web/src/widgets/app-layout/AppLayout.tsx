@@ -1,15 +1,21 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { useSettings } from '@/entities/settings/api';
+import { setDisplayCurrency } from '@/shared/lib/money';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useSection } from '@/shared/theme/section';
 import { useThemeSync } from '@/shared/theme/useThemeSync';
 import { ScrollArea, cn, useMediaQuery } from '@/shared/ui';
+import { Snowfall } from '@/shared/fx/Snowfall';
+import { installRipple } from '@/shared/fx/motion';
+
+installRipple();
 import { ImpersonationBanner, SubscriptionBanner } from './Banners';
 import { MenuPanel } from './MenuPanel';
 import { MobileNav } from './MobileNav';
 import { Railbar } from './Railbar';
 import { activeItem, visibleMenu } from './menu';
+import { tx } from '@/shared/i18n';
 
 const OPEN_DELAY_MS = 120;
 const CLOSE_DELAY_MS = 220;
@@ -22,6 +28,8 @@ export function AppLayout(): ReactNode {
   const { pathname } = useLocation();
   const { user } = useAuth();
   const { data: settings } = useSettings();
+  // Money everywhere is shown in the user's currency (formatMoney reads it).
+  setDisplayCurrency(settings?.currency);
   const narrow = useMediaQuery('(max-width: 767.98px)');
   useThemeSync();
 
@@ -51,6 +59,7 @@ export function AppLayout(): ReactNode {
   return (
     <div className="relative isolate flex h-dvh gap-2 px-4 pt-4 md:gap-5 md:py-4 md:pr-3 md:pl-4">
       <div aria-hidden className="app-backdrop" />
+      <Snowfall className="pointer-events-none fixed inset-0 -z-[1]" />
       {narrow ? (
         <MobileNav app={app} admin={admin} activeKey={active?.key} />
       ) : (
@@ -61,7 +70,7 @@ export function AppLayout(): ReactNode {
           onKeyDown={(e) => e.key === 'Escape' && setExpanded(false)}
         >
           <nav
-            aria-label="Навигация"
+            aria-label={tx('Навигация')}
             className="bg-glass rounded-glass shadow-glass flex min-w-0 backdrop-blur-xl backdrop-saturate-180"
           >
             <Railbar app={app} admin={admin} activeKey={active?.key} expanded={expanded} />
@@ -69,11 +78,18 @@ export function AppLayout(): ReactNode {
           <div
             className={cn(
               'absolute inset-y-0 left-full pl-2 transition-[translate,opacity,visibility] duration-200 ease-out motion-reduce:transition-none',
-              expanded ? 'visible translate-x-0 opacity-100' : 'pointer-events-none invisible -translate-x-2 opacity-0',
+              expanded
+                ? 'visible translate-x-0 opacity-100'
+                : 'pointer-events-none invisible -translate-x-2 opacity-0',
             )}
           >
             <div className="bg-glass rounded-glass shadow-glass h-full overflow-hidden backdrop-blur-2xl backdrop-saturate-180">
-              <MenuPanel app={app} admin={admin} activeKey={active?.key} onNavigate={() => setExpanded(false)} />
+              <MenuPanel
+                app={app}
+                admin={admin}
+                activeKey={active?.key}
+                onNavigate={() => setExpanded(false)}
+              />
             </div>
           </div>
         </div>
@@ -82,12 +98,15 @@ export function AppLayout(): ReactNode {
       <main className="min-w-0 flex-1 md:min-h-0">
         <ScrollArea
           className="h-full"
-          viewportClassName={cn('md:px-1 [&>div>*]:mx-auto', narrow ? 'pb-32' : 'pb-6')}
+          viewportClassName={cn('pt-3 md:px-1 [&>div>*]:mx-auto', narrow ? 'pb-32' : 'pb-6')}
         >
           <div className="flex w-full max-w-6xl flex-col gap-3">
             <ImpersonationBanner />
             <SubscriptionBanner />
-            <Outlet />
+            {/* Material "fade through" when the section changes; tabs inside a page don't re-animate. */}
+            <div key={pathname.split('/')[1] ?? ''} className="md-page-in flex flex-col gap-3">
+              <Outlet />
+            </div>
           </div>
         </ScrollArea>
       </main>

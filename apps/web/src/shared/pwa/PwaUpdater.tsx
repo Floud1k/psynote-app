@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { toast } from '@/shared/ui';
+import { tx } from '@/shared/i18n';
 
 /** The app stays open for days: check for a new build hourly, not only on load. */
 const CHECK_EVERY_MS = 60 * 60 * 1000;
@@ -24,17 +25,17 @@ export function PwaUpdater(): ReactNode {
 
   useEffect(() => {
     if (!needRefresh) return;
-    toast('Доступна новая версия', {
+    toast(tx('Доступна новая версия'), {
       id: TOAST_ID,
       duration: Infinity,
       action: {
-        label: 'Обновить',
+        label: tx('Обновить'),
         onClick: () => {
           if (registrationRef.current?.waiting) void updateServiceWorker(true);
           else window.location.reload();
         },
       },
-      cancel: { label: 'Позже', onClick: () => setNeedRefresh(false) },
+      cancel: { label: tx('Позже'), onClick: () => setNeedRefresh(false) },
     });
   }, [needRefresh, setNeedRefresh, updateServiceWorker]);
 

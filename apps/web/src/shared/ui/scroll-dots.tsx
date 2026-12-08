@@ -35,13 +35,7 @@ interface ScrollDotsProps {
  * reads as "more this way". A dot scrolls to its screenful. Nothing is drawn
  * while everything fits.
  */
-export function ScrollDots({
-  target,
-  watch,
-  label,
-  pageLabel,
-  className,
-}: ScrollDotsProps): ReactNode {
+export function ScrollDots({ target, watch, label, pageLabel, className }: ScrollDotsProps): ReactNode {
   const [position, setPosition] = useState<Position>({ pages: 1, page: 0 });
 
   useEffect(() => {
@@ -49,9 +43,7 @@ export function ScrollDots({
     if (!row) return;
     const measure = (): void => {
       const next = positionOf(row);
-      setPosition((current) =>
-        current.pages === next.pages && current.page === next.page ? current : next,
-      );
+      setPosition((current) => (current.pages === next.pages && current.page === next.page ? current : next));
     };
     measure();
     row.addEventListener('scroll', measure, { passive: true });

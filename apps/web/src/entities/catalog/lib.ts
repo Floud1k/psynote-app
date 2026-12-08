@@ -1,18 +1,25 @@
-import type { SessionTechnique, TechniqueFields, TechniqueListItem, TechniqueListQuery, TechniqueView } from '@psynote/contracts';
+import type {
+  SessionTechnique,
+  TechniqueFields,
+  TechniqueListItem,
+  TechniqueListQuery,
+  TechniqueView,
+} from '@psynote/contracts';
+import { tx } from '@/shared/i18n';
 
 /** Example queries from the legacy «Под рукой» app. */
 export const EXAMPLES = [
-  'Клиентка в остром стрессе, плачет',
-  'Семейная пара, конфликт из-за денег',
-  'РПП, срыв, чувство вины',
-  'Панические атаки',
-  'Утрата близкого',
-  'Подросток, гнев',
-  'Выгорание',
-  'Первая встреча с ребёнком',
-  'Узнала об измене',
-  'Муж пьёт',
-  'Метафорические карты',
+  tx('Клиентка в остром стрессе, плачет'),
+  tx('Семейная пара, конфликт из-за денег'),
+  tx('РПП, срыв, чувство вины'),
+  tx('Панические атаки'),
+  tx('Утрата близкого'),
+  tx('Подросток, гнев'),
+  tx('Выгорание'),
+  tx('Первая встреча с ребёнком'),
+  tx('Узнала об измене'),
+  tx('Муж пьёт'),
+  tx('Метафорические карты'),
 ];
 
 export interface TechniqueFilters {
@@ -41,21 +48,24 @@ export function activeFilterCount(f: TechniqueFilters): number {
 
 /** Exercise text for the client: no limits or questions meant for the psychologist (legacy clientText). */
 export function clientText(t: Pick<TechniqueView, 'title' | 'goal' | 'materials' | 'steps'>): string {
-  const out = [t.title, '', 'Зачем: ' + t.goal];
-  if (t.materials.length) out.push('Понадобится: ' + t.materials.join(', '));
-  if (t.steps.length) out.push('', 'Как выполнять:', ...t.steps.map((s, i) => `${i + 1}. ${s}`));
+  const out = [t.title, '', tx('Зачем: ') + t.goal];
+  if (t.materials.length) out.push(tx('Понадобится: ') + t.materials.join(', '));
+  if (t.steps.length) out.push('', tx('Как выполнять:'), ...t.steps.map((s, i) => `${i + 1}. ${s}`));
   return out.join('\n');
 }
 
 /** Adds a picked technique to a session's list (no duplicates, rating not set yet). */
-export function mergePicked(existing: SessionTechnique[], picked: { slug: string; title: string }): SessionTechnique[] {
+export function mergePicked(
+  existing: SessionTechnique[],
+  picked: { slug: string; title: string },
+): SessionTechnique[] {
   if (existing.some((x) => x.slug === picked.slug)) return existing;
   return [...existing, { slug: picked.slug, title: picked.title, rating: null }];
 }
 
 export function sourceBadge(t: Pick<TechniqueListItem, 'source' | 'overridden'>): string | null {
-  if (t.source === 'custom') return 'Своя';
-  if (t.overridden) return 'Изменена';
+  if (t.source === 'custom') return tx('Своя');
+  if (t.overridden) return tx('Изменена');
   return null;
 }
 

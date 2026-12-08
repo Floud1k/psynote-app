@@ -3,6 +3,7 @@ import type { TechniqueListItem } from '@psynote/contracts';
 import { toast } from '@/shared/ui';
 import { errorMessage } from '@/shared/api/errors';
 import { usePickForSession } from '@/entities/catalog/api';
+import { tx } from '@/shared/i18n';
 
 /** Pick mode (?pickFor=<sessionId>): adds the technique to the session and returns to it. */
 export function usePick() {
@@ -16,7 +17,7 @@ export function usePick() {
       { sessionId: pickFor, slug: t.slug, title: t.title },
       {
         onSuccess: () => {
-          toast.success(`Добавлено к сессии: ${t.title}`);
+          toast.success(tx('Добавлено к сессии: {{v0}}', { v0: t.title }));
           navigate(`/sessions/${pickFor}`);
         },
         onError: (e) => toast.error(errorMessage(e)),

@@ -5,6 +5,7 @@ import { AccountMenu } from './AccountMenu';
 import { Logo } from './Logo';
 import { RailButton } from './RailButton';
 import { railSectionClass, sectionVar } from './railStyles';
+import { tx } from '@/shared/i18n';
 
 interface Props {
   app: MenuItem[];
@@ -20,7 +21,12 @@ export function Railbar({ app, admin, activeKey, expanded }: Props): ReactNode {
   const settings = app.find((i) => i.key === 'settings');
   const item = (i: MenuItem) => (
     <li key={i.key}>
-      <RailButton asChild label={i.label} hideTip={expanded} className={railSectionClass(i.key === activeKey)}>
+      <RailButton
+        asChild
+        label={i.label}
+        hideTip={expanded}
+        className={railSectionClass(i.key === activeKey)}
+      >
         <Link to={i.to} aria-current={i.key === activeKey ? 'page' : undefined} style={sectionVar(i.section)}>
           <i.icon className="size-5" aria-hidden />
         </Link>
@@ -30,7 +36,7 @@ export function Railbar({ app, admin, activeKey, expanded }: Props): ReactNode {
 
   return (
     <div className="flex w-15 shrink-0 flex-col items-center gap-3 py-3">
-      <RailButton asChild label="PsyNote — Сегодня" hideTip={expanded}>
+      <RailButton asChild label={tx('PsyNote — Сегодня')} hideTip={expanded}>
         <Link to="/today" className="rounded-field grid size-10 shrink-0 place-items-center">
           <Logo />
         </Link>

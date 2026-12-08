@@ -38,12 +38,16 @@ describe('LoginPage', () => {
   });
 
   it('submits and shows the server error', async () => {
-    const login = vi.fn().mockRejectedValue(new ApiError(401, 'INVALID_CREDENTIALS', 'Неверный email или пароль'));
+    const login = vi
+      .fn()
+      .mockRejectedValue(new ApiError(401, 'INVALID_CREDENTIALS', 'Неверный email или пароль'));
     renderWith(<LoginPage />, { login });
     await userEvent.type(screen.getByLabelText('Email'), 'Anna@Example.com');
     await userEvent.type(screen.getByLabelText('Пароль'), 'secret');
     await userEvent.click(screen.getByRole('button', { name: 'Войти' }));
-    await waitFor(() => expect(login).toHaveBeenCalledWith({ email: 'anna@example.com', password: 'secret' }));
+    await waitFor(() =>
+      expect(login).toHaveBeenCalledWith({ email: 'anna@example.com', password: 'secret' }),
+    );
     expect(await screen.findByRole('alert')).toHaveTextContent('Неверный email или пароль');
   });
 });

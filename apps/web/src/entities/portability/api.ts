@@ -2,28 +2,29 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ImportCounts, ImportPreview, ImportResult, LegacyImportRequest } from '@psynote/contracts';
 import { BackupFormatError, BackupPasswordError, decryptBackup } from '@psynote/legacy';
 import { api, http } from '@/shared/api/client';
+import { tx } from '@/shared/i18n';
 
 /** Russian labels for the import counters, in display order. */
 export const COUNT_LABELS: [keyof ImportCounts, string][] = [
-  ['clients', 'Клиенты'],
-  ['sessions', 'Записи'],
-  ['series', 'Постоянные серии'],
-  ['services', 'Услуги'],
-  ['notes', 'Заметки о клиентах'],
-  ['goals', 'Цели'],
-  ['scales', 'Результаты шкал'],
-  ['packages', 'Пакеты встреч'],
-  ['expenses', 'Траты практики'],
-  ['supervision', 'Супервизии и обучение'],
-  ['supervisionTopics', 'Темы к супервизии'],
-  ['diary', 'Записи дневника'],
-  ['dayNotes', 'Заметки на день'],
-  ['householdExpenses', 'Личные траты'],
-  ['vacations', 'Отпуска'],
-  ['favorites', 'Избранные техники'],
-  ['techniqueNotes', 'Заметки к техникам'],
-  ['customTechniques', 'Свои техники'],
-  ['overrides', 'Изменённые техники'],
+  ['clients', tx('Клиенты')],
+  ['sessions', tx('Записи')],
+  ['series', tx('Постоянные серии')],
+  ['services', tx('Услуги')],
+  ['notes', tx('Заметки о клиентах')],
+  ['goals', tx('Цели')],
+  ['scales', tx('Результаты шкал')],
+  ['packages', tx('Пакеты встреч')],
+  ['expenses', tx('Траты практики')],
+  ['supervision', tx('Супервизии и обучение')],
+  ['supervisionTopics', tx('Темы к супервизии')],
+  ['diary', tx('Записи дневника')],
+  ['dayNotes', tx('Заметки на день')],
+  ['householdExpenses', tx('Личные траты')],
+  ['vacations', tx('Отпуска')],
+  ['favorites', tx('Избранные техники')],
+  ['techniqueNotes', tx('Заметки к техникам')],
+  ['customTechniques', tx('Свои техники')],
+  ['overrides', tx('Изменённые техники')],
 ];
 
 /** Non-zero counters as label/value rows. */
@@ -39,14 +40,18 @@ export async function readLegacyBackup(fileText: string, password: string): Prom
     if (!payload || typeof payload !== 'object' || !payload.data) throw new BackupFormatError();
     return payload;
   } catch (e) {
-    if (e instanceof BackupPasswordError) throw new Error('Неверный пароль резервной копии', { cause: e });
-    if (e instanceof BackupFormatError || e instanceof SyntaxError) throw new Error('Это не файл резервной копии PsyNote', { cause: e });
+    if (e instanceof BackupPasswordError)
+      throw new Error(tx('Неверный пароль резервной копии'), { cause: e });
+    if (e instanceof BackupFormatError || e instanceof SyntaxError)
+      throw new Error(tx('Это не файл резервной копии PsyNote'), { cause: e });
     throw e;
   }
 }
 
 export const usePreviewImport = () =>
-  useMutation({ mutationFn: (p: LegacyImportRequest) => api.post<ImportPreview>('/portability/import/preview', p) });
+  useMutation({
+    mutationFn: (p: LegacyImportRequest) => api.post<ImportPreview>('/portability/import/preview', p),
+  });
 
 export function useImportLegacy() {
   const qc = useQueryClient();

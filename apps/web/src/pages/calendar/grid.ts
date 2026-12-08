@@ -1,4 +1,5 @@
 import { addDays, weekday } from '@/shared/lib/dates';
+import { tx } from '@/shared/i18n';
 
 /** Monday-first month grid: weeks of 7 dates (null outside the month). */
 export function monthGrid(month: string): (string | null)[][] {
@@ -12,4 +13,4 @@ export function monthGrid(month: string): (string | null)[][] {
   return weeks;
 }
 
-export const WEEK_HEAD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+export const WEEK_HEAD = [tx('Пн'), tx('Вт'), tx('Ср'), tx('Чт'), tx('Пт'), tx('Сб'), tx('Вс')];

@@ -16,6 +16,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { SectionId } from '@/shared/theme/section';
+import { tx } from '@/shared/i18n';
 
 export interface MenuItem {
   key: string;
@@ -34,23 +35,43 @@ export interface MenuContext {
 }
 
 export const APP_MENU: MenuItem[] = [
-  { key: 'today', label: 'Сегодня', to: '/today', icon: Sparkles, section: 'today', primary: true },
-  { key: 'clients', label: 'Клиенты', to: '/clients', icon: Users, section: 'clients', primary: true },
-  { key: 'calendar', label: 'Календарь', to: '/calendar', icon: CalendarDays, section: 'calendar', primary: true },
-  { key: 'money', label: 'Деньги', to: '/money', icon: Wallet, section: 'money' },
-  { key: 'time', label: 'Время', to: '/time', icon: Timer, section: 'time' },
-  { key: 'techniques', label: 'Техники', to: '/techniques', icon: BookOpenText, section: 'techniques', primary: true },
-  { key: 'diary', label: 'Дневник', to: '/diary', icon: NotebookPen, section: 'diary' },
-  { key: 'home', label: 'Дом', to: '/home', icon: House, section: 'home' },
-  { key: 'settings', label: 'Настройки', to: '/settings', icon: Settings, section: 'settings' },
+  { key: 'today', label: tx('Сегодня'), to: '/today', icon: Sparkles, section: 'today', primary: true },
+  { key: 'clients', label: tx('Клиенты'), to: '/clients', icon: Users, section: 'clients', primary: true },
+  {
+    key: 'calendar',
+    label: tx('Календарь'),
+    to: '/calendar',
+    icon: CalendarDays,
+    section: 'calendar',
+    primary: true,
+  },
+  { key: 'money', label: tx('Деньги'), to: '/money', icon: Wallet, section: 'money' },
+  { key: 'time', label: tx('Время'), to: '/time', icon: Timer, section: 'time' },
+  {
+    key: 'techniques',
+    label: tx('Техники'),
+    to: '/techniques',
+    icon: BookOpenText,
+    section: 'techniques',
+    primary: true,
+  },
+  { key: 'diary', label: tx('Дневник'), to: '/diary', icon: NotebookPen, section: 'diary' },
+  { key: 'home', label: tx('Дом'), to: '/home', icon: House, section: 'home' },
+  { key: 'settings', label: tx('Настройки'), to: '/settings', icon: Settings, section: 'settings' },
 ];
 
 export const ADMIN_MENU: MenuItem[] = [
-  { key: 'admin-users', label: 'Пользователи', to: '/admin/users', icon: UsersRound, section: 'admin' },
-  { key: 'admin-plans', label: 'Тарифы', to: '/admin/plans', icon: CreditCard, section: 'admin' },
-  { key: 'admin-catalog', label: 'Каталог техник', to: '/admin/catalog/techniques', icon: Library, section: 'admin' },
-  { key: 'admin-stats', label: 'Статистика', to: '/admin/stats', icon: ChartColumn, section: 'admin' },
-  { key: 'admin-audit', label: 'Аудит', to: '/admin/audit', icon: ClipboardList, section: 'admin' },
+  { key: 'admin-users', label: tx('Пользователи'), to: '/admin/users', icon: UsersRound, section: 'admin' },
+  { key: 'admin-plans', label: tx('Тарифы'), to: '/admin/plans', icon: CreditCard, section: 'admin' },
+  {
+    key: 'admin-catalog',
+    label: tx('Каталог техник'),
+    to: '/admin/catalog/techniques',
+    icon: Library,
+    section: 'admin',
+  },
+  { key: 'admin-stats', label: tx('Статистика'), to: '/admin/stats', icon: ChartColumn, section: 'admin' },
+  { key: 'admin-audit', label: tx('Аудит'), to: '/admin/audit', icon: ClipboardList, section: 'admin' },
 ];
 
 /** Menu for this user: "Дом" only in home mode, admin items only for (non-impersonating) admins. */

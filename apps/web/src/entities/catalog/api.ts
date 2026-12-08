@@ -26,7 +26,12 @@ export const ck = {
   notes: (slug?: string) => [...ck.all, 'notes', slug ?? 'all'] as const,
 };
 
-export const useCatalogMeta = () => useQuery({ queryKey: ck.meta(), queryFn: () => api.get<CatalogMeta>('/catalog/meta'), staleTime: 5 * 60_000 });
+export const useCatalogMeta = () =>
+  useQuery({
+    queryKey: ck.meta(),
+    queryFn: () => api.get<CatalogMeta>('/catalog/meta'),
+    staleTime: 5 * 60_000,
+  });
 
 export function useTechniques(f: TechniqueFilters, enabled = true) {
   const params = techniqueParams(f);
@@ -39,14 +44,30 @@ export function useTechniques(f: TechniqueFilters, enabled = true) {
 }
 
 export const useTechnique = (slug: string) =>
-  useQuery({ queryKey: ck.one(slug), queryFn: () => api.get<TechniqueView>(`/catalog/techniques/${slug}`), enabled: !!slug });
+  useQuery({
+    queryKey: ck.one(slug),
+    queryFn: () => api.get<TechniqueView>(`/catalog/techniques/${slug}`),
+    enabled: !!slug,
+  });
 export const useSimilar = (slug: string) =>
-  useQuery({ queryKey: ck.similar(slug), queryFn: () => api.get<SimilarTechnique[]>(`/catalog/techniques/${slug}/similar`), enabled: !!slug });
+  useQuery({
+    queryKey: ck.similar(slug),
+    queryFn: () => api.get<SimilarTechnique[]>(`/catalog/techniques/${slug}/similar`),
+    enabled: !!slug,
+  });
 export const useModalities = () =>
-  useQuery({ queryKey: ck.modalities(), queryFn: () => api.get<ModalityView[]>('/catalog/modalities'), staleTime: 5 * 60_000 });
+  useQuery({
+    queryKey: ck.modalities(),
+    queryFn: () => api.get<ModalityView[]>('/catalog/modalities'),
+    staleTime: 5 * 60_000,
+  });
 export const useModality = (key: string) =>
-  useQuery({ queryKey: ck.modality(key), queryFn: () => api.get<ModalityView>(`/catalog/modalities/${key}`) });
-export const useLibrary = () => useQuery({ queryKey: ck.library(), queryFn: () => api.get<LibraryView>('/library') });
+  useQuery({
+    queryKey: ck.modality(key),
+    queryFn: () => api.get<ModalityView>(`/catalog/modalities/${key}`),
+  });
+export const useLibrary = () =>
+  useQuery({ queryKey: ck.library(), queryFn: () => api.get<LibraryView>('/library') });
 export const useTechniqueNotes = (slug?: string) =>
   useQuery({
     queryKey: ck.notes(slug),
@@ -57,14 +78,33 @@ export function useLibraryMutations() {
   const qc = useQueryClient();
   const inv = () => qc.invalidateQueries({ queryKey: ck.all });
   return {
-    favorite: useApiMutation((a: { slug: string; on: boolean }) => (a.on ? api.put(`/library/favorites/${a.slug}`) : api.delete(`/library/favorites/${a.slug}`)), inv),
-    addNote: useApiMutation((a: { slug: string; text: string }) => api.post<TechniqueNote>(`/library/techniques/${a.slug}/notes`, { text: a.text }), inv),
+    favorite: useApiMutation(
+      (a: { slug: string; on: boolean }) =>
+        a.on ? api.put(`/library/favorites/${a.slug}`) : api.delete(`/library/favorites/${a.slug}`),
+      inv,
+    ),
+    addNote: useApiMutation(
+      (a: { slug: string; text: string }) =>
+        api.post<TechniqueNote>(`/library/techniques/${a.slug}/notes`, { text: a.text }),
+      inv,
+    ),
     removeNote: useApiMutation((id: string) => api.delete(`/library/notes/${id}`), inv),
     createCustom: useApiMutation((f: TechniqueFields) => api.post<TechniqueView>('/library/custom', f), inv),
-    updateCustom: useApiMutation((a: { slug: string; fields: TechniqueFields }) => api.patch<TechniqueView>(`/library/custom/${a.slug}`, a.fields), inv),
+    updateCustom: useApiMutation(
+      (a: { slug: string; fields: TechniqueFields }) =>
+        api.patch<TechniqueView>(`/library/custom/${a.slug}`, a.fields),
+      inv,
+    ),
     removeCustom: useApiMutation((slug: string) => api.delete(`/library/custom/${slug}`), inv),
-    setOverride: useApiMutation((a: { slug: string; fields: TechniqueFields }) => api.put<TechniqueView>(`/library/overrides/${a.slug}`, a.fields), inv),
-    resetOverride: useApiMutation((slug: string) => api.delete<TechniqueView>(`/library/overrides/${slug}`), inv),
+    setOverride: useApiMutation(
+      (a: { slug: string; fields: TechniqueFields }) =>
+        api.put<TechniqueView>(`/library/overrides/${a.slug}`, a.fields),
+      inv,
+    ),
+    resetOverride: useApiMutation(
+      (slug: string) => api.delete<TechniqueView>(`/library/overrides/${slug}`),
+      inv,
+    ),
   };
 }
 
@@ -84,7 +124,9 @@ export function usePickForSession() {
   return useMutation({
     mutationFn: async (a: { sessionId: string; slug: string; title: string }) => {
       const s = await api.get<SessionDetail>(`/sessions/${a.sessionId}`);
-      return api.put<SessionDetail>(`/sessions/${a.sessionId}/techniques`, { techniques: mergePicked(s.techniques, a) });
+      return api.put<SessionDetail>(`/sessions/${a.sessionId}/techniques`, {
+        techniques: mergePicked(s.techniques, a),
+      });
     },
     onSuccess: (data) => {
       qc.setQueryData(['practice', 'session', data.id], data);

@@ -4,14 +4,24 @@ import { LogOut, Menu as MenuIcon, X } from 'lucide-react';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { Avatar, cn } from '@/shared/ui';
 import { ThemeSwitch } from './AccountMenu';
+import { LanguageSelect } from './LanguageSelect';
 import type { MenuItem } from './menu';
 import { sectionVar } from './railStyles';
+import { tx } from '@/shared/i18n';
 
 /**
  * Phone navigation: a glass bottom bar with the main sections and "Ещё", which slides up a sheet
  * with every section, the theme switch and sign-out.
  */
-export function MobileNav({ app, admin, activeKey }: { app: MenuItem[]; admin: MenuItem[]; activeKey: string | undefined }): ReactNode {
+export function MobileNav({
+  app,
+  admin,
+  activeKey,
+}: {
+  app: MenuItem[];
+  admin: MenuItem[];
+  activeKey: string | undefined;
+}): ReactNode {
   const { pathname } = useLocation();
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
@@ -28,7 +38,8 @@ export function MobileNav({ app, admin, activeKey }: { app: MenuItem[]; admin: M
   }, [open]);
 
   const primary = app.filter((i) => i.primary);
-  const row = 'rounded-well text-item text-ink flex min-h-11 w-full items-center gap-3 px-3 text-left font-medium hover:bg-glass-fill';
+  const row =
+    'rounded-well text-item text-ink flex min-h-11 w-full items-center gap-3 px-3 text-left font-medium hover:bg-glass-fill';
 
   return (
     <>
@@ -44,7 +55,7 @@ export function MobileNav({ app, admin, activeKey }: { app: MenuItem[]; admin: M
         id="mobile-menu"
         role="dialog"
         aria-modal="true"
-        aria-label="Меню"
+        aria-label={tx('Меню')}
         className={cn(
           'bg-glass-thick rounded-t-glass shadow-glass fixed inset-x-0 bottom-0 z-[45] max-h-[85dvh] overflow-y-auto px-3 pt-3 pb-24 backdrop-blur-xl',
           'transition-[translate,visibility] duration-200 ease-out',
@@ -75,14 +86,15 @@ export function MobileNav({ app, admin, activeKey }: { app: MenuItem[]; admin: M
         </ul>
         <div className="mt-3 flex items-center gap-3 px-1">
           <ThemeSwitch className="flex-1" />
+          <LanguageSelect compact />
         </div>
         <button type="button" className={cn(row, 'text-bad mt-2')} onClick={() => void logout()}>
-          <LogOut className="size-5" aria-hidden /> Выйти
+          <LogOut className="size-5" aria-hidden /> {tx('Выйти')}
         </button>
       </div>
 
       <nav
-        aria-label="Разделы"
+        aria-label={tx('Разделы')}
         className="bg-glass-thick rounded-glass shadow-glass fixed inset-x-3 bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.5rem))] z-[46] flex items-center justify-around px-1.5 py-1.5 backdrop-blur-xl backdrop-saturate-180"
       >
         {primary.map((i) => {
@@ -111,7 +123,7 @@ export function MobileNav({ app, admin, activeKey }: { app: MenuItem[]; admin: M
           className="text-caption text-muted-foreground flex min-w-14 flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 font-medium"
         >
           {open ? <X className="size-5" aria-hidden /> : <MenuIcon className="size-5" aria-hidden />}
-          Ещё
+          {tx('Ещё')}
         </button>
       </nav>
     </>

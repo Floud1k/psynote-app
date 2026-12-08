@@ -31,8 +31,14 @@ describe('subscription badge', () => {
 
 describe('users filters → query', () => {
   it('omits empty values and trims search', () => {
-    expect(usersQuery(EMPTY_USER_FILTERS, 1, 20, '-createdAt')).toEqual({ page: 1, pageSize: 20, sort: '-createdAt' });
-    expect(usersQuery({ q: '  anna ', role: 'user', status: 'blocked', subscription: 'expired' }, 2, 50, 'email')).toEqual({
+    expect(usersQuery(EMPTY_USER_FILTERS, 1, 20, '-createdAt')).toEqual({
+      page: 1,
+      pageSize: 20,
+      sort: '-createdAt',
+    });
+    expect(
+      usersQuery({ q: '  anna ', role: 'user', status: 'blocked', subscription: 'expired' }, 2, 50, 'email'),
+    ).toEqual({
       page: 2,
       pageSize: 50,
       sort: 'email',

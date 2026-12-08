@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ClientLocalTime } from '@/widgets/practice/client-time';
 import { Link, useNavigate } from 'react-router';
 import { CalendarPlus, Check, Clock, Plus, Sun } from 'lucide-react';
 import { useMarkPaid, useToday } from '@/entities/practice/api';
@@ -10,6 +11,7 @@ import { Button, EmptyState, Notice, Skeleton, cn } from '@/shared/ui';
 import { Page, Section } from '@/shared/ui-ext';
 import { SessionRow } from '@/widgets/practice/session-status';
 import { formatDuration, minutesUntil } from './countdown';
+import { tx } from '@/shared/i18n';
 
 export default function TodayPage(): ReactNode {
   const { data, isLoading, error } = useToday();
@@ -19,8 +21,12 @@ export default function TodayPage(): ReactNode {
   if (isLoading || !data)
     return (
       <Page>
-        <PageHeader title="Сегодня" />
-        {error ? <Notice tone="error">Не удалось загрузить день</Notice> : <Skeleton className="rounded-card h-96" />}
+        <PageHeader title={tx('Сегодня')} />
+        {error ? (
+          <Notice tone="error">{tx('Не удалось загрузить день')}</Notice>
+        ) : (
+          <Skeleton className="rounded-card h-96" />
+        )}
       </Page>
     );
 
@@ -31,12 +37,16 @@ export default function TodayPage(): ReactNode {
   return (
     <Page>
       <PageHeader
-        title="Сегодня"
-        description={<span className="text-lead text-muted-foreground">{WEEKDAYS_FULL[weekday(data.date)]}, {dayMonth(data.date)}</span>}
+        title={tx('Сегодня')}
+        description={
+          <span className="text-lead text-muted-foreground">
+            {WEEKDAYS_FULL[weekday(data.date)]}, {dayMonth(data.date)}
+          </span>
+        }
         actions={
           <Button asChild>
             <Link to="/sessions/new">
-              <Plus className="size-4" /> Записать
+              <Plus className="size-4" /> {tx('Записать')}
             </Link>
           </Button>
         }
@@ -44,40 +54,58 @@ export default function TodayPage(): ReactNode {
 
       {/* Hero: next client */}
       <section className="bg-paper rounded-card shadow-paper relative overflow-hidden p-5 sm:p-6">
-        <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-[color-mix(in_oklab,var(--section)_18%,transparent)] blur-2xl" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-[color-mix(in_oklab,var(--section)_18%,transparent)] blur-2xl"
+        />
         {next ? (
           <div className="relative flex flex-wrap items-end gap-4">
             <div className="flex min-w-0 flex-col gap-1">
               <span className="text-label text-muted-foreground font-medium">
-                {next.timing === 'now' ? 'Сейчас идёт сессия' : 'Следующий клиент через'}
+                {next.timing === 'now' ? tx('Сейчас идёт сессия') : tx('Следующий клиент через')}
               </span>
               <span className="text-hero font-bold tracking-tight tabular-nums">
-                {next.timing === 'now' ? `до ${endTime(next.time, next.durationMin)}` : formatDuration(until)}
+                {next.timing === 'now'
+                  ? tx('до {{v0}}', { v0: endTime(next.time, next.durationMin) })
+                  : formatDuration(until)}
               </span>
-              <Link to={`/clients/${next.clientId}`} className="text-lead hover:text-cta truncate font-semibold">
+              <Link
+                to={`/clients/${next.clientId}`}
+                className="text-lead hover:text-cta truncate font-semibold"
+              >
                 {next.clientName}
               </Link>
               <span className="text-meta text-muted-foreground">
-                {relativeDay(next.date, data.date)} в {next.time} · {next.durationMin} мин · {formatMoney(next.priceMinor)}
+                {relativeDay(next.date, data.date)} {tx('в')} {next.time} · {next.durationMin} {tx('мин ·')}{' '}
+                {formatMoney(next.priceMinor)}
+                <ClientLocalTime
+                  date={next.date}
+                  time={next.time}
+                  clientTz={next.clientTimezone}
+                  className="ml-1.5"
+                />
               </span>
             </div>
             <Button variant="outline" className="ml-auto" asChild>
-              <Link to={`/sessions/${next.id}`}>Открыть запись</Link>
+              <Link to={`/sessions/${next.id}`}>{tx('Открыть запись')}</Link>
             </Button>
           </div>
         ) : (
           <div className="relative flex items-center gap-3">
             <Sun className="text-cta size-8" aria-hidden />
             <div>
-              <p className="text-lead font-semibold">Впереди свободно</p>
-              <p className="text-meta text-muted-foreground">Добавьте запись кнопкой «Записать»</p>
+              <p className="text-lead font-semibold">{tx('Впереди свободно')}</p>
+              <p className="text-meta text-muted-foreground">{tx('Добавьте запись кнопкой «Записать»')}</p>
             </div>
           </div>
         )}
       </section>
 
       {/* Week strip */}
-      <nav aria-label="Неделя" className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 py-1">
+      <nav
+        aria-label={tx('Неделя')}
+        className="scrollbar-none -mx-2 -my-1 flex gap-2 overflow-x-auto px-2 pt-1 pb-3"
+      >
         {data.week.map((d) => {
           const today = d.date === data.date;
           return (
@@ -87,7 +115,9 @@ export default function TodayPage(): ReactNode {
               aria-current={today ? 'date' : undefined}
               className={cn(
                 'rounded-well flex min-w-14 flex-1 shrink-0 flex-col items-center gap-0.5 py-2.5 transition-colors',
-                today ? 'bg-cta text-on-cta shadow-cta' : 'bg-paper shadow-paper hover:bg-paper-sunk',
+                today
+                  ? 'bg-cta text-on-cta shadow-cta'
+                  : 'no-glass bg-paper/80 shadow-seg hover:bg-paper-sunk',
                 d.dayOff && !today && 'opacity-55',
               )}
             >
@@ -101,17 +131,25 @@ export default function TodayPage(): ReactNode {
                   today ? 'text-on-cta/90' : d.count ? 'text-cta' : 'text-muted-foreground/60',
                 )}
               >
-                {d.dayOff ? 'вых.' : d.count ? `${d.count} ${plural(d.count, ['запись', 'записи', 'записей'])}` : '·'}
+                {d.dayOff
+                  ? tx('вых.')
+                  : d.count
+                    ? `${d.count} ${plural(d.count, ['запись', 'записи', 'записей'])}`
+                    : '·'}
               </span>
             </Link>
           );
         })}
       </nav>
 
-      {data.dayOff ? <Notice surface="well">{data.dayOff} — свободное время не показываем.</Notice> : null}
+      {data.dayOff ? (
+        <Notice surface="well">
+          {data.dayOff} {tx('— свободное время не показываем.')}
+        </Notice>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <Section title="Записи на сегодня">
+        <Section title={tx('Записи на сегодня')}>
           {data.sessions.length ? (
             <ul className="flex flex-col">
               {data.sessions.map((s) => (
@@ -119,26 +157,38 @@ export default function TodayPage(): ReactNode {
               ))}
             </ul>
           ) : (
-            <EmptyState icon={<CalendarPlus className="size-6" />} title="Сегодня записей нет" />
+            <EmptyState icon={<CalendarPlus className="size-6" />} title={tx('Сегодня записей нет')} />
           )}
         </Section>
 
         <div className="flex flex-col gap-4">
-          <Section title="Свободные окна">
+          <Section title={tx('Свободные окна')}>
             {data.freeSlots.length ? (
               <div className="flex flex-wrap gap-2">
                 {data.freeSlots.map((t) => (
-                  <Button key={t} variant="secondary" size="sm" onClick={() => navigate(`/sessions/new?date=${data.date}&time=${t}`)}>
+                  <Button
+                    key={t}
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => navigate(`/sessions/new?date=${data.date}&time=${t}`)}
+                  >
                     <Clock className="size-3.5" /> {t}
                   </Button>
                 ))}
               </div>
             ) : (
-              <p className="text-meta text-muted-foreground">Свободных окон на сегодня нет.</p>
+              <p className="text-meta text-muted-foreground">{tx('Свободных окон на сегодня нет.')}</p>
             )}
           </Section>
 
-          <Section title="Ждём оплаты" actions={data.unpaid.length ? <span className="text-meta text-warn font-semibold">{formatMoney(unpaidTotal)}</span> : null}>
+          <Section
+            title={tx('Ждём оплаты')}
+            actions={
+              data.unpaid.length ? (
+                <span className="text-meta text-warn font-semibold">{formatMoney(unpaidTotal)}</span>
+              ) : null
+            }
+          >
             {data.unpaid.length ? (
               <ul className="flex flex-col">
                 {data.unpaid.slice(0, 20).map((s) => (
@@ -150,7 +200,7 @@ export default function TodayPage(): ReactNode {
                       <Button
                         size="icon-sm"
                         variant="outline"
-                        aria-label={`Отметить оплату: ${s.clientName}`}
+                        aria-label={tx('Отметить оплату: {{v0}}', { v0: s.clientName })}
                         disabled={markPaid.isPending}
                         onClick={() => markPaid.mutate({ id: s.id, paid: true })}
                       >
@@ -161,7 +211,7 @@ export default function TodayPage(): ReactNode {
                 ))}
               </ul>
             ) : (
-              <p className="text-meta text-muted-foreground">Все проведённые встречи оплачены.</p>
+              <p className="text-meta text-muted-foreground">{tx('Все проведённые встречи оплачены.')}</p>
             )}
           </Section>
         </div>

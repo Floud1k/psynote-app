@@ -9,6 +9,7 @@ import { Button, EmptyState, Input, Notice, Skeleton, cn } from '@/shared/ui';
 import { ConfirmButton, MonthNav, Page, Section } from '@/shared/ui-ext';
 import { SessionRow } from '@/widgets/practice/session-status';
 import { monthGrid, WEEK_HEAD } from './grid';
+import { tx } from '@/shared/i18n';
 
 export default function CalendarPage(): ReactNode {
   const today = localToday();
@@ -23,25 +24,36 @@ export default function CalendarPage(): ReactNode {
   return (
     <Page>
       <PageHeader
-        title="Календарь"
+        title={tx('Календарь')}
         actions={
           <>
             <MonthNav month={month} onChange={setMonth} />
-            <Button variant="ghost" size="sm" onClick={() => { setMonth(today.slice(0, 7)); select(today); }}>Сегодня</Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setMonth(today.slice(0, 7));
+                select(today);
+              }}
+            >
+              {tx('Сегодня')}
+            </Button>
           </>
         }
       />
       <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <section className="bg-paper rounded-card shadow-paper p-3 sm:p-4" aria-label="Месяц">
-          <div className="text-caption text-muted-foreground mb-2 grid grid-cols-7 text-center font-semibold">
-            {WEEK_HEAD.map((d) => <span key={d}>{d}</span>)}
+        <section className="bg-paper rounded-card shadow-paper p-3 sm:p-4" aria-label={tx('Месяц')}>
+          <div className="text-caption text-muted-foreground mb-2 grid grid-cols-7 gap-2 text-center font-semibold sm:gap-2.5">
+            {WEEK_HEAD.map((d) => (
+              <span key={d}>{d}</span>
+            ))}
           </div>
           {!cal ? (
             <Skeleton className="h-80" />
           ) : (
-            <div className="grid gap-1">
+            <div className="grid gap-2 sm:gap-2.5">
               {monthGrid(month).map((week, i) => (
-                <div key={i} className="grid grid-cols-7 gap-1">
+                <div key={i} className="grid grid-cols-7 gap-2 sm:gap-2.5">
                   {week.map((d, j) => {
                     if (!d) return <span key={j} />;
                     const info = byDate.get(d);
@@ -51,17 +63,37 @@ export default function CalendarPage(): ReactNode {
                         type="button"
                         onClick={() => select(d)}
                         aria-pressed={d === selected}
-                        aria-label={`${relativeDay(d, today)}: ${info?.sessions ?? 0} записей`}
+                        aria-label={tx('{{v0}}: {{v1}} записей', {
+                          v0: relativeDay(d, today),
+                          v1: info?.sessions ?? 0,
+                        })}
                         className={cn(
                           'rounded-well flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 transition-colors sm:aspect-[1.15]',
-                          d === selected ? 'bg-cta text-on-cta' : info?.dayOff ? 'bg-paper-sunk/60 text-muted-foreground' : 'bg-paper-sunk hover:bg-glass-fill',
-                          d === today && d !== selected && 'ring-cta ring-2',
+                          d === selected
+                            ? 'bg-cta text-on-cta'
+                            : info?.dayOff
+                              ? 'bg-paper-sunk/60 text-muted-foreground'
+                              : 'bg-paper-sunk hover:bg-glass-fill',
+                          d === today && d !== selected && 'ring-cta text-cta ring-2 ring-inset',
                         )}
                       >
                         <span className="text-item font-semibold tabular-nums">{+d.slice(8, 10)}</span>
                         <span className="flex h-2 items-center gap-0.5">
-                          {info?.sessions ? <span className={cn('text-caption font-semibold', d === selected ? '' : 'text-cta')}>{info.sessions}</span> : null}
-                          {info?.hasNote ? <span className={cn('size-1.5 rounded-full', d === selected ? 'bg-on-cta' : 'bg-warn')} /> : null}
+                          {info?.sessions ? (
+                            <span
+                              className={cn('text-caption font-semibold', d === selected ? '' : 'text-cta')}
+                            >
+                              {info.sessions}
+                            </span>
+                          ) : null}
+                          {info?.hasNote ? (
+                            <span
+                              className={cn(
+                                'size-1.5 rounded-full',
+                                d === selected ? 'bg-on-cta' : 'bg-warn',
+                              )}
+                            />
+                          ) : null}
                         </span>
                       </button>
                     );
@@ -77,7 +109,15 @@ export default function CalendarPage(): ReactNode {
   );
 }
 
-function DayPanel({ date, today, dayOff }: { date: string; today: string; dayOff: string | null }): ReactNode {
+function DayPanel({
+  date,
+  today,
+  dayOff,
+}: {
+  date: string;
+  today: string;
+  dayOff: string | null;
+}): ReactNode {
   const { data: sessions, isLoading } = useSessions({ from: date, to: date, includeCancelled: true });
   const { data: notes } = useDayNotes(date.slice(0, 7));
   const mut = useJournalMutations();
@@ -98,7 +138,7 @@ function DayPanel({ date, today, dayOff }: { date: string; today: string; dayOff
           date >= today ? (
             <Button size="sm" asChild>
               <Link to={`/sessions/new?date=${date}`}>
-                <Plus className="size-4" /> Записать
+                <Plus className="size-4" /> {tx('Записать')}
               </Link>
             </Button>
           ) : null
@@ -108,23 +148,44 @@ function DayPanel({ date, today, dayOff }: { date: string; today: string; dayOff
         {isLoading ? (
           <Skeleton className="h-24" />
         ) : sessions?.length ? (
-          <ul className="flex flex-col">{sessions.map((s) => <SessionRow key={s.id} s={s} />)}</ul>
+          <ul className="flex flex-col">
+            {sessions.map((s) => (
+              <SessionRow key={s.id} s={s} />
+            ))}
+          </ul>
         ) : (
-          <EmptyState title="Записей нет" />
+          <EmptyState title={tx('Записей нет')} />
         )}
       </Section>
-      <Section title={<span className="flex items-center gap-2"><StickyNote className="size-4" /> Заметки дня</span>}>
+      <Section
+        title={
+          <span className="flex items-center gap-2">
+            <StickyNote className="size-4" /> {tx('Заметки дня')}
+          </span>
+        }
+      >
         {dayNotes.map((n) => (
           <div key={n.id} className="bg-warn-wash rounded-well flex items-start gap-2 px-3 py-2">
             <p className="text-body min-w-0 flex-1 whitespace-pre-line">{n.text}</p>
-            <ConfirmButton size="icon-sm" confirmLabel="Удалить?" onConfirm={() => mut.removeDayNote.mutate(n.id)}>
+            <ConfirmButton
+              size="icon-sm"
+              confirmLabel={tx('Удалить?')}
+              onConfirm={() => mut.removeDayNote.mutate(n.id)}
+            >
               <Trash2 className="size-3.5" />
             </ConfirmButton>
           </div>
         ))}
         <form onSubmit={add} className="flex gap-2">
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Напоминание на этот день" aria-label="Заметка дня" />
-          <Button type="submit" variant="secondary" disabled={!text.trim()}>Добавить</Button>
+          <Input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={tx('Напоминание на этот день')}
+            aria-label={tx('Заметка дня')}
+          />
+          <Button type="submit" variant="secondary" disabled={!text.trim()}>
+            {tx('Добавить')}
+          </Button>
         </form>
       </Section>
     </div>

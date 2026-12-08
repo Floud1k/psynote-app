@@ -56,12 +56,7 @@ export function ResponsivePopover({
     // wheel over the list, and Tab would leave the popover for the page's end.
     <Popover modal open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent
-        align={align}
-        side={side}
-        aria-label={title}
-        className={cn('p-1.5', className)}
-      >
+      <PopoverContent align={align} side={side} aria-label={title} className={cn('p-1.5', className)}>
         {children}
       </PopoverContent>
     </Popover>

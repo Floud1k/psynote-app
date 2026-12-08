@@ -14,6 +14,7 @@ import {
   typeCellClass,
   type ColumnType,
 } from './table-theme';
+import { tx } from '@/shared/i18n';
 
 export interface Column<T> {
   key: string;
@@ -46,7 +47,17 @@ type Sort = { key: string; dir: 1 | -1 } | null;
  * Plain, typed table in the kit's look (TABLES.md rules): numbers right-aligned, no zebra, hover rows.
  * On phones the rows turn into cards so nothing scrolls sideways.
  */
-export function DataTable<T>({ columns, rows, rowKey, loading, empty = 'Ничего не найдено', onRowClick, dense, cardTitle, caption }: Props<T>): ReactNode {
+export function DataTable<T>({
+  columns,
+  rows,
+  rowKey,
+  loading,
+  empty = tx('Ничего не найдено'),
+  onRowClick,
+  dense,
+  cardTitle,
+  caption,
+}: Props<T>): ReactNode {
   const compact = useCompact();
   const [sort, setSort] = useState<Sort>(null);
   const sorted = useMemo(() => {
@@ -60,7 +71,10 @@ export function DataTable<T>({ columns, rows, rowKey, loading, empty = 'Ниче
       if (x === y) return 0;
       if (x === null) return 1;
       if (y === null) return -1;
-      return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'ru')) * sort.dir;
+      return (
+        (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'ru')) *
+        sort.dir
+      );
     });
   }, [rows, sort, columns]);
 
@@ -73,7 +87,8 @@ export function DataTable<T>({ columns, rows, rowKey, loading, empty = 'Ниче
       </div>
     );
 
-  if (!sorted?.length) return <div className={cn(tableFrame, emptyClass, 'p-6 text-center text-meta')}>{empty}</div>;
+  if (!sorted?.length)
+    return <div className={cn(tableFrame, emptyClass, 'p-6 text-center text-meta')}>{empty}</div>;
 
   if (compact)
     return (
@@ -86,18 +101,23 @@ export function DataTable<T>({ columns, rows, rowKey, loading, empty = 'Ниче
           >
             <div className="text-item mb-2 font-semibold">{(cardTitle ?? columns[0]!.cell)(row)}</div>
             <dl className="text-meta grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-              {columns.slice(cardTitle ? 0 : 1).filter((c) => !c.hideOnCards && c.type !== 'actions').map((c) => (
-                <div key={c.key} className="contents">
-                  <dt className="text-muted-foreground">{c.header}</dt>
-                  <dd className="min-w-0 text-right">{c.cell(row)}</dd>
+              {columns
+                .slice(cardTitle ? 0 : 1)
+                .filter((c) => !c.hideOnCards && c.type !== 'actions')
+                .map((c) => (
+                  <div key={c.key} className="contents">
+                    <dt className="text-muted-foreground">{c.header}</dt>
+                    <dd className="min-w-0 text-right">{c.cell(row)}</dd>
+                  </div>
+                ))}
+            </dl>
+            {columns
+              .filter((c) => c.type === 'actions')
+              .map((c) => (
+                <div key={c.key} className="mt-2 flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                  {c.cell(row)}
                 </div>
               ))}
-            </dl>
-            {columns.filter((c) => c.type === 'actions').map((c) => (
-              <div key={c.key} className="mt-2 flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-                {c.cell(row)}
-              </div>
-            ))}
           </li>
         ))}
       </ul>
@@ -125,10 +145,24 @@ export function DataTable<T>({ columns, rows, rowKey, loading, empty = 'Ниче
                       <button
                         type="button"
                         className="hover:text-ink inline-flex items-center gap-1"
-                        onClick={() => setSort(active ? (sort!.dir === 1 ? { key: c.key, dir: -1 } : null) : { key: c.key, dir: 1 })}
+                        onClick={() =>
+                          setSort(
+                            active
+                              ? sort!.dir === 1
+                                ? { key: c.key, dir: -1 }
+                                : null
+                              : { key: c.key, dir: 1 },
+                          )
+                        }
                       >
                         {c.header}
-                        {active ? (sort!.dir === 1 ? <ArrowUp className="size-3.5" /> : <ArrowDown className="size-3.5" />) : null}
+                        {active ? (
+                          sort!.dir === 1 ? (
+                            <ArrowUp className="size-3.5" />
+                          ) : (
+                            <ArrowDown className="size-3.5" />
+                          )
+                        ) : null}
                       </button>
                     ) : (
                       c.header
@@ -150,7 +184,13 @@ export function DataTable<T>({ columns, rows, rowKey, loading, empty = 'Ниче
                   return (
                     <td
                       key={c.key}
-                      className={cn(cellClass, pad, alignClass[typeAlign[type]], typeCellClass[type], c.className)}
+                      className={cn(
+                        cellClass,
+                        pad,
+                        alignClass[typeAlign[type]],
+                        typeCellClass[type],
+                        c.className,
+                      )}
                       onClick={type === 'actions' ? (e) => e.stopPropagation() : undefined}
                     >
                       {c.cell(row)}

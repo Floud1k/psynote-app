@@ -1,13 +1,14 @@
 import type { AdminUserListQuery, SubscriptionState, SubscriptionView } from '@psynote/contracts';
 import type { Tone } from '@/shared/data-ui/tones';
+import { tx } from '@/shared/i18n';
 
 /* ───── subscriptions ───── */
 
 export const SUBSCRIPTION_LABEL: Record<SubscriptionState, string> = {
-  trial: 'Пробный',
-  active: 'Активна',
-  expiring: 'Заканчивается',
-  expired: 'Истекла',
+  trial: tx('Пробный'),
+  active: tx('Активна'),
+  expiring: tx('Заканчивается'),
+  expired: tx('Истекла'),
 };
 
 export function subscriptionTone(state: SubscriptionState | null | undefined): Tone {
@@ -27,9 +28,9 @@ export function subscriptionTone(state: SubscriptionState | null | undefined): T
 
 /** "Пробный · 5 дн." / "Истекла" / "Нет подписки". */
 export function subscriptionText(sub: SubscriptionView | null | undefined): string {
-  if (!sub) return 'Нет подписки';
+  if (!sub) return tx('Нет подписки');
   const label = SUBSCRIPTION_LABEL[sub.state];
-  return sub.state === 'expired' ? label : `${label} · ${sub.daysLeft} дн.`;
+  return sub.state === 'expired' ? label : tx('{{v0}} · {{v1}} дн.', { v0: label, v1: sub.daysLeft });
 }
 
 /* ───── users list filters ───── */
@@ -104,9 +105,39 @@ export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** "заземление 5-4-3-2-1" → "zazemlenie-5-4-3-2-1". */
 export function slugify(title: string): string {
   const map: Record<string, string> = {
-    а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm',
-    н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '',
-    ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya',
+    а: 'a',
+    б: 'b',
+    в: 'v',
+    г: 'g',
+    д: 'd',
+    е: 'e',
+    ё: 'e',
+    ж: 'zh',
+    з: 'z',
+    и: 'i',
+    й: 'y',
+    к: 'k',
+    л: 'l',
+    м: 'm',
+    н: 'n',
+    о: 'o',
+    п: 'p',
+    р: 'r',
+    с: 's',
+    т: 't',
+    у: 'u',
+    ф: 'f',
+    х: 'h',
+    ц: 'c',
+    ч: 'ch',
+    ш: 'sh',
+    щ: 'sch',
+    ъ: '',
+    ы: 'y',
+    ь: '',
+    э: 'e',
+    ю: 'yu',
+    я: 'ya',
   };
   return title
     .toLowerCase()
@@ -120,7 +151,13 @@ export function slugify(title: string): string {
 
 export function fmtDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleString('ru-RU', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 export function fmtDate(iso: string | null | undefined): string {

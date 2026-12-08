@@ -67,8 +67,8 @@
  */
 @theme {
   --font-code:
-    'Geist Mono', ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'Roboto Mono', 'JetBrains Mono', Menlo,
-    Consolas, 'Liberation Mono', monospace;
+    'Geist Mono', ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'Roboto Mono', 'JetBrains Mono',
+    Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
 /*
@@ -196,10 +196,16 @@
   background-color: var(--color-paper);
   box-shadow: var(--shadow-paper);
   background-image:
-    linear-gradient(90deg, transparent 35%, color-mix(in oklab, var(--color-ink) 3%, transparent) 50%, transparent 65%),
+    linear-gradient(
+      90deg,
+      transparent 35%,
+      color-mix(in oklab, var(--color-ink) 3%, transparent) 50%,
+      transparent 65%
+    ),
     linear-gradient(var(--skeleton-base), var(--skeleton-base)),
     linear-gradient(to bottom, var(--skeleton-base) 0 10px, transparent 10px),
-    linear-gradient(to bottom, var(--skeleton-base) 0 10px, transparent 10px), linear-gradient(transparent, transparent);
+    linear-gradient(to bottom, var(--skeleton-base) 0 10px, transparent 10px),
+    linear-gradient(transparent, transparent);
   background-size:
     200% 100%,
     10rem 14px,
@@ -249,7 +255,8 @@ svg.animate-spin {
  */
 main :where(.bg-paper.rounded-card),
 .crm-reveal {
-  animation: var(--animate-reveal);
+  /* Cards only fade in — no vertical shift (movement on every card was tiring). */
+  animation: md-fade 180ms var(--md-ease-standard) backwards;
 }
 
 /* Всплывающие списки/меню (Radix popover/dropdown) раскрываются мягко, от триггера. */
@@ -520,20 +527,44 @@ main :where(.bg-paper.rounded-card),
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(42rem 32rem at 12% 8%, color-mix(in oklab, var(--section, var(--color-cta)) 22%, transparent), transparent 70%),
-    radial-gradient(36rem 30rem at 92% 18%, color-mix(in oklab, var(--color-cta) 16%, transparent), transparent 70%),
-    radial-gradient(40rem 34rem at 70% 96%, color-mix(in oklab, var(--section, var(--color-cta)) 14%, transparent), transparent 70%),
+    radial-gradient(
+      42rem 32rem at 12% 8%,
+      color-mix(in oklab, var(--section, var(--color-cta)) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      36rem 30rem at 92% 18%,
+      color-mix(in oklab, var(--color-cta) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40rem 34rem at 70% 96%,
+      color-mix(in oklab, var(--section, var(--color-cta)) 14%, transparent),
+      transparent 70%
+    ),
     var(--color-field);
 }
 .dark .app-backdrop {
   background:
-    radial-gradient(42rem 32rem at 12% 8%, color-mix(in oklab, var(--section, var(--color-cta)) 18%, transparent), transparent 70%),
-    radial-gradient(36rem 30rem at 92% 18%, color-mix(in oklab, var(--color-cta) 12%, transparent), transparent 70%),
-    radial-gradient(40rem 34rem at 70% 96%, color-mix(in oklab, var(--section, var(--color-cta)) 10%, transparent), transparent 70%),
+    radial-gradient(
+      42rem 32rem at 12% 8%,
+      color-mix(in oklab, var(--section, var(--color-cta)) 18%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      36rem 30rem at 92% 18%,
+      color-mix(in oklab, var(--color-cta) 12%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40rem 34rem at 70% 96%,
+      color-mix(in oklab, var(--section, var(--color-cta)) 10%, transparent),
+      transparent 70%
+    ),
     var(--color-field);
 }
 
-.bg-paper.shadow-paper {
+.bg-paper.shadow-paper:not(.no-glass) {
   background-color: color-mix(in oklab, var(--color-paper) 74%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
@@ -542,7 +573,7 @@ main :where(.bg-paper.rounded-card),
     inset 0 0 0 1px rgb(255 255 255 / 0.35),
     var(--shadow-paper);
 }
-.dark .bg-paper.shadow-paper {
+.dark .bg-paper.shadow-paper:not(.no-glass) {
   background-color: color-mix(in oklab, var(--color-paper) 70%, transparent);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.07),
@@ -554,5 +585,149 @@ main :where(.bg-paper.rounded-card),
     background-color: var(--color-paper);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/* Sign-in screens: slow aurora and gradient headline. */
+.auth-aurora {
+  background:
+    radial-gradient(
+      38rem 30rem at 15% 20%,
+      color-mix(in oklab, var(--color-cta) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      34rem 28rem at 85% 15%,
+      color-mix(in oklab, var(--color-topic-violet) 26%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40rem 32rem at 70% 90%,
+      color-mix(in oklab, var(--color-topic-teal) 20%, transparent),
+      transparent 70%
+    );
+  animation: auth-aurora 18s ease-in-out infinite alternate;
+}
+@keyframes auth-aurora {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-2%, 2%, 0) scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-aurora {
+    animation: none;
+  }
+}
+.auth-gradient-text {
+  background: linear-gradient(
+    100deg,
+    var(--color-cta),
+    var(--color-topic-violet) 55%,
+    var(--color-topic-teal)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ───────────── Material motion ───────────── */
+:root {
+  /* M3 easing tokens */
+  --md-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-ease-emphasized-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-ease-emphasized-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+@keyframes md-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* "Fade through": the incoming screen fades in with a barely noticeable scale-up. */
+@keyframes md-page-in {
+  from {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
+.md-page-in {
+  animation: md-page-in 220ms var(--md-ease-emphasized-decel) both;
+  transform-origin: 50% 0;
+}
+
+/* Ink ripple (state layer) */
+.md-ripple-host {
+  overflow: hidden;
+  isolation: isolate;
+}
+.md-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: currentColor;
+  opacity: 0.16;
+  transform: scale(0);
+  animation: md-ripple 550ms var(--md-ease-standard) forwards;
+}
+@keyframes md-ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Springy press and hover elevation for interactive surfaces */
+button:not(:disabled),
+a[href].rounded-full {
+  transition:
+    transform 160ms var(--md-ease-standard),
+    background-color 160ms var(--md-ease-standard),
+    color 160ms var(--md-ease-standard),
+    box-shadow 200ms var(--md-ease-standard);
+}
+button:not(:disabled):active,
+a[href].rounded-full:active {
+  transform: scale(0.97);
+}
+main a[href].bg-paper.shadow-paper,
+main a[href] > .bg-paper.shadow-paper {
+  transition:
+    transform 220ms var(--md-ease-emphasized-decel),
+    box-shadow 220ms var(--md-ease-standard);
+}
+@media (hover: hover) {
+  main a[href].bg-paper.shadow-paper:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 10px 28px rgb(0 0 0 / 0.18),
+      var(--shadow-paper);
+  }
+}
+
+/* Popovers, menus and dialogs: M3 emphasized enter */
+[data-radix-popper-content-wrapper] > [data-state='open'] {
+  animation: md-pop 200ms var(--md-ease-emphasized-decel) both;
+}
+@keyframes md-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-page-in,
+  main :where(.bg-paper.rounded-card),
+  [data-radix-popper-content-wrapper] > [data-state='open'] {
+    animation: none;
+  }
+  .md-ripple {
+    display: none;
+  }
+  button:not(:disabled):active,
+  a[href].rounded-full:active {
+    transform: none;
   }
 }

@@ -8,12 +8,7 @@ interface FilterChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /** A pill that narrows a list — a topic, a saved view, a dropdown filter. */
-export function FilterChip({
-  on = false,
-  className,
-  children,
-  ...props
-}: FilterChipProps): ReactNode {
+export function FilterChip({ on = false, className, children, ...props }: FilterChipProps): ReactNode {
   return (
     <button
       type="button"

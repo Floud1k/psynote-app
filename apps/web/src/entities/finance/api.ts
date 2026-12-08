@@ -28,12 +28,20 @@ export const useOverview = (month?: string) =>
     queryFn: () => api.get<MonthOverview>('/finance/overview', month ? { month } : undefined),
     placeholderData: (p) => p,
   });
-export const useTaxSettings = () => useQuery({ queryKey: fk.tax(), queryFn: () => api.get<TaxSettings>('/finance/tax-settings') });
+export const useTaxSettings = () =>
+  useQuery({ queryKey: fk.tax(), queryFn: () => api.get<TaxSettings>('/finance/tax-settings') });
 export const useTaxReport = (period: ReportPeriod) =>
-  useQuery({ queryKey: fk.report(period), queryFn: () => api.get<TaxReport>('/finance/tax-report', { period }) });
-export const useTimeStats = () => useQuery({ queryKey: fk.time(), queryFn: () => api.get<TimeStats>('/insights/time') });
+  useQuery({
+    queryKey: fk.report(period),
+    queryFn: () => api.get<TaxReport>('/finance/tax-report', { period }),
+  });
+export const useTimeStats = () =>
+  useQuery({ queryKey: fk.time(), queryFn: () => api.get<TimeStats>('/insights/time') });
 export const useTechniqueStats = () =>
-  useQuery({ queryKey: fk.techniques(), queryFn: () => api.get<TechniqueEffectiveness>('/insights/techniques') });
+  useQuery({
+    queryKey: fk.techniques(),
+    queryFn: () => api.get<TechniqueEffectiveness>('/insights/techniques'),
+  });
 
 export function useFinanceMutations() {
   const qc = useQueryClient();
@@ -45,7 +53,10 @@ export function useFinanceMutations() {
       return api.patch<Expense>(`/finance/expenses/${id}`, patch);
     }, inv),
     removeExpense: useApiMutation((id: string) => api.delete(`/finance/expenses/${id}`), inv),
-    copyExpenses: useApiMutation((b: { from: string; to: string }) => api.post<Expense[]>('/finance/expenses/copy', b), inv),
+    copyExpenses: useApiMutation(
+      (b: { from: string; to: string }) => api.post<Expense[]>('/finance/expenses/copy', b),
+      inv,
+    ),
     saveTax: useApiMutation((b: TaxSettings) => api.put<TaxSettings>('/finance/tax-settings', b), inv),
   };
 }
@@ -54,7 +65,10 @@ const CSV_NAMES: Record<ReportPeriod, string> = { q0: 'kvartal', q1: 'pr-kvartal
 
 /** Downloads the CSV report with the bearer token (a plain link would lack it). */
 export async function downloadTaxCsv(period: ReportPeriod): Promise<void> {
-  const res = await http.get<Blob>('/finance/tax-report', { params: { period, format: 'csv' }, responseType: 'blob' });
+  const res = await http.get<Blob>('/finance/tax-report', {
+    params: { period, format: 'csv' },
+    responseType: 'blob',
+  });
   const url = URL.createObjectURL(res.data);
   const a = document.createElement('a');
   a.href = url;

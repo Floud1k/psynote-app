@@ -43,20 +43,17 @@ export const MONO_INK: Record<MonoTone, string> = {
   ink: 'text-ink',
 };
 
-const monoVariants = cva(
-  'inline-grid shrink-0 place-items-center font-bold text-on-media select-none',
-  {
-    variants: {
-      tone: MONO_FILL,
-      size: {
-        sm: 'size-8 rounded-tile text-xs',
-        lg: 'size-10 rounded-field text-meta',
-      },
-      round: { true: 'rounded-full' },
+const monoVariants = cva('inline-grid shrink-0 place-items-center font-bold text-on-media select-none', {
+  variants: {
+    tone: MONO_FILL,
+    size: {
+      sm: 'size-8 rounded-tile text-xs',
+      lg: 'size-10 rounded-field text-meta',
     },
-    defaultVariants: { tone: 'ink', size: 'sm' },
+    round: { true: 'rounded-full' },
   },
-);
+  defaultVariants: { tone: 'ink', size: 'sm' },
+});
 
 interface MonoProps extends VariantProps<typeof monoVariants> {
   name: string;
@@ -75,7 +72,7 @@ export function Mono({ name, tone, size, round, className, transitionName }: Mon
     <span
       aria-hidden
       className={cn(monoVariants({ tone, size, round }), className)}
-       
+
       style={transitionName ? { viewTransitionName: transitionName } : undefined}
     >
       {monoOf(name)}

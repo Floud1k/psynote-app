@@ -15,47 +15,29 @@ export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>)
   );
 }
 
-export function TableHeader({
-  className,
-  ...props
-}: HTMLAttributes<HTMLTableSectionElement>): ReactNode {
+export function TableHeader({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>): ReactNode {
   return <thead className={cn('[&_tr]:border-b', className)} {...props} />;
 }
 
-export function TableBody({
-  className,
-  ...props
-}: HTMLAttributes<HTMLTableSectionElement>): ReactNode {
+export function TableBody({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>): ReactNode {
   return <tbody className={cn('[&_tr:last-child]:border-0', className)} {...props} />;
 }
 
 export function TableRow({ className, ...props }: HTMLAttributes<HTMLTableRowElement>): ReactNode {
   return (
-    <tr
-      className={cn('border-border hover:bg-muted/50 border-b transition-colors', className)}
-      {...props}
-    />
+    <tr className={cn('border-border hover:bg-muted/50 border-b transition-colors', className)} {...props} />
   );
 }
 
-export function TableHead({
-  className,
-  ...props
-}: ThHTMLAttributes<HTMLTableCellElement>): ReactNode {
+export function TableHead({ className, ...props }: ThHTMLAttributes<HTMLTableCellElement>): ReactNode {
   return (
     <th
-      className={cn(
-        'text-muted-foreground h-10 px-3 text-left align-middle text-xs font-medium',
-        className,
-      )}
+      className={cn('text-muted-foreground h-10 px-3 text-left align-middle text-xs font-medium', className)}
       {...props}
     />
   );
 }
 
-export function TableCell({
-  className,
-  ...props
-}: TdHTMLAttributes<HTMLTableCellElement>): ReactNode {
+export function TableCell({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>): ReactNode {
   return <td className={cn('p-3 align-middle', className)} {...props} />;
 }

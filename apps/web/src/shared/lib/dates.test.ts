@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, dayMonth, diffDays, localToday, monthTitle, relativeDay, shiftMonth, shortDay, weekday } from './dates';
+import {
+  addDays,
+  dayMonth,
+  diffDays,
+  localToday,
+  monthTitle,
+  relativeDay,
+  shiftMonth,
+  shortDay,
+  weekday,
+} from './dates';
 
 describe('dates', () => {
   it('does calendar arithmetic on strings', () => {

@@ -76,9 +76,6 @@ export function DialogDescription({
   ...props
 }: ComponentProps<typeof DialogPrimitive.Description>): ReactNode {
   return (
-    <DialogPrimitive.Description
-      className={cn('text-muted-foreground text-sm', className)}
-      {...props}
-    />
+    <DialogPrimitive.Description className={cn('text-muted-foreground text-sm', className)} {...props} />
   );
 }

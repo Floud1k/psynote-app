@@ -18,7 +18,12 @@ describe('technique form draft', () => {
   it('converts to valid API fields', () => {
     const r = TechniqueFields.safeParse(fieldsFromDraft(draft));
     expect(r.success).toBe(true);
-    expect(r.data).toMatchObject({ modality: null, durationMin: 15, materials: ['бумага', 'карандаш'], steps: ['шаг 1', 'шаг 2'] });
+    expect(r.data).toMatchObject({
+      modality: null,
+      durationMin: 15,
+      materials: ['бумага', 'карандаш'],
+      steps: ['шаг 1', 'шаг 2'],
+    });
   });
   it('rejects an empty title or duration', () => {
     expect(TechniqueFields.safeParse(fieldsFromDraft({ ...draft, title: '' })).success).toBe(false);

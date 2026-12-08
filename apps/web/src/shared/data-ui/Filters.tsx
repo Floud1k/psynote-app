@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
 import { ChevronDown, RotateCcw, Search } from 'lucide-react';
 import { Button, Checkbox, cn } from '@/shared/ui';
+import { tx } from '@/shared/i18n';
 
 /*
  * Единый вид фильтров списков (плотность и порядок — как у форм старой CRM: 6 колонок на 1440, поля сразу видны).
@@ -34,10 +35,21 @@ interface PanelProps {
 /** Контролы кита высотой h-10 внутри панели фильтра — компактные h-9 (как кнопки), плотность как у старой формы. */
 const COMPACT = '[&_.h-10]:h-9';
 
-export function FilterPanel({ children, onSubmit, title, defaultCollapsed, label, className }: PanelProps): ReactNode {
+export function FilterPanel({
+  children,
+  onSubmit,
+  title,
+  defaultCollapsed,
+  label,
+  className,
+}: PanelProps): ReactNode {
   const [collapsed, setCollapsed] = useState(Boolean(defaultCollapsed));
   const bodyId = useId();
-  const classes = cn('bg-paper rounded-card shadow-paper flex min-w-0 flex-col gap-3 p-4', COMPACT, className);
+  const classes = cn(
+    'bg-paper rounded-card shadow-paper flex min-w-0 flex-col gap-3 p-4',
+    COMPACT,
+    className,
+  );
   const content = title ? (
     <>
       <button
@@ -65,7 +77,7 @@ export function FilterPanel({ children, onSubmit, title, defaultCollapsed, label
 
   if (!onSubmit) {
     return (
-      <section className={classes} aria-label={label ?? title ?? 'Фильтры'}>
+      <section className={classes} aria-label={label ?? title ?? tx('Фильтры')}>
         {content}
       </section>
     );
@@ -74,7 +86,7 @@ export function FilterPanel({ children, onSubmit, title, defaultCollapsed, label
   return (
     <form
       className={classes}
-      aria-label={label ?? title ?? 'Фильтры'}
+      aria-label={label ?? title ?? tx('Фильтры')}
       noValidate
       onSubmit={(event: FormEvent) => {
         event.preventDefault();
@@ -270,7 +282,6 @@ export function FilterActions({
   end,
   className,
 }: ActionsProps): ReactNode {
-
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
       {start ? <div className="flex flex-wrap items-center gap-2">{start}</div> : null}
@@ -279,13 +290,13 @@ export function FilterActions({
         {submit !== false ? (
           <Button type="submit" loading={submitting}>
             {submitIcon === 'search' ? <Search className="size-4" aria-hidden /> : null}
-            {submit ?? 'Применить'}
+            {submit ?? tx('Применить')}
           </Button>
         ) : null}
         {onReset ? (
           <Button type="button" variant="secondary" disabled={resetDisabled} onClick={onReset}>
             <RotateCcw className="size-4" aria-hidden />
-            {resetLabel ?? 'Сбросить'}
+            {resetLabel ?? tx('Сбросить')}
           </Button>
         ) : null}
         {children}
@@ -305,7 +316,14 @@ interface SectionProps {
 }
 
 /** Сворачиваемая группа полей (разделы фильтра заказов, расширенный отбор). */
-export function FilterSection({ title, count, open, defaultOpen, onOpenChange, children }: SectionProps): ReactNode {
+export function FilterSection({
+  title,
+  count,
+  open,
+  defaultOpen,
+  onOpenChange,
+  children,
+}: SectionProps): ReactNode {
   const [own, setOwn] = useState(Boolean(defaultOpen));
   const expanded = open ?? own;
   const contentId = useId();
@@ -324,7 +342,9 @@ export function FilterSection({ title, count, open, defaultOpen, onOpenChange, c
       >
         {title}
         {count ? (
-          <span className="bg-cta text-on-cta text-caption grid size-5 place-items-center rounded-full">{count}</span>
+          <span className="bg-cta text-on-cta text-caption grid size-5 place-items-center rounded-full">
+            {count}
+          </span>
         ) : null}
         <span className="flex-1" />
         <ChevronDown
@@ -351,12 +371,13 @@ export function FilterToggle({
   onToggle: () => void;
   count?: number;
 }): ReactElement {
-
   return (
     <Button type="button" variant="ghost" aria-expanded={open} onClick={onToggle}>
-      {open ? 'Скрыть фильтр' : 'Открыть фильтр'}
+      {open ? tx('Скрыть фильтр') : tx('Открыть фильтр')}
       {count ? (
-        <span className="bg-cta text-on-cta text-caption grid size-5 place-items-center rounded-full">{count}</span>
+        <span className="bg-cta text-on-cta text-caption grid size-5 place-items-center rounded-full">
+          {count}
+        </span>
       ) : null}
       <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
     </Button>

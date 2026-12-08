@@ -1,6 +1,6 @@
+import { DelayedSkeleton } from '@/shared/fx/motion';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
-import { Skeleton } from '@/shared/ui';
 
 const UsersPage = lazy(() => import('./users/UsersPage'));
 const UserCardPage = lazy(() => import('./users/UserCardPage'));
@@ -12,7 +12,7 @@ const SearchLabPage = lazy(() => import('./catalog/SearchLabPage'));
 const StatsPage = lazy(() => import('./stats/StatsPage'));
 const AuditPage = lazy(() => import('./audit/AuditPage'));
 
-const page = (node: ReactNode) => <Suspense fallback={<Skeleton className="rounded-card h-[40rem]" />}>{node}</Suspense>;
+const page = (node: ReactNode) => <Suspense fallback={<DelayedSkeleton />}>{node}</Suspense>;
 
 /** Admin screens (rendered inside RequireAdmin + AppLayout). */
 export const adminRoutes: RouteObject[] = [

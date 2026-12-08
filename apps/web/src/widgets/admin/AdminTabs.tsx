@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/shared/ui';
+import { tx } from '@/shared/i18n';
 
 export interface AdminTab {
   to: string;
@@ -10,7 +11,15 @@ export interface AdminTab {
 }
 
 /** Sub-navigation card beside the content (CRM RbacLayout look); a pill row on phones. */
-export function AdminTabsLayout({ tabs, children, label }: { tabs: AdminTab[]; children: ReactNode; label: string }): ReactNode {
+export function AdminTabsLayout({
+  tabs,
+  children,
+  label,
+}: {
+  tabs: AdminTab[];
+  children: ReactNode;
+  label: string;
+}): ReactNode {
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
       <nav
@@ -42,7 +51,10 @@ export function AdminTabsLayout({ tabs, children, label }: { tabs: AdminTab[]; c
 /** Horizontal tab pills under a page header (catalog sections). */
 export function TabPills({ tabs }: { tabs: AdminTab[] }): ReactNode {
   return (
-    <nav aria-label="Разделы" className="bg-paper-sunk flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1">
+    <nav
+      aria-label={tx('Разделы')}
+      className="bg-paper-sunk flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1"
+    >
       {tabs.map((t) => (
         <NavLink
           key={t.to}

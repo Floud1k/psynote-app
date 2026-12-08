@@ -1,7 +1,9 @@
+import { Hatted } from '@/shared/fx/SantaHat';
 import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/shared/ui';
+import { tx } from '@/shared/i18n';
 
 export interface Crumb {
   label: ReactNode;
@@ -32,7 +34,15 @@ interface Props {
  * Пришли на экран с другого экрана SPA — перед крошками стрелка «Назад» (история вкладки: прежний экран
  * с его фильтрами, например статистика до перехода по ячейке).
  */
-export function PageHeader({ title, meta, breadcrumbs, back, actions, description, className }: Props): ReactNode {
+export function PageHeader({
+  title,
+  meta,
+  breadcrumbs,
+  back,
+  actions,
+  description,
+  className,
+}: Props): ReactNode {
   const showBack = false;
   const goBack = () => window.history.back();
 
@@ -40,7 +50,7 @@ export function PageHeader({ title, meta, breadcrumbs, back, actions, descriptio
     <header className={cn('flex min-w-0 flex-col gap-1', className)}>
       {!back && !showBack && !breadcrumbs?.length ? null : (
         <nav
-          aria-label={'Навигация'}
+          aria-label={tx('Навигация')}
           className="text-meta text-muted-foreground flex min-h-5 flex-wrap items-center gap-1"
         >
           {showBack ? (
@@ -51,7 +61,7 @@ export function PageHeader({ title, meta, breadcrumbs, back, actions, descriptio
                 className="hover:text-ink hover:bg-glass-fill -ml-1.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-medium transition-colors"
               >
                 <ArrowLeft className="size-4" aria-hidden />
-                {'Назад'}
+                {tx('Назад')}
               </button>
               {breadcrumbs?.length ? <span aria-hidden className="bg-line mx-1 h-3.5 w-px" /> : null}
             </>
@@ -87,7 +97,9 @@ export function PageHeader({ title, meta, breadcrumbs, back, actions, descriptio
         <div className="mr-auto flex min-w-0 flex-auto flex-wrap items-baseline gap-x-3 gap-y-1">
           {/* В избранное — прямо у заголовка (экран меню), по центру строки заголовка. */}
           <span className="flex min-w-0 items-center gap-1.5">
-            <h1 className="text-hero font-bold tracking-tight break-words">{title}</h1>
+            <h1 className="text-hero font-bold tracking-tight break-words">
+              <Hatted>{title}</Hatted>
+            </h1>
           </span>
           {meta ? <span className="text-meta text-muted-foreground animate-reveal">{meta}</span> : null}
         </div>

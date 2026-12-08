@@ -17,7 +17,14 @@ export function Checkbox({ label, hint, className, onCheckedChange, ...props }: 
   const id = useId();
 
   return (
-    <label htmlFor={id} className={cn('group flex cursor-pointer items-start gap-2.5', props.disabled && 'cursor-not-allowed opacity-50', className)}>
+    <label
+      htmlFor={id}
+      className={cn(
+        'group flex cursor-pointer items-start gap-2.5',
+        props.disabled && 'cursor-not-allowed opacity-50',
+        className,
+      )}
+    >
       <input
         id={id}
         type="checkbox"
@@ -37,7 +44,10 @@ export function Checkbox({ label, hint, className, onCheckedChange, ...props }: 
           'active:scale-90',
         )}
       >
-        <Check className="text-on-cta size-3.5 scale-50 opacity-0 transition-[opacity,transform] duration-150" strokeWidth={3} />
+        <Check
+          className="text-on-cta size-3.5 scale-50 opacity-0 transition-[opacity,transform] duration-150"
+          strokeWidth={3}
+        />
       </span>
       <span className="text-body min-w-0">
         <span className="block">{label}</span>

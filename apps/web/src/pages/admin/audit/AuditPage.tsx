@@ -1,9 +1,17 @@
 import { useState, type ReactNode } from 'react';
 import { Input, DateField } from '@/shared/ui';
-import { FilterActions, FilterField, FilterGrid, FilterPanel, PageHeader, Pagination } from '@/shared/data-ui';
+import {
+  FilterActions,
+  FilterField,
+  FilterGrid,
+  FilterPanel,
+  PageHeader,
+  Pagination,
+} from '@/shared/data-ui';
 import { useAudit } from '@/entities/admin/api';
 import { AuditTable } from '@/widgets/admin/AuditTable';
 import { ADMIN_CRUMB, AdminPage } from '../AdminPage';
+import { tx } from '@/shared/i18n';
 
 export interface AuditFilters {
   action: string;
@@ -28,10 +36,20 @@ export default function AuditPage(): ReactNode {
   const [pageSize, setPageSize] = useState(50);
   const { data, isLoading } = useAudit(auditQuery(filters, page, pageSize));
   const total = data?.total ?? 0;
-  const field = (k: keyof AuditFilters) => ({ value: draft[k], onChange: (e: { target: { value: string } }) => setDraft({ ...draft, [k]: e.target.value }) });
+  const field = (k: keyof AuditFilters) => ({
+    value: draft[k],
+    onChange: (e: { target: { value: string } }) => setDraft({ ...draft, [k]: e.target.value }),
+  });
   return (
     <AdminPage>
-      <PageHeader title="Аудит" breadcrumbs={[ADMIN_CRUMB]} meta={data ? `Записей: ${total}` : undefined} description="Действия администраторов и события безопасности. Тексты пользователей сюда не попадают." />
+      <PageHeader
+        title={tx('Аудит')}
+        breadcrumbs={[ADMIN_CRUMB]}
+        meta={data ? tx('Записей: {{v0}}', { v0: total }) : undefined}
+        description={tx(
+          'Действия администраторов и события безопасности. Тексты пользователей сюда не попадают.',
+        )}
+      />
       <FilterPanel
         onSubmit={() => {
           setFilters(draft);
@@ -39,11 +57,28 @@ export default function AuditPage(): ReactNode {
         }}
       >
         <FilterGrid>
-          <FilterField label="Действие (начало)">{(p) => <Input {...p} placeholder="admin.user" {...field('action')} />}</FilterField>
-          <FilterField label="Тип объекта">{(p) => <Input {...p} placeholder="user, plan, technique" {...field('targetType')} />}</FilterField>
-          <FilterField label="ID объекта">{(p) => <Input {...p} {...field('targetId')} />}</FilterField>
-          <FilterField label="С даты">{(p) => <DateField {...p} clearable value={draft.from} onChange={(v) => setDraft({ ...draft, from: v })} />}</FilterField>
-          <FilterField label="По дату">{(p) => <DateField {...p} clearable value={draft.to} onChange={(v) => setDraft({ ...draft, to: v })} />}</FilterField>
+          <FilterField label={tx('Действие (начало)')}>
+            {(p) => <Input {...p} placeholder="admin.user" {...field('action')} />}
+          </FilterField>
+          <FilterField label={tx('Тип объекта')}>
+            {(p) => <Input {...p} placeholder="user, plan, technique" {...field('targetType')} />}
+          </FilterField>
+          <FilterField label={tx('ID объекта')}>{(p) => <Input {...p} {...field('targetId')} />}</FilterField>
+          <FilterField label={tx('С даты')}>
+            {(p) => (
+              <DateField
+                {...p}
+                clearable
+                value={draft.from}
+                onChange={(v) => setDraft({ ...draft, from: v })}
+              />
+            )}
+          </FilterField>
+          <FilterField label={tx('По дату')}>
+            {(p) => (
+              <DateField {...p} clearable value={draft.to} onChange={(v) => setDraft({ ...draft, to: v })} />
+            )}
+          </FilterField>
         </FilterGrid>
         <FilterActions
           submitIcon="search"

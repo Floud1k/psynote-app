@@ -3,6 +3,7 @@ import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { Button, Input, Label, Segmented, Select, Textarea, cn } from '@/shared/ui';
 import { removeTag, setTag, sortedTags, type Tags } from '@/entities/admin/helpers';
+import { tx } from '@/shared/i18n';
 
 /** Ordered list of text lines (steps, theses…) with add / reorder / remove. */
 export function LinesEditor({
@@ -34,7 +35,11 @@ export function LinesEditor({
       </legend>
       {value.map((line, i) => (
         <div key={i} className="flex items-start gap-2">
-          {numbered ? <span className="text-muted-foreground text-meta mt-2.5 w-5 shrink-0 text-right tabular-nums">{i + 1}.</span> : null}
+          {numbered ? (
+            <span className="text-muted-foreground text-meta mt-2.5 w-5 shrink-0 text-right tabular-nums">
+              {i + 1}.
+            </span>
+          ) : null}
           <Textarea
             aria-label={`${label}: ${i + 1}`}
             value={line}
@@ -44,20 +49,46 @@ export function LinesEditor({
             onChange={(e) => update(i, e.target.value)}
           />
           <div className="flex shrink-0 gap-0.5 pt-1">
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Выше" disabled={i === 0} onClick={() => move(i, -1)}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={tx('Выше')}
+              disabled={i === 0}
+              onClick={() => move(i, -1)}
+            >
               <ArrowUp className="size-4" />
             </Button>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Ниже" disabled={i === value.length - 1} onClick={() => move(i, 1)}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={tx('Ниже')}
+              disabled={i === value.length - 1}
+              onClick={() => move(i, 1)}
+            >
               <ArrowDown className="size-4" />
             </Button>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Удалить строку" onClick={() => onChange(value.filter((_, j) => j !== i))}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={tx('Удалить строку')}
+              onClick={() => onChange(value.filter((_, j) => j !== i))}
+            >
               <X className="size-4" />
             </Button>
           </div>
         </div>
       ))}
-      <Button type="button" variant="secondary" size="sm" className="w-fit" onClick={() => onChange([...value, ''])}>
-        <Plus className="size-4" aria-hidden /> Добавить строку
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        className="w-fit"
+        onClick={() => onChange([...value, ''])}
+      >
+        <Plus className="size-4" aria-hidden /> {tx('Добавить строку')}
       </Button>
     </fieldset>
   );
@@ -80,7 +111,10 @@ export function ChipsInput({
   const id = useId();
   const [draft, setDraft] = useState('');
   const add = () => {
-    const parts = draft.split(',').map((s) => s.trim()).filter(Boolean);
+    const parts = draft
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     if (!parts.length) return;
     onChange([...value, ...parts.filter((p) => !value.includes(p))]);
     setDraft('');
@@ -96,9 +130,17 @@ export function ChipsInput({
       <Label htmlFor={id}>{label}</Label>
       <div className="bg-paper-sunk rounded-field flex min-h-10 flex-wrap items-center gap-1.5 px-2 py-1.5">
         {value.map((v) => (
-          <span key={v} className="bg-paper shadow-seg text-label inline-flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2.5">
+          <span
+            key={v}
+            className="bg-paper shadow-seg text-label inline-flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2.5"
+          >
             {v}
-            <button type="button" aria-label={`Убрать ${v}`} className="hover:text-bad rounded-full p-0.5" onClick={() => onChange(value.filter((x) => x !== v))}>
+            <button
+              type="button"
+              aria-label={tx('Убрать {{v0}}', { v0: v })}
+              className="hover:text-bad rounded-full p-0.5"
+              onClick={() => onChange(value.filter((x) => x !== v))}
+            >
               <X className="size-3" />
             </button>
           </span>
@@ -176,8 +218,10 @@ export function TagsEditor({
   const free = concepts.filter((c) => !(c.id in value));
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="text-label text-ink mb-1 font-medium">Концепты поиска и вес</legend>
-      <p className="text-caption text-muted-foreground -mt-1">1 — уместно, 2 — хорошо подходит, 3 — основной запрос.</p>
+      <legend className="text-label text-ink mb-1 font-medium">{tx('Концепты поиска и вес')}</legend>
+      <p className="text-caption text-muted-foreground -mt-1">
+        {tx('1 — уместно, 2 — хорошо подходит, 3 — основной запрос.')}
+      </p>
       {sortedTags(value).map(([id, w]) => (
         <div key={id} className="bg-paper-sunk rounded-well flex flex-wrap items-center gap-3 px-3 py-2">
           <span className="text-control min-w-0 flex-1 font-medium">
@@ -185,24 +229,30 @@ export function TagsEditor({
           </span>
           <Segmented
             size="sm"
-            label={`Вес «${labelOf(id)}»`}
+            label={tx('Вес «{{v0}}»', { v0: labelOf(id) })}
             options={WEIGHTS}
             value={String(w) as '1' | '2' | '3'}
             onChange={(v) => onChange(setTag(value, id, Number(v)))}
           />
-          <Button type="button" variant="ghost" size="icon-sm" aria-label={`Убрать ${labelOf(id)}`} onClick={() => onChange(removeTag(value, id))}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={tx('Убрать {{v0}}', { v0: labelOf(id) })}
+            onClick={() => onChange(removeTag(value, id))}
+          >
             <X className="size-4" />
           </Button>
         </div>
       ))}
       {free.length ? (
         <Select
-          title="Добавить концепт"
-          placeholder="+ Добавить концепт"
+          title={tx('Добавить концепт')}
+          placeholder={tx('+ Добавить концепт')}
           className="max-w-sm"
           options={free.map((c) => ({ value: c.id, label: c.label, keywords: c.id }))}
           value={undefined}
-          search={{ placeholder: 'Найти концепт', empty: 'Ничего не найдено' }}
+          search={{ placeholder: tx('Найти концепт'), empty: tx('Ничего не найдено') }}
           onValueChange={(id) => onChange(setTag(value, id, 2))}
         />
       ) : null}
@@ -215,7 +265,10 @@ export function NumberInput({
   value,
   onChange,
   ...rest
-}: { value: number | null; onChange: (v: number | null) => void } & Omit<ComponentProps<typeof Input>, 'value' | 'onChange'>): ReactNode {
+}: { value: number | null; onChange: (v: number | null) => void } & Omit<
+  ComponentProps<typeof Input>,
+  'value' | 'onChange'
+>): ReactNode {
   return (
     <Input
       inputMode="decimal"

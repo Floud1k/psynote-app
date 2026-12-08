@@ -17,7 +17,11 @@ describe('import preview labels', () => {
 
 describe('legacy backup reading', () => {
   it('decrypts and validates the payload', async () => {
-    const file = await encryptBackup(JSON.stringify({ data: { clients: [] }, savedAt: '2026-12-08' }), 'pw', 1000);
+    const file = await encryptBackup(
+      JSON.stringify({ data: { clients: [] }, savedAt: '2026-12-08' }),
+      'pw',
+      1000,
+    );
     await expect(readLegacyBackup(file, 'pw')).resolves.toMatchObject({ data: { clients: [] } });
     await expect(readLegacyBackup(file, 'bad')).rejects.toThrow('Неверный пароль');
     await expect(readLegacyBackup('{}', 'pw')).rejects.toThrow('не файл резервной копии');

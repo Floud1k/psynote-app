@@ -1,7 +1,9 @@
+import { ConsentHint } from '@/widgets/practice/client-time';
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Plus, UserRound, Users } from 'lucide-react';
-import { SESSION_MODE_LABEL, type ClientSummary, type SessionMode } from '@psynote/contracts';
+import { type ClientSummary, type SessionMode } from '@psynote/contracts';
+import { SESSION_MODE_LABEL } from '@/shared/lib/labels';
 import { useClients, useCreateClient } from '@/entities/practice/api';
 import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage } from '@/shared/api/errors';
@@ -21,8 +23,10 @@ import {
   Skeleton,
   Textarea,
   ToggleChip,
+  TimezoneSelect,
 } from '@/shared/ui';
 import { Page, Pill } from '@/shared/ui-ext';
+import { tx } from '@/shared/i18n';
 
 type Filter = 'all' | 'debt' | 'archived';
 
@@ -48,11 +52,11 @@ export default function ClientsPage(): ReactNode {
   return (
     <Page>
       <PageHeader
-        title="Клиенты"
+        title={tx('Клиенты')}
         meta={data ? `${list.length}` : undefined}
         actions={
           <Button onClick={() => setCreating(true)}>
-            <Plus className="size-4" /> Новый клиент
+            <Plus className="size-4" /> {tx('Новый клиент')}
           </Button>
         }
       />
@@ -60,17 +64,22 @@ export default function ClientsPage(): ReactNode {
         <SearchField
           value={q}
           onChange={setQ}
-          placeholder="Имя, запрос или текст заметок (от 3 букв)"
-          label="Поиск клиентов"
+          placeholder={tx('Имя, запрос или текст заметок (от 3 букв)')}
+          label={tx('Поиск клиентов')}
           maxLength={200}
           className="sm:max-w-md"
         />
         <div className="flex gap-1.5">
-          <ToggleChip on={filter === 'all'} onClick={() => setFilter('all')}>Все</ToggleChip>
-          <ToggleChip on={filter === 'debt'} onClick={() => setFilter('debt')}>
-            Должны{debtCount && filter !== 'archived' ? ` · ${debtCount}` : ''}
+          <ToggleChip on={filter === 'all'} onClick={() => setFilter('all')}>
+            {tx('Все')}
           </ToggleChip>
-          <ToggleChip on={filter === 'archived'} onClick={() => setFilter('archived')}>Архив</ToggleChip>
+          <ToggleChip on={filter === 'debt'} onClick={() => setFilter('debt')}>
+            {tx('Должны')}
+            {debtCount && filter !== 'archived' ? ` · ${debtCount}` : ''}
+          </ToggleChip>
+          <ToggleChip on={filter === 'archived'} onClick={() => setFilter('archived')}>
+            {tx('Архив')}
+          </ToggleChip>
         </div>
       </div>
 
@@ -81,7 +90,10 @@ export default function ClientsPage(): ReactNode {
           <ul className="divide-line flex flex-col divide-y">
             {list.map((c) => (
               <li key={c.id}>
-                <Link to={`/clients/${c.id}`} className="hover:bg-paper-sunk rounded-well flex items-center gap-3 px-3 py-3 transition-colors">
+                <Link
+                  to={`/clients/${c.id}`}
+                  className="hover:bg-paper-sunk rounded-well flex items-center gap-3 px-3 py-3 transition-colors"
+                >
                   <span className="bg-cta/12 text-cta grid size-10 shrink-0 place-items-center rounded-full font-semibold">
                     {c.name.slice(0, 1).toUpperCase()}
                   </span>
@@ -92,15 +104,24 @@ export default function ClientsPage(): ReactNode {
                         ? c.match
                         : [
                             SESSION_MODE_LABEL[c.mode],
-                            `${c.sessionsDone} встреч`,
-                            c.nextSession ? `следующая ${dayMonth(c.nextSession.date)} в ${c.nextSession.time}` : null,
+                            tx('{{v0}} встреч', { v0: c.sessionsDone }),
+                            c.nextSession
+                              ? tx('следующая {{v0}} в {{v1}}', {
+                                  v0: dayMonth(c.nextSession.date),
+                                  v1: c.nextSession.time,
+                                })
+                              : null,
                           ]
                             .filter(Boolean)
                             .join(' · ')}
                     </span>
                   </span>
-                  {c.archived ? <Pill>Архив</Pill> : null}
-                  {c.debtMinor > 0 ? <Pill tone="warning">Долг {formatMoney(c.debtMinor)}</Pill> : null}
+                  {c.archived ? <Pill>{tx('Архив')}</Pill> : null}
+                  {c.debtMinor > 0 ? (
+                    <Pill tone="warning">
+                      {tx('Долг')} {formatMoney(c.debtMinor)}
+                    </Pill>
+                  ) : null}
                 </Link>
               </li>
             ))}
@@ -108,9 +129,17 @@ export default function ClientsPage(): ReactNode {
         ) : (
           <EmptyState
             icon={<Users className="size-6" />}
-            title={query ? 'Никого не нашли' : filter === 'archived' ? 'Архив пуст' : 'Клиентов пока нет'}
-            description={query ? 'Попробуйте другое слово' : undefined}
-            action={!query ? <Button onClick={() => setCreating(true)}>Добавить клиента</Button> : undefined}
+            title={
+              query
+                ? tx('Никого не нашли')
+                : filter === 'archived'
+                  ? tx('Архив пуст')
+                  : tx('Клиентов пока нет')
+            }
+            description={query ? tx('Попробуйте другое слово') : undefined}
+            action={
+              !query ? <Button onClick={() => setCreating(true)}>{tx('Добавить клиента')}</Button> : undefined
+            }
           />
         )}
       </section>
@@ -119,20 +148,27 @@ export default function ClientsPage(): ReactNode {
   );
 }
 
-export function CreateClientDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }): ReactNode {
+export function CreateClientDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}): ReactNode {
   const create = useCreateClient();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [request, setRequest] = useState('');
   const [mode, setMode] = useState<SessionMode>('online');
+  const [timezone, setTimezone] = useState<string | null>(null);
   const [err, setErr] = useState<string>();
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return setErr('Укажите имя');
+    if (!name.trim()) return setErr(tx('Укажите имя'));
     create.mutate(
-      { name, contact, request, mode, timezone: null },
+      { name, contact, request, mode, timezone },
       {
         onSuccess: (c) => {
           onOpenChange(false);
@@ -152,16 +188,16 @@ export function CreateClientDialog({ open, onOpenChange }: { open: boolean; onOp
         <form onSubmit={submit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <UserRound className="size-5" /> Новый клиент
+              <UserRound className="size-5" /> {tx('Новый клиент')}
             </DialogTitle>
           </DialogHeader>
-          <FormField label="Имя" required error={err}>
+          <FormField label={tx('Имя')} required error={err}>
             {(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} autoFocus />}
           </FormField>
-          <FormField label="Контакт" hint="Телефон, Telegram, email">
+          <FormField label={tx('Контакт')} hint={tx('Телефон, Telegram, email')}>
             {(p) => <Input {...p} value={contact} onChange={(e) => setContact(e.target.value)} />}
           </FormField>
-          <FormField label="Запрос">
+          <FormField label={tx('Запрос')}>
             {(p) => <Textarea {...p} rows={3} value={request} onChange={(e) => setRequest(e.target.value)} />}
           </FormField>
           <div className="flex gap-1.5">
@@ -171,9 +207,20 @@ export function CreateClientDialog({ open, onOpenChange }: { open: boolean; onOp
               </ToggleChip>
             ))}
           </div>
+          <FormField
+            label={tx('Часовой пояс клиента')}
+            hint={tx('Если клиент живёт в другом поясе — покажем его время у записей')}
+          >
+            {(p) => <TimezoneSelect {...p} allowSame value={timezone} onChange={setTimezone} />}
+          </FormField>
+          <ConsentHint />
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Отмена</Button>
-            <Button type="submit" disabled={create.isPending}>Создать</Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+              {tx('Отмена')}
+            </Button>
+            <Button type="submit" disabled={create.isPending}>
+              {tx('Создать')}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

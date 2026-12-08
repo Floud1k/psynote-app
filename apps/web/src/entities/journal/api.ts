@@ -23,17 +23,24 @@ export const jk = {
 };
 
 export const useDiary = (month?: string) =>
-  useQuery({ queryKey: jk.diary(month), queryFn: () => api.get<DiaryEntry[]>('/diary', month ? { month } : undefined) });
+  useQuery({
+    queryKey: jk.diary(month),
+    queryFn: () => api.get<DiaryEntry[]>('/diary', month ? { month } : undefined),
+  });
 export const useDayNotes = (month: string) =>
   useQuery({ queryKey: jk.dayNotes(month), queryFn: () => api.get<DayNote[]>('/day-notes', { month }) });
 export const useSupervision = (year?: number) =>
-  useQuery({ queryKey: jk.supervision(year), queryFn: () => api.get<SupervisionRecord[]>('/supervision', year ? { year } : undefined) });
+  useQuery({
+    queryKey: jk.supervision(year),
+    queryFn: () => api.get<SupervisionRecord[]>('/supervision', year ? { year } : undefined),
+  });
 export const useTopics = (clientId?: string) =>
   useQuery({
     queryKey: jk.topics(clientId),
     queryFn: () => api.get<SupervisionTopic[]>('/supervision-topics', clientId ? { clientId } : undefined),
   });
-export const useCrisisPlan = () => useQuery({ queryKey: jk.crisis(), queryFn: () => api.get<{ text: string }>('/crisis-plan') });
+export const useCrisisPlan = () =>
+  useQuery({ queryKey: jk.crisis(), queryFn: () => api.get<{ text: string }>('/crisis-plan') });
 
 export function useJournalMutations() {
   const qc = useQueryClient();
@@ -56,18 +63,27 @@ export function useJournalMutations() {
       return api.patch<DayNote>(`/day-notes/${id}`, b);
     }, inv),
     removeDayNote: useApiMutation((id: string) => api.delete(`/day-notes/${id}`), inv),
-    addSupervision: useApiMutation((b: SupervisionRecordRequest) => api.post<SupervisionRecord>('/supervision', b), inv),
+    addSupervision: useApiMutation(
+      (b: SupervisionRecordRequest) => api.post<SupervisionRecord>('/supervision', b),
+      inv,
+    ),
     updateSupervision: useApiMutation((a: { id: string } & SupervisionRecordRequest) => {
       const { id, ...b } = a;
       return api.patch<SupervisionRecord>(`/supervision/${id}`, b);
     }, inv),
     removeSupervision: useApiMutation((id: string) => api.delete(`/supervision/${id}`), inv),
-    addTopic: useApiMutation((b: SupervisionTopicRequest) => api.post<SupervisionTopic>('/supervision-topics', b), inv),
+    addTopic: useApiMutation(
+      (b: SupervisionTopicRequest) => api.post<SupervisionTopic>('/supervision-topics', b),
+      inv,
+    ),
     updateTopic: useApiMutation((a: { id: string } & SupervisionTopicPatch) => {
       const { id, ...b } = a;
       return api.patch<SupervisionTopic>(`/supervision-topics/${id}`, b);
     }, inv),
     removeTopic: useApiMutation((id: string) => api.delete(`/supervision-topics/${id}`), inv),
-    saveCrisisPlan: useApiMutation((text: string) => api.put<{ text: string }>('/crisis-plan', { text }), inv),
+    saveCrisisPlan: useApiMutation(
+      (text: string) => api.put<{ text: string }>('/crisis-plan', { text }),
+      inv,
+    ),
   };
 }

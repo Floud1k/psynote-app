@@ -9,7 +9,15 @@ import { compactJson, actionLabel } from '@/widgets/admin/AuditTable';
 
 describe('plan form', () => {
   it('round-trips a plan through the draft', () => {
-    const plan = { key: 'half', title: '6 месяцев', months: 6, priceMinor: 5050, currency: 'BYN', active: true, sort: 2 };
+    const plan = {
+      key: 'half',
+      title: '6 месяцев',
+      months: 6,
+      priceMinor: 5050,
+      currency: 'BYN',
+      active: true,
+      sort: 2,
+    };
     const d = planToDraft(plan);
     expect(d.price).toBe('50,50');
     expect(draftToPlan(d)).toEqual({ plan });
@@ -25,7 +33,9 @@ describe('plan form', () => {
 
 describe('audit filters', () => {
   it('builds the query without empty fields', () => {
-    expect(auditQuery({ action: ' admin.user ', targetType: '', targetId: '', from: '2026-12-01', to: '' }, 1, 50)).toEqual({
+    expect(
+      auditQuery({ action: ' admin.user ', targetType: '', targetId: '', from: '2026-12-01', to: '' }, 1, 50),
+    ).toEqual({
       page: 1,
       pageSize: 50,
       action: 'admin.user',
@@ -42,11 +52,29 @@ describe('audit filters', () => {
 
 describe('catalog', () => {
   const t = (over: Partial<AdminTechnique>): AdminTechnique => ({
-    id: '1', slug: 'a', title: 'Дыхание', modality: 'body', formats: [], durationMin: 5, goal: '', materials: [], steps: [],
-    reflection: [], limits: [], keywords: 'паника', status: 'published', tags: {}, version: 1, updatedAt: '', ...over,
+    id: '1',
+    slug: 'a',
+    title: 'Дыхание',
+    modality: 'body',
+    formats: [],
+    durationMin: 5,
+    goal: '',
+    materials: [],
+    steps: [],
+    reflection: [],
+    limits: [],
+    keywords: 'паника',
+    status: 'published',
+    tags: {},
+    version: 1,
+    updatedAt: '',
+    ...over,
   });
   it('filters techniques by text, modality and status', () => {
-    const list = [t({}), t({ id: '2', slug: 'b', title: 'Рисунок', modality: 'art', status: 'draft', keywords: '' })];
+    const list = [
+      t({}),
+      t({ id: '2', slug: 'b', title: 'Рисунок', modality: 'art', status: 'draft', keywords: '' }),
+    ];
     expect(filterTechniques(list, 'пани', '', '').map((x) => x.id)).toEqual(['1']);
     expect(filterTechniques(list, '', 'art', '').map((x) => x.id)).toEqual(['2']);
     expect(filterTechniques(list, '', '', 'draft').map((x) => x.id)).toEqual(['2']);
@@ -54,8 +82,19 @@ describe('catalog', () => {
   });
   it('cleans empty lines and parses duration', () => {
     const out = cleanDraft({
-      slug: 's', title: 't', modality: null, formats: [], durationMin: '20', goal: '', materials: [' ', 'бумага'],
-      steps: ['шаг', ''], reflection: [], limits: [], keywords: '', status: 'draft', tags: {},
+      slug: 's',
+      title: 't',
+      modality: null,
+      formats: [],
+      durationMin: '20',
+      goal: '',
+      materials: [' ', 'бумага'],
+      steps: ['шаг', ''],
+      reflection: [],
+      limits: [],
+      keywords: '',
+      status: 'draft',
+      tags: {},
     }) as { durationMin: number; materials: string[]; steps: string[] };
     expect(out.durationMin).toBe(20);
     expect(out.materials).toEqual(['бумага']);

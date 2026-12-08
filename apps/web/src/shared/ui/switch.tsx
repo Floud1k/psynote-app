@@ -8,13 +8,7 @@ interface SwitchProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onC
   onCheckedChange: (checked: boolean) => void;
 }
 
-export function Switch({
-  checked,
-  label,
-  className,
-  onCheckedChange,
-  ...props
-}: SwitchProps): ReactNode {
+export function Switch({ checked, label, className, onCheckedChange, ...props }: SwitchProps): ReactNode {
   return (
     <button
       type="button"

@@ -19,8 +19,7 @@ import { flushSync } from 'react-dom';
 export function withViewTransition(update: () => void, scope?: string): void {
   // Tests run without matchMedia; they have no view transitions either.
   const reduced =
-    typeof window.matchMedia !== 'function' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (typeof document.startViewTransition !== 'function' || reduced) {
     update();
     return;

@@ -8,9 +8,7 @@ export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>
 }
 
 export function Spinner({ className }: { className?: string }): ReactNode {
-  return (
-    <Loader2 className={cn('text-muted-foreground h-4 w-4 animate-spin', className)} aria-hidden />
-  );
+  return <Loader2 className={cn('text-muted-foreground h-4 w-4 animate-spin', className)} aria-hidden />;
 }
 
 export function Separator({ className, ...props }: HTMLAttributes<HTMLDivElement>): ReactNode {

@@ -3,14 +3,30 @@ import { useNavigate, useParams } from 'react-router';
 import { useAvailability, useSession, useSessionMutations } from '@/entities/practice/api';
 import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage } from '@/shared/api/errors';
-import { Button, FormField, Notice, Skeleton, ToggleChip, cn, toast, DateField, TimeField } from '@/shared/ui';
+import {
+  Button,
+  FormField,
+  Notice,
+  Skeleton,
+  ToggleChip,
+  cn,
+  toast,
+  DateField,
+  TimeField,
+} from '@/shared/ui';
 import { LabeledSwitch, Page, Section } from '@/shared/ui-ext';
 import { DURATIONS } from './booking';
+import { tx } from '@/shared/i18n';
 
 export default function ReschedulePage(): ReactNode {
   const { id = '' } = useParams();
   const { data: s } = useSession(id);
-  if (!s) return <Page><Skeleton className="rounded-card h-96" /></Page>;
+  if (!s)
+    return (
+      <Page>
+        <Skeleton className="rounded-card h-96" />
+      </Page>
+    );
   return <RescheduleForm key={s.id} s={s} />;
 }
 
@@ -31,7 +47,7 @@ function RescheduleForm({ s }: { s: NonNullable<ReturnType<typeof useSession>['d
       { date, time, durationMin: dur, repeatWeekly: repeat, scope },
       {
         onSuccess: () => {
-          toast.success('Перенесено');
+          toast.success(tx('Перенесено'));
           navigate(`/sessions/${s.id}`, { replace: true });
         },
         onError: (x) => setErr(errorMessage(x)),
@@ -41,14 +57,20 @@ function RescheduleForm({ s }: { s: NonNullable<ReturnType<typeof useSession>['d
 
   return (
     <Page>
-      <PageHeader title="Перенос записи" back={{ to: `/sessions/${s.id}`, label: s.clientName }} />
+      <PageHeader title={tx('Перенос записи')} back={{ to: `/sessions/${s.id}`, label: s.clientName }} />
       <form onSubmit={submit} className="flex flex-col gap-4">
         <Section>
-          <FormField label="Дата">{(p) => <DateField {...p} value={date} onChange={(v) => setDate(v)} className="sm:w-56" />}</FormField>
+          <FormField label={tx('Дата')}>
+            {(p) => <DateField {...p} value={date} onChange={(v) => setDate(v)} className="sm:w-56" />}
+          </FormField>
           <div className="flex flex-wrap gap-1.5">
-            {[...new Set([...DURATIONS, dur])].sort((a, b) => a - b).map((d) => (
-              <ToggleChip key={d} on={dur === d} onClick={() => setDur(d)}>{d} мин</ToggleChip>
-            ))}
+            {[...new Set([...DURATIONS, dur])]
+              .sort((a, b) => a - b)
+              .map((d) => (
+                <ToggleChip key={d} on={dur === d} onClick={() => setDur(d)}>
+                  {d} {tx('мин')}
+                </ToggleChip>
+              ))}
           </div>
           {av?.dayOff ? <Notice surface="well">{av.dayOff}</Notice> : null}
           <div className="flex flex-wrap gap-1.5">
@@ -68,24 +90,39 @@ function RescheduleForm({ s }: { s: NonNullable<ReturnType<typeof useSession>['d
                 {sl.time}
               </button>
             ))}
-            <TimeField value={time} onChange={(v) => setTime(v)} className="h-9 w-32" aria-label="Другое время" />
+            <TimeField
+              value={time}
+              onChange={(v) => setTime(v)}
+              className="h-9 w-32"
+              aria-label={tx('Другое время')}
+            />
           </div>
-          <LabeledSwitch label="Каждую неделю" checked={repeat} onCheckedChange={setRepeat} />
+          <LabeledSwitch label={tx('Каждую неделю')} checked={repeat} onCheckedChange={setRepeat} />
           {s.recurring && repeat ? (
             <div className="flex flex-col gap-1.5">
-              <span className="text-label font-medium">Что перенести</span>
+              <span className="text-label font-medium">{tx('Что перенести')}</span>
               <div className="flex gap-1.5">
-                <ToggleChip on={scope === 'this'} onClick={() => setScope('this')}>Только эту встречу</ToggleChip>
-                <ToggleChip on={scope === 'following'} onClick={() => setScope('following')}>Эту и следующие</ToggleChip>
+                <ToggleChip on={scope === 'this'} onClick={() => setScope('this')}>
+                  {tx('Только эту встречу')}
+                </ToggleChip>
+                <ToggleChip on={scope === 'following'} onClick={() => setScope('following')}>
+                  {tx('Эту и следующие')}
+                </ToggleChip>
               </div>
             </div>
           ) : null}
-          {s.recurring && !repeat ? <Notice surface="well">Будущие повторы этой серии будут отменены.</Notice> : null}
+          {s.recurring && !repeat ? (
+            <Notice surface="well">{tx('Будущие повторы этой серии будут отменены.')}</Notice>
+          ) : null}
         </Section>
         {err ? <Notice tone="error">{err}</Notice> : null}
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={() => navigate(-1)}>Отмена</Button>
-          <Button type="submit" disabled={mut.reschedule.isPending}>Перенести</Button>
+          <Button type="button" variant="ghost" onClick={() => navigate(-1)}>
+            {tx('Отмена')}
+          </Button>
+          <Button type="submit" disabled={mut.reschedule.isPending}>
+            {tx('Перенести')}
+          </Button>
         </div>
       </form>
     </Page>

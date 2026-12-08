@@ -4,6 +4,7 @@ import { useState, type ReactElement, type ReactNode } from 'react';
 import { cn } from './cn.js';
 import { ResponsivePopover } from './responsive-popover.js';
 import { toast } from './toaster.js';
+import { tx } from '@/shared/i18n';
 
 export interface ShareTarget {
   key: string;
@@ -21,11 +22,21 @@ const enc = encodeURIComponent;
 /** Deep links of the messengers people actually use with clients. */
 export function shareLinks(text: string, subject = ''): Omit<ShareTarget, 'icon'>[] {
   return [
-    { key: 'telegram', label: 'Telegram', color: '#229ED9', href: `https://t.me/share/url?url=${enc(' ')}&text=${enc(text)}` },
+    {
+      key: 'telegram',
+      label: 'Telegram',
+      color: '#229ED9',
+      href: `https://t.me/share/url?url=${enc(' ')}&text=${enc(text)}`,
+    },
     { key: 'whatsapp', label: 'WhatsApp', color: '#25D366', href: `https://wa.me/?text=${enc(text)}` },
     { key: 'viber', label: 'Viber', color: '#7360F2', href: `viber://forward?text=${enc(text)}` },
     { key: 'sms', label: 'SMS', color: '#34C759', href: `sms:?&body=${enc(text)}` },
-    { key: 'mail', label: 'Почта', color: '#3B82F6', href: `mailto:?subject=${enc(subject)}&body=${enc(text)}` },
+    {
+      key: 'mail',
+      label: tx('Почта'),
+      color: '#3B82F6',
+      href: `mailto:?subject=${enc(subject)}&body=${enc(text)}`,
+    },
   ];
 }
 
@@ -72,7 +83,7 @@ export function ShareSheet({
   trigger,
   text,
   subject,
-  title = 'Поделиться',
+  title = tx('Поделиться'),
 }: {
   trigger: ReactElement;
   text: string;
@@ -86,19 +97,19 @@ export function ShareSheet({
     ...shareLinks(text, subject).map((t) => ({ ...t, icon: ICONS[t.key] })),
     {
       key: 'copy',
-      label: 'Скопировать',
+      label: tx('Скопировать'),
       color: '#64748B',
       icon: <Copy className="size-5" />,
       action: async () => {
-        if (await copyText(text)) toast.success('Текст скопирован — вставьте его в сообщение');
-        else toast.error('Не получилось скопировать');
+        if (await copyText(text)) toast.success(tx('Текст скопирован — вставьте его в сообщение'));
+        else toast.error(tx('Не получилось скопировать'));
       },
     },
     ...(canNative
       ? [
           {
             key: 'more',
-            label: 'Ещё…',
+            label: tx('Ещё…'),
             color: '#94A3B8',
             icon: <MoreHorizontal className="size-5" />,
             action: async () => {
@@ -114,9 +125,18 @@ export function ShareSheet({
   ];
 
   return (
-    <ResponsivePopover open={open} onOpenChange={setOpen} title={title} align="end" className="w-80 p-3" trigger={trigger}>
+    <ResponsivePopover
+      open={open}
+      onOpenChange={setOpen}
+      title={title}
+      align="end"
+      className="w-80 p-3"
+      trigger={trigger}
+    >
       <div className="flex flex-col gap-3">
-        <p className="text-meta text-muted-foreground bg-paper-sunk rounded-well line-clamp-4 px-3 py-2.5 whitespace-pre-line">{text}</p>
+        <p className="text-meta text-muted-foreground bg-paper-sunk rounded-well line-clamp-4 px-3 py-2.5 whitespace-pre-line">
+          {text}
+        </p>
         <ul className="grid grid-cols-4 gap-y-3">
           {targets.map((t) => {
             const tile = (
@@ -131,11 +151,19 @@ export function ShareSheet({
                 <span className="text-caption text-ink text-center leading-tight">{t.label}</span>
               </>
             );
-            const cls = cn('group hover:bg-glass-fill flex w-full flex-col items-center gap-1.5 rounded-well py-1.5');
+            const cls = cn(
+              'group hover:bg-glass-fill flex w-full flex-col items-center gap-1.5 rounded-well py-1.5',
+            );
             return (
               <li key={t.key}>
                 {t.href ? (
-                  <a href={t.href} target="_blank" rel="noreferrer noopener" className={cls} onClick={() => setOpen(false)}>
+                  <a
+                    href={t.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className={cls}
+                    onClick={() => setOpen(false)}
+                  >
                     {tile}
                   </a>
                 ) : (

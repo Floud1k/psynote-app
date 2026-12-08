@@ -11,11 +11,7 @@ interface FormFieldProps {
   required?: boolean;
   className?: string;
   /** Receives the id and aria wiring; call it with the props it is given. */
-  children: (props: {
-    id: string;
-    invalid: boolean;
-    'aria-describedby': string | undefined;
-  }) => ReactElement;
+  children: (props: { id: string; invalid: boolean; 'aria-describedby': string | undefined }) => ReactElement;
 }
 
 /**
@@ -26,14 +22,7 @@ interface FormFieldProps {
  * `aria-describedby` with `role="alert"`, so a screen reader hears *why* a
  * submission failed instead of only that focus moved.
  */
-export function FormField({
-  label,
-  error,
-  hint,
-  required,
-  className,
-  children,
-}: FormFieldProps): ReactNode {
+export function FormField({ label, error, hint, required, className, children }: FormFieldProps): ReactNode {
   const id = useId();
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;

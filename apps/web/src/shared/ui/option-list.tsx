@@ -75,9 +75,7 @@ export function OptionList<T extends string>({
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
   const visible = needle
-    ? options.filter((option) =>
-        `${option.label} ${option.keywords ?? ''}`.toLowerCase().includes(needle),
-      )
+    ? options.filter((option) => `${option.label} ${option.keywords ?? ''}`.toLowerCase().includes(needle))
     : options;
   // Exactly one option is in the tab order: the picked one, else the first that can be picked.
   const anchor =
@@ -148,10 +146,7 @@ export function OptionList<T extends string>({
         </label>
       ) : null}
 
-      <ScrollArea
-        className="max-sm:min-h-0 max-sm:flex-1"
-        viewportClassName="max-h-72 max-sm:max-h-none"
-      >
+      <ScrollArea className="max-sm:min-h-0 max-sm:flex-1" viewportClassName="max-h-72 max-sm:max-h-none">
         <div
           id={id}
           role="listbox"
@@ -191,10 +186,7 @@ export function OptionList<T extends string>({
                 {option.trailing ? (
                   <span className="text-muted-foreground shrink-0 text-xs">{option.trailing}</span>
                 ) : null}
-                <Check
-                  className={cn('size-4 shrink-0', on ? 'opacity-100' : 'opacity-0')}
-                  aria-hidden
-                />
+                <Check className={cn('size-4 shrink-0', on ? 'opacity-100' : 'opacity-0')} aria-hidden />
               </button>
             );
           })}

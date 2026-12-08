@@ -8,7 +8,13 @@ import { tokenStore } from './tokenStore';
 const ok = (config: InternalAxiosRequestConfig, data: unknown, status = 200) =>
   Promise.resolve({ data, status, statusText: 'OK', headers: {}, config });
 const fail = (config: InternalAxiosRequestConfig, status: number, body: unknown) =>
-  Promise.reject(Object.assign(new Error('fail'), { isAxiosError: true, config, response: { status, data: body, headers: {}, config } }));
+  Promise.reject(
+    Object.assign(new Error('fail'), {
+      isAxiosError: true,
+      config,
+      response: { status, data: body, headers: {}, config },
+    }),
+  );
 
 const original = http.defaults.adapter;
 afterEach(() => {
@@ -16,7 +22,11 @@ afterEach(() => {
   tokenStore.clear();
 });
 
-const auth = (token: string) => ({ accessToken: token, expiresIn: 900, user: { id: 'u', email: 'a@b.c', name: 'A', role: 'user', subscription: null, impersonatedBy: null } });
+const auth = (token: string) => ({
+  accessToken: token,
+  expiresIn: 900,
+  user: { id: 'u', email: 'a@b.c', name: 'A', role: 'user', subscription: null, impersonatedBy: null },
+});
 
 describe('tokenStore', () => {
   it('prefers the impersonation token and notifies listeners', () => {
@@ -36,7 +46,9 @@ describe('tokenStore', () => {
 
 describe('refresh', () => {
   it('shares one in-flight refresh between concurrent callers', async () => {
-    const adapter = vi.fn<AxiosAdapter>((config) => new Promise((r) => setTimeout(() => r(ok(config, auth('t1'))), 10)));
+    const adapter = vi.fn<AxiosAdapter>(
+      (config) => new Promise((r) => setTimeout(() => r(ok(config, auth('t1'))), 10)),
+    );
     http.defaults.adapter = adapter;
     const [a, b, c] = await Promise.all([refreshSession(), refreshSession(), refreshSession()]);
     expect(adapter).toHaveBeenCalledTimes(1);
@@ -58,7 +70,9 @@ describe('refresh', () => {
       if (config.url === '/auth/refresh') return ok(config, auth('fresh'));
       const h = String(config.headers.get('Authorization') ?? '');
       seenAuth.push(h);
-      return h === 'Bearer fresh' ? ok(config, { hello: 1 }) : fail(config, 401, { error: { code: 'UNAUTHORIZED', message: 'x' } });
+      return h === 'Bearer fresh'
+        ? ok(config, { hello: 1 })
+        : fail(config, 401, { error: { code: 'UNAUTHORIZED', message: 'x' } });
     };
     const res = await http.get('/clients');
     expect(res.data).toEqual({ hello: 1 });
@@ -69,7 +83,8 @@ describe('refresh', () => {
     tokenStore.set('old');
     const dropped = vi.fn();
     const off = onSessionDropped(dropped);
-    http.defaults.adapter = (config) => fail(config, 401, { error: { code: 'UNAUTHORIZED', message: 'Требуется вход' } });
+    http.defaults.adapter = (config) =>
+      fail(config, 401, { error: { code: 'UNAUTHORIZED', message: 'Требуется вход' } });
     const err = await http.get('/clients').catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect((err as ApiError).code).toBe('UNAUTHORIZED');

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, Select } from '@/shared/ui';
 import { pageWindow } from './helpers';
+import { tx } from '@/shared/i18n';
 
 interface Props {
   /** Номер страницы с 1. */
@@ -29,12 +30,12 @@ export function Pagination({
   return (
     <div className="text-meta flex flex-wrap items-center gap-3">
       <span className="text-muted-foreground">
-        Показаны {from}–{to} из {totalCount}
+        {tx('Показаны')} {from}–{to} {tx('из')} {totalCount}
       </span>
       <span className="flex-1" />
       {onPageSizeChange ? (
         <Select
-          title={'Строк на странице'}
+          title={tx('Строк на странице')}
           className="w-28"
           options={pageSizeOptions.map((size) => ({ value: String(size), label: String(size) }))}
           value={String(pageSize)}
@@ -42,13 +43,13 @@ export function Pagination({
         />
       ) : null}
       {pageCount > 1 ? (
-        <nav aria-label={'Страницы'} className="flex items-center gap-1">
+        <nav aria-label={tx('Страницы')} className="flex items-center gap-1">
           <Button
             variant="ghost"
             size="icon-sm"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            aria-label={'Предыдущая'}
+            aria-label={tx('Предыдущая')}
           >
             <ChevronLeft className="size-4" aria-hidden />
           </Button>
@@ -75,7 +76,7 @@ export function Pagination({
             size="icon-sm"
             disabled={page >= pageCount}
             onClick={() => onPageChange(page + 1)}
-            aria-label={'Следующая'}
+            aria-label={tx('Следующая')}
           >
             <ChevronRight className="size-4" aria-hidden />
           </Button>

@@ -6,20 +6,24 @@ import { Button, cn } from '@/shared/ui';
 import { Pill } from '@/shared/ui-ext';
 import { sourceBadge } from '@/entities/catalog/lib';
 import { useLibraryMutations } from '@/entities/catalog/api';
+import { tx } from '@/shared/i18n';
 
 const TABS = [
-  { to: '/techniques', label: 'Поиск', end: true },
-  { to: '/techniques/favorites', label: 'Избранное' },
-  { to: '/techniques/mine', label: 'Мои' },
-  { to: '/techniques/notes', label: 'Заметки' },
-  { to: '/techniques/modalities', label: 'Направления' },
+  { to: '/techniques', label: tx('Поиск'), end: true },
+  { to: '/techniques/favorites', label: tx('Избранное') },
+  { to: '/techniques/mine', label: tx('Мои') },
+  { to: '/techniques/notes', label: tx('Заметки') },
+  { to: '/techniques/modalities', label: tx('Направления') },
 ];
 
 /** Sub-navigation of the techniques section; keeps pick mode in the links. */
 export function TechniquesNav({ pickFor }: { pickFor?: string | null }): ReactNode {
   const suffix = pickFor ? `?pickFor=${pickFor}` : '';
   return (
-    <nav aria-label="Разделы техник" className="bg-paper-sunk scrollbar-none flex max-w-full gap-0.5 overflow-x-auto rounded-full p-0.5">
+    <nav
+      aria-label={tx('Разделы техник')}
+      className="bg-paper-sunk scrollbar-none flex max-w-full gap-0.5 overflow-x-auto rounded-full p-0.5"
+    >
       {TABS.map((t) => (
         <NavLink
           key={t.to}
@@ -40,7 +44,7 @@ export function TechniquesNav({ pickFor }: { pickFor?: string | null }): ReactNo
 }
 
 export function modalityName(meta: CatalogMeta | undefined, key: string | null): string {
-  if (!key) return 'Авторская';
+  if (!key) return tx('Авторская');
   return meta?.modalities.find((m) => m.key === key)?.name ?? key;
 }
 
@@ -51,7 +55,9 @@ export function FavoriteStar({ slug, on, title }: { slug: string; on: boolean; t
       variant="ghost"
       size="icon-sm"
       aria-pressed={on}
-      aria-label={on ? `Убрать из избранного: ${title}` : `В избранное: ${title}`}
+      aria-label={
+        on ? tx('Убрать из избранного: {{v0}}', { v0: title }) : tx('В избранное: {{v0}}', { v0: title })
+      }
       onClick={(e) => {
         e.preventDefault();
         mut.favorite.mutate({ slug, on: !on });
@@ -79,12 +85,15 @@ export function TechniqueRow({
   const badge = sourceBadge(t);
   return (
     <li className="bg-paper rounded-card shadow-paper hover:bg-paper-sunk/60 flex items-start gap-2 p-3 transition-colors sm:p-4">
-      <Link to={`/techniques/${t.slug}${pickFor ? `?pickFor=${pickFor}` : ''}`} className="flex min-w-0 flex-1 flex-col gap-1">
+      <Link
+        to={`/techniques/${t.slug}${pickFor ? `?pickFor=${pickFor}` : ''}`}
+        className="flex min-w-0 flex-1 flex-col gap-1"
+      >
         <span className="text-item font-semibold">{t.title}</span>
         <span className="text-meta text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>{modalityName(meta, t.modality)}</span>
           <span className="inline-flex items-center gap-1">
-            <Clock className="size-3.5" aria-hidden /> {t.durationMin} мин
+            <Clock className="size-3.5" aria-hidden /> {t.durationMin} {tx('мин')}
           </span>
           {badge ? <Pill tone={t.source === 'custom' ? 'primary' : 'info'}>{badge}</Pill> : null}
         </span>
@@ -100,7 +109,7 @@ export function TechniqueRow({
       </Link>
       {pickFor && onPick ? (
         <Button size="sm" onClick={() => onPick(t)} disabled={picking}>
-          <Plus className="size-4" /> К сессии
+          <Plus className="size-4" /> {tx('К сессии')}
         </Button>
       ) : null}
       <FavoriteStar slug={t.slug} on={t.favorite} title={t.title} />
@@ -118,7 +127,14 @@ export function TechniqueList(props: {
   return (
     <ul className="flex flex-col gap-2">
       {props.items.map((t) => (
-        <TechniqueRow key={t.slug} t={t} meta={props.meta} pickFor={props.pickFor ?? null} {...(props.onPick ? { onPick: props.onPick } : {})} picking={!!props.picking} />
+        <TechniqueRow
+          key={t.slug}
+          t={t}
+          meta={props.meta}
+          pickFor={props.pickFor ?? null}
+          {...(props.onPick ? { onPick: props.onPick } : {})}
+          picking={!!props.picking}
+        />
       ))}
     </ul>
   );

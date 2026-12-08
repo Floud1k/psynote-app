@@ -4,6 +4,7 @@ import { Clock, Eye, Lock } from 'lucide-react';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { plural } from '@/shared/lib/plural';
 import { Button, cn } from '@/shared/ui';
+import { tx } from '@/shared/i18n';
 
 const bar = 'rounded-card shadow-paper text-meta flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5';
 
@@ -15,10 +16,11 @@ export function ImpersonationBanner(): ReactNode {
     <div role="status" className={cn(bar, 'bg-warn-wash text-warn')}>
       <Eye className="size-4 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1">
-        Вы просматриваете аккаунт <b className="font-semibold">{user.name}</b> ({user.email}). Изменения сохраняются от его имени.
+        {tx('Вы просматриваете аккаунт')} <b className="font-semibold">{user.name}</b> ({user.email}
+        {tx('). Изменения сохраняются от его имени.')}
       </span>
       <Button size="sm" variant="outline" onClick={() => void stopImpersonation()}>
-        Выйти из просмотра
+        {tx('Выйти из просмотра')}
       </Button>
     </div>
   );
@@ -34,11 +36,11 @@ export function SubscriptionBanner(): ReactNode {
       <div role="alert" className={cn(bar, 'bg-bad-wash text-bad')}>
         <Lock className="size-4 shrink-0" aria-hidden />
         <span className="min-w-0 flex-1">
-          {sub.kind === 'trial' ? 'Пробный период закончился' : 'Подписка закончилась'}. Данные доступны только для
-          чтения.
+          {sub.kind === 'trial' ? tx('Пробный период закончился') : tx('Подписка закончилась')}
+          {tx('. Данные доступны только для чтения.')}
         </span>
         <Button size="sm" variant="outline" asChild>
-          <Link to="/settings/subscription">Продлить</Link>
+          <Link to="/settings/subscription">{tx('Продлить')}</Link>
         </Button>
       </div>
     );
@@ -47,11 +49,11 @@ export function SubscriptionBanner(): ReactNode {
       <div role="status" className={cn(bar, 'bg-info-wash text-info')}>
         <Clock className="size-4 shrink-0" aria-hidden />
         <span className="min-w-0 flex-1">
-          {sub.state === 'trial' ? 'Пробный период' : 'Подписка'} закончится через {sub.daysLeft}{' '}
-          {plural(sub.daysLeft, ['день', 'дня', 'дней'])}.
+          {sub.state === 'trial' ? tx('Пробный период') : tx('Подписка')} {tx('закончится через')}{' '}
+          {sub.daysLeft} {plural(sub.daysLeft, ['день', 'дня', 'дней'])}.
         </span>
         <Button size="sm" variant="ghost" asChild>
-          <Link to="/settings/subscription">Подробнее</Link>
+          <Link to="/settings/subscription">{tx('Подробнее')}</Link>
         </Button>
       </div>
     );

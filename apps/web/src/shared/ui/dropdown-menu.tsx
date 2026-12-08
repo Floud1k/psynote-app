@@ -84,10 +84,5 @@ export function DropdownMenuSeparator({
   className,
   ...props
 }: ComponentProps<typeof DropdownMenuPrimitive.Separator>): ReactNode {
-  return (
-    <DropdownMenuPrimitive.Separator
-      className={cn('bg-line mx-2.5 my-1 h-px', className)}
-      {...props}
-    />
-  );
+  return <DropdownMenuPrimitive.Separator className={cn('bg-line mx-2.5 my-1 h-px', className)} {...props} />;
 }

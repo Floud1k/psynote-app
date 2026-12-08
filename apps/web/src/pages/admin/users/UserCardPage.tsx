@@ -10,6 +10,7 @@ import { UserAuditTab } from './UserAuditTab';
 import { UserProfileTab } from './UserProfileTab';
 import { UserStatsTab } from './UserStatsTab';
 import { UserSubscriptionTab } from './UserSubscriptionTab';
+import { tx } from '@/shared/i18n';
 
 export default function UserCardPage(): ReactNode {
   const { id = '' } = useParams();
@@ -20,9 +21,9 @@ export default function UserCardPage(): ReactNode {
   if (error || !user)
     return (
       <AdminPage>
-        <PageHeader title="Пользователь" back={{ to: '/admin/users', label: 'Пользователи' }} />
+        <PageHeader title={tx('Пользователь')} back={{ to: '/admin/users', label: tx('Пользователи') }} />
         <div className="bg-paper rounded-card shadow-paper p-6">
-          <EmptyState title="Пользователь не найден" description="Возможно, он был удалён." />
+          <EmptyState title={tx('Пользователь не найден')} description={tx('Возможно, он был удалён.')} />
         </div>
       </AdminPage>
     );
@@ -36,15 +37,15 @@ export default function UserCardPage(): ReactNode {
             {user.email} <RoleBadge role={user.role} /> <StatusBadge status={user.status} />
           </span>
         }
-        back={{ to: '/admin/users', label: 'Пользователи' }}
+        back={{ to: '/admin/users', label: tx('Пользователи') }}
       />
       <AdminTabsLayout
-        label="Разделы карточки"
+        label={tx('Разделы карточки')}
         tabs={[
-          { to: base, label: 'Профиль' },
-          { to: `${base}/subscription`, label: 'Подписка' },
-          { to: `${base}/stats`, label: 'Статистика' },
-          { to: `${base}/audit`, label: 'Аудит' },
+          { to: base, label: tx('Профиль') },
+          { to: `${base}/subscription`, label: tx('Подписка') },
+          { to: `${base}/stats`, label: tx('Статистика') },
+          { to: `${base}/audit`, label: tx('Аудит') },
         ]}
       >
         <Routes>

@@ -1,19 +1,20 @@
+import { tx } from '@/shared/i18n';
 /** App and admin screens with their titles (placeholders until each screen is built). */
 export const APP_SCREENS: { path: string; title: string; crumbs?: string[] }[] = [
-  { path: '/today', title: 'Сегодня' },
-  { path: '/clients', title: 'Клиенты' },
-  { path: '/clients/new', title: 'Новый клиент', crumbs: ['Клиенты'] },
-  { path: '/clients/:id/*', title: 'Клиент', crumbs: ['Клиенты'] },
-  { path: '/sessions/new', title: 'Новая запись' },
-  { path: '/sessions/:id/*', title: 'Сессия' },
-  { path: '/calendar', title: 'Календарь' },
-  { path: '/calendar/:date', title: 'День', crumbs: ['Календарь'] },
-  { path: '/money/*', title: 'Деньги' },
-  { path: '/time/*', title: 'Время' },
-  { path: '/techniques/*', title: 'Техники' },
-  { path: '/diary/*', title: 'Дневник' },
-  { path: '/home/*', title: 'Дом' },
-  { path: '/settings/*', title: 'Настройки' },
+  { path: '/today', title: tx('Сегодня') },
+  { path: '/clients', title: tx('Клиенты') },
+  { path: '/clients/new', title: tx('Новый клиент'), crumbs: [tx('Клиенты')] },
+  { path: '/clients/:id/*', title: tx('Клиент'), crumbs: [tx('Клиенты')] },
+  { path: '/sessions/new', title: tx('Новая запись') },
+  { path: '/sessions/:id/*', title: tx('Сессия') },
+  { path: '/calendar', title: tx('Календарь') },
+  { path: '/calendar/:date', title: tx('День'), crumbs: [tx('Календарь')] },
+  { path: '/money/*', title: tx('Деньги') },
+  { path: '/time/*', title: tx('Время') },
+  { path: '/techniques/*', title: tx('Техники') },
+  { path: '/diary/*', title: tx('Дневник') },
+  { path: '/home/*', title: tx('Дом') },
+  { path: '/settings/*', title: tx('Настройки') },
 ];
 
 /** Admin screens are real pages now (pages/admin/routes.tsx); nothing left as a placeholder. */

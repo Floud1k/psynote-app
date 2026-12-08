@@ -7,6 +7,7 @@ import { PageHeader } from '@/shared/data-ui';
 import { errorMessage } from '@/shared/api/errors';
 import { useCatalogMeta, useLibraryMutations, useTechnique } from '@/entities/catalog/api';
 import { EMPTY_FIELDS, fieldsOf, toLines } from '@/entities/catalog/lib';
+import { tx } from '@/shared/i18n';
 
 interface Draft {
   title: string;
@@ -61,7 +62,7 @@ export function EditTechniquePage(): ReactNode {
   if (!q.data)
     return (
       <Page>
-        <PageHeader title="Техника не найдена" back={{ to: '/techniques', label: 'Техники' }} />
+        <PageHeader title={tx('Техника не найдена')} back={{ to: '/techniques', label: tx('Техники') }} />
       </Page>
     );
   return <TechniqueForm key={slug} base={q.data} />;
@@ -85,17 +86,18 @@ function TechniqueForm({ base }: { base: TechniqueView | null }): ReactNode {
     }
     setErrors({});
     const done = (t: TechniqueView) => {
-      toast.success('Сохранено');
+      toast.success(tx('Сохранено'));
       navigate(`/techniques/${t.slug}`);
     };
     const fail = (x: unknown) => toast.error(errorMessage(x));
     if (!base) mut.createCustom.mutate(r.data, { onSuccess: done, onError: fail });
-    else if (base.source === 'custom') mut.updateCustom.mutate({ slug: base.slug, fields: r.data }, { onSuccess: done, onError: fail });
+    else if (base.source === 'custom')
+      mut.updateCustom.mutate({ slug: base.slug, fields: r.data }, { onSuccess: done, onError: fail });
     else mut.setOverride.mutate({ slug: base.slug, fields: r.data }, { onSuccess: done, onError: fail });
   };
 
   const area = (k: 'materials' | 'steps' | 'reflection' | 'limits', label: string, rows = 3) => (
-    <FormField label={label} hint="Каждый пункт с новой строки">
+    <FormField label={label} hint={tx('Каждый пункт с новой строки')}>
       {(p) => <Textarea {...p} rows={rows} value={d[k]} onChange={(e) => set(k, e.target.value)} />}
     </FormField>
   );
@@ -103,19 +105,34 @@ function TechniqueForm({ base }: { base: TechniqueView | null }): ReactNode {
   return (
     <Page>
       <PageHeader
-        title={base ? `Изменить: ${base.title}` : 'Своя техника'}
-        back={base ? { to: `/techniques/${base.slug}`, label: base.title } : { to: '/techniques', label: 'Техники' }}
+        title={base ? tx('Изменить: {{v0}}', { v0: base.title }) : tx('Своя техника')}
+        back={
+          base
+            ? { to: `/techniques/${base.slug}`, label: base.title }
+            : { to: '/techniques', label: tx('Техники') }
+        }
         {...(base && base.source === 'base'
-          ? { description: 'Изменения увидите только вы; исходную версию можно вернуть в карточке техники' }
+          ? {
+              description: tx(
+                'Изменения увидите только вы; исходную версию можно вернуть в карточке техники',
+              ),
+            }
           : {})}
       />
       <form onSubmit={submit} className="flex flex-col gap-4">
         <Section>
-          <FormField label="Название" required {...(errors.title ? { error: errors.title } : {})}>
-            {(p) => <Input {...p} value={d.title} onChange={(e) => set('title', e.target.value)} autoFocus={!base} />}
+          <FormField label={tx('Название')} required {...(errors.title ? { error: errors.title } : {})}>
+            {(p) => (
+              <Input
+                {...p}
+                value={d.title}
+                onChange={(e) => set('title', e.target.value)}
+                autoFocus={!base}
+              />
+            )}
           </FormField>
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label="Направление">
+            <FormField label={tx('Направление')}>
               {(p) => (
                 <select
                   {...p}
@@ -123,7 +140,7 @@ function TechniqueForm({ base }: { base: TechniqueView | null }): ReactNode {
                   onChange={(e) => set('modality', e.target.value)}
                   className="bg-paper-sunk text-ink rounded-field text-control h-10 px-3"
                 >
-                  <option value="">Авторская</option>
+                  <option value="">{tx('Авторская')}</option>
                   {meta.data?.modalities.map((m) => (
                     <option key={m.key} value={m.key}>
                       {m.name}
@@ -132,43 +149,70 @@ function TechniqueForm({ base }: { base: TechniqueView | null }): ReactNode {
                 </select>
               )}
             </FormField>
-            <FormField label="Длительность, мин" {...(errors.durationMin ? { error: errors.durationMin } : {})}>
-              {(p) => <Input {...p} inputMode="numeric" value={d.duration} onChange={(e) => set('duration', e.target.value.replace(/\D/g, ''))} />}
+            <FormField
+              label={tx('Длительность, мин')}
+              {...(errors.durationMin ? { error: errors.durationMin } : {})}
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  inputMode="numeric"
+                  value={d.duration}
+                  onChange={(e) => set('duration', e.target.value.replace(/\D/g, ''))}
+                />
+              )}
             </FormField>
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-label font-medium">Формат</span>
+            <span className="text-label font-medium">{tx('Формат')}</span>
             <div className="flex flex-wrap gap-1.5">
               {meta.data?.formats.map((f) => (
                 <ToggleChip
                   key={f.key}
                   on={d.formats.includes(f.key)}
-                  onClick={() => set('formats', d.formats.includes(f.key) ? d.formats.filter((x) => x !== f.key) : [...d.formats, f.key])}
+                  onClick={() =>
+                    set(
+                      'formats',
+                      d.formats.includes(f.key)
+                        ? d.formats.filter((x) => x !== f.key)
+                        : [...d.formats, f.key],
+                    )
+                  }
                 >
                   {f.label}
                 </ToggleChip>
               ))}
             </div>
           </div>
-          <FormField label="Цель">
+          <FormField label={tx('Цель')}>
             {(p) => <Textarea {...p} rows={2} value={d.goal} onChange={(e) => set('goal', e.target.value)} />}
           </FormField>
         </Section>
         <Section>
-          {area('materials', 'Материалы', 2)}
-          {area('steps', 'Шаги', 6)}
-          {area('reflection', 'Вопросы для рефлексии')}
-          {area('limits', 'Ограничения')}
-          <FormField label="С какими запросами работает" hint="Слова, по которым поиск найдёт технику">
-            {(p) => <Input {...p} value={d.keywords} onChange={(e) => set('keywords', e.target.value)} placeholder="тревога, панические атаки" />}
+          {area('materials', tx('Материалы'), 2)}
+          {area('steps', tx('Шаги'), 6)}
+          {area('reflection', tx('Вопросы для рефлексии'))}
+          {area('limits', tx('Ограничения'))}
+          <FormField
+            label={tx('С какими запросами работает')}
+            hint={tx('Слова, по которым поиск найдёт технику')}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                value={d.keywords}
+                onChange={(e) => set('keywords', e.target.value)}
+                placeholder={tx('тревога, панические атаки')}
+              />
+            )}
           </FormField>
         </Section>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={() => navigate(-1)}>
-            Отмена
+            {tx('Отмена')}
           </Button>
           <Button type="submit" disabled={pending}>
-            Сохранить
+            {tx('Сохранить')}
           </Button>
         </div>
       </form>

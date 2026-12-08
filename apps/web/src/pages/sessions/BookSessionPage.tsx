@@ -1,17 +1,37 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { ClientLocalTime } from '@/widgets/practice/client-time';
 import { useOnChange } from '@/shared/lib/useSyncedState';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Repeat } from 'lucide-react';
-import { PAYMENT_METHOD_LABEL, SESSION_MODE_LABEL, type PaymentMethod, type SessionMode } from '@psynote/contracts';
-import { useAvailability, useBookSession, useClients, useServices, useWorkSettings } from '@/entities/practice/api';
+import { type PaymentMethod, type SessionMode } from '@psynote/contracts';
+import { PAYMENT_METHOD_LABEL, SESSION_MODE_LABEL } from '@/shared/lib/labels';
+import {
+  useAvailability,
+  useBookSession,
+  useClients,
+  useServices,
+  useWorkSettings,
+} from '@/entities/practice/api';
 import { useSettings } from '@/entities/settings/api';
 import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage, toApiError } from '@/shared/api/errors';
 import { localToday, relativeDay } from '@/shared/lib/dates';
-import { moneyInput } from '@/shared/lib/money';
-import { Button, FormField, Input, Notice, Select, ToggleChip, cn, toast, DateField, TimeField } from '@/shared/ui';
+import { moneyInput, withCurrency } from '@/shared/lib/money';
+import {
+  Button,
+  FormField,
+  Input,
+  Notice,
+  Select,
+  ToggleChip,
+  cn,
+  toast,
+  DateField,
+  TimeField,
+} from '@/shared/ui';
 import { LabeledSwitch, Page, Section } from '@/shared/ui-ext';
 import { buildBooking, DURATIONS, slotIsTaken, type BookingForm } from './booking';
+import { tx } from '@/shared/i18n';
 
 export default function BookSessionPage(): ReactNode {
   const [params] = useSearchParams();
@@ -42,7 +62,10 @@ export default function BookSessionPage(): ReactNode {
 
   // Defaults once settings arrive.
   useOnChange(work, (w) => {
-    if (w) setF((x) => (x.durationMin === 50 && w.defaultDurationMin !== 50 ? { ...x, durationMin: w.defaultDurationMin } : x));
+    if (w)
+      setF((x) =>
+        x.durationMin === 50 && w.defaultDurationMin !== 50 ? { ...x, durationMin: w.defaultDurationMin } : x,
+      );
   });
   useOnChange(settings, (st) => {
     if (st) setF((x) => (x.price ? x : { ...x, price: moneyInput(st.defaultPriceMinor) }));
@@ -52,12 +75,22 @@ export default function BookSessionPage(): ReactNode {
     if (c) setF((x) => ({ ...x, mode: c.mode }));
   });
 
-  const { data: av } = useAvailability({ date: f.date, durationMin: f.durationMin }, /^\d{4}-\d{2}-\d{2}$/.test(f.date));
-  const durations = useMemo(() => [...new Set([...DURATIONS, f.durationMin])].sort((a, b) => a - b), [f.durationMin]);
+  const { data: av } = useAvailability(
+    { date: f.date, durationMin: f.durationMin },
+    /^\d{4}-\d{2}-\d{2}$/.test(f.date),
+  );
+  const durations = useMemo(
+    () => [...new Set([...DURATIONS, f.durationMin])].sort((a, b) => a - b),
+    [f.durationMin],
+  );
 
   const pickService = (name: string) => {
     const s = services?.find((x) => x.name.toLowerCase() === name.trim().toLowerCase());
-    setF((x) => ({ ...x, serviceName: name, ...(s?.priceMinor != null ? { price: moneyInput(s.priceMinor) } : {}) }));
+    setF((x) => ({
+      ...x,
+      serviceName: name,
+      ...(s?.priceMinor != null ? { price: moneyInput(s.priceMinor) } : {}),
+    }));
   };
 
   const submit = (e: FormEvent) => {
@@ -67,7 +100,13 @@ export default function BookSessionPage(): ReactNode {
     setError(null);
     book.mutate(r.body, {
       onSuccess: (s) => {
-        toast.success(`Записано: ${s.clientName}, ${relativeDay(s.date, today)} в ${s.time}`);
+        toast.success(
+          tx('Записано: {{v0}}, {{v1}} в {{v2}}', {
+            v0: s.clientName,
+            v1: relativeDay(s.date, today),
+            v2: s.time,
+          }),
+        );
         navigate(`/sessions/${s.id}`, { replace: true });
       },
       onError: (x) => {
@@ -82,14 +121,14 @@ export default function BookSessionPage(): ReactNode {
 
   return (
     <Page>
-      <PageHeader title="Новая запись" back={{ to: '/today', label: 'Сегодня' }} />
+      <PageHeader title={tx('Новая запись')} back={{ to: '/today', label: tx('Сегодня') }} />
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <Section title="Кто">
+        <Section title={tx('Кто')}>
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField
-              label={newClient !== null ? 'Новый клиент' : 'Клиент'}
+              label={newClient !== null ? tx('Новый клиент') : tx('Клиент')}
               error={error?.field === 'clientId' ? error.message : undefined}
-              hint={newClient !== null ? 'Карточка клиента создастся вместе с записью' : undefined}
+              hint={newClient !== null ? tx('Карточка клиента создастся вместе с записью') : undefined}
             >
               {(p) =>
                 newClient !== null ? (
@@ -98,7 +137,7 @@ export default function BookSessionPage(): ReactNode {
                       {...p}
                       autoFocus
                       value={f.newClientName}
-                      placeholder="Имя и фамилия"
+                      placeholder={tx('Имя и фамилия')}
                       onChange={(e) => setF((x) => ({ ...x, newClientName: e.target.value, clientId: null }))}
                     />
                     <Button
@@ -110,22 +149,22 @@ export default function BookSessionPage(): ReactNode {
                         setF((x) => ({ ...x, newClientName: '' }));
                       }}
                     >
-                      Из списка
+                      {tx('Из списка')}
                     </Button>
                   </div>
                 ) : (
                   <Select
                     {...p}
-                    title="Клиент"
-                    placeholder="Выберите клиента"
+                    title={tx('Клиент')}
+                    placeholder={tx('Выберите клиента')}
                     value={f.clientId ?? undefined}
                     onValueChange={(v) => setF((x) => ({ ...x, clientId: v, newClientName: '' }))}
                     options={clientOptions}
                     search={{
-                      placeholder: 'Имя',
-                      empty: 'Никого не нашли',
+                      placeholder: tx('Имя'),
+                      empty: tx('Никого не нашли'),
                       create: {
-                        label: (q) => (q ? `Создать клиента «${q}»` : 'Новый клиент'),
+                        label: (q) => (q ? tx('Создать клиента «{{v0}}»', { v0: q }) : tx('Новый клиент')),
                         onCreate: (q) => {
                           setNewClient(q);
                           setF((x) => ({ ...x, clientId: null, newClientName: q }));
@@ -139,26 +178,30 @@ export default function BookSessionPage(): ReactNode {
           </div>
         </Section>
 
-        <Section title="Когда">
+        <Section title={tx('Когда')}>
           <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-            <FormField label="Дата" error={error?.field === 'date' ? error.message : undefined}>
+            <FormField label={tx('Дата')} error={error?.field === 'date' ? error.message : undefined}>
               {(p) => <DateField {...p} value={f.date} onChange={(v) => set('date', v)} />}
             </FormField>
             <div className="flex flex-col gap-1.5">
-              <span className="text-label font-medium">Длительность</span>
+              <span className="text-label font-medium">{tx('Длительность')}</span>
               <div className="flex flex-wrap gap-1.5">
                 {durations.map((d) => (
                   <ToggleChip key={d} on={f.durationMin === d} onClick={() => set('durationMin', d)}>
-                    {d} мин
+                    {d} {tx('мин')}
                   </ToggleChip>
                 ))}
               </div>
             </div>
           </div>
-          {av?.dayOff ? <Notice surface="well">{av.dayOff} — запись всё равно возможна.</Notice> : null}
+          {av?.dayOff ? (
+            <Notice surface="well">
+              {av.dayOff} {tx('— запись всё равно возможна.')}
+            </Notice>
+          ) : null}
           <div className="flex flex-col gap-1.5">
-            <span className="text-label font-medium">Время</span>
-            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Время">
+            <span className="text-label font-medium">{tx('Время')}</span>
+            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={tx('Время')}>
               {av?.slots.map((s) => (
                 <button
                   key={s.time}
@@ -177,34 +220,63 @@ export default function BookSessionPage(): ReactNode {
                 </button>
               ))}
               <TimeField
-                aria-label="Другое время"
+                aria-label={tx('Другое время')}
                 value={f.time}
                 onChange={(v) => set('time', v)}
                 className="h-9 w-32"
               />
             </div>
-            {error?.field === 'time' ? <p className="text-destructive text-xs" role="alert">{error.message}</p> : null}
-            {timeTaken && error?.field !== 'time' ? <p className="text-warn text-xs">Это время пересекается с другой записью</p> : null}
+            {error?.field === 'time' ? (
+              <p className="text-destructive text-xs" role="alert">
+                {error.message}
+              </p>
+            ) : null}
+            {timeTaken && error?.field !== 'time' ? (
+              <p className="text-warn text-xs">{tx('Это время пересекается с другой записью')}</p>
+            ) : null}
+            {f.time && client ? (
+              <ClientLocalTime date={f.date} time={f.time} clientTz={client.timezone} className="text-meta" />
+            ) : null}
           </div>
         </Section>
 
-        <Section title="Условия">
+        <Section title={tx('Условия')}>
           <div className="grid gap-3 sm:grid-cols-3">
-            <FormField label="Услуга">
+            <FormField label={tx('Услуга')}>
               {(p) => (
                 <>
-                  <Input {...p} list="services-list" value={f.serviceName} onChange={(e) => pickService(e.target.value)} placeholder="Консультация" />
+                  <Input
+                    {...p}
+                    list="services-list"
+                    value={f.serviceName}
+                    onChange={(e) => pickService(e.target.value)}
+                    placeholder={tx('Консультация')}
+                  />
                   <datalist id="services-list">
-                    {services?.filter((s) => !s.archived).map((s) => <option key={s.id} value={s.name} />)}
+                    {services
+                      ?.filter((s) => !s.archived)
+                      .map((s) => (
+                        <option key={s.id} value={s.name} />
+                      ))}
                   </datalist>
                 </>
               )}
             </FormField>
-            <FormField label="Цена, BYN" error={error?.field === 'price' ? error.message : undefined}>
-              {(p) => <Input {...p} inputMode="decimal" value={f.price} onChange={(e) => set('price', e.target.value)} />}
+            <FormField
+              label={withCurrency(tx('Цена'))}
+              error={error?.field === 'price' ? error.message : undefined}
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  inputMode="decimal"
+                  value={f.price}
+                  onChange={(e) => set('price', e.target.value)}
+                />
+              )}
             </FormField>
             <div className="flex flex-col gap-1.5">
-              <span className="text-label font-medium">Оплата</span>
+              <span className="text-label font-medium">{tx('Оплата')}</span>
               <div className="flex gap-1.5">
                 {(['cash', 'card'] as PaymentMethod[]).map((m) => (
                   <ToggleChip key={m} on={f.paymentMethod === m} onClick={() => set('paymentMethod', m)}>
@@ -224,15 +296,23 @@ export default function BookSessionPage(): ReactNode {
             </div>
             <span className="flex items-center gap-2">
               <Repeat className="text-muted-foreground size-4" aria-hidden />
-              <LabeledSwitch label="Постоянный клиент (каждую неделю)" checked={f.repeatWeekly} onCheckedChange={(v) => set('repeatWeekly', v)} />
+              <LabeledSwitch
+                label={tx('Постоянный клиент (каждую неделю)')}
+                checked={f.repeatWeekly}
+                onCheckedChange={(v) => set('repeatWeekly', v)}
+              />
             </span>
           </div>
         </Section>
 
         {error?.field === 'form' ? <Notice tone="error">{error.message}</Notice> : null}
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={() => navigate(-1)}>Отмена</Button>
-          <Button type="submit" size="lg" disabled={book.isPending}>Записать</Button>
+          <Button type="button" variant="ghost" onClick={() => navigate(-1)}>
+            {tx('Отмена')}
+          </Button>
+          <Button type="submit" size="lg" disabled={book.isPending}>
+            {tx('Записать')}
+          </Button>
         </div>
       </form>
     </Page>

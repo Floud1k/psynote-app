@@ -11,10 +11,7 @@ type Orientation = 'vertical' | 'horizontal';
  */
 function HiddenScrollbar({ orientation }: { orientation: Orientation }): ReactNode {
   return (
-    <ScrollAreaPrimitive.Scrollbar
-      orientation={orientation}
-      className="pointer-events-none size-0 opacity-0"
-    >
+    <ScrollAreaPrimitive.Scrollbar orientation={orientation} className="pointer-events-none size-0 opacity-0">
       <ScrollAreaPrimitive.Thumb />
     </ScrollAreaPrimitive.Scrollbar>
   );

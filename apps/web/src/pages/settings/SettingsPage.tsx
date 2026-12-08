@@ -11,39 +11,37 @@ import { useAuth } from '@/shared/auth/AuthContext';
 import { PageHeader } from '@/shared/data-ui/PageHeader';
 import { errorMessage } from '@/shared/api/errors';
 import { dayMonth, WEEKDAYS_SHORT } from '@/shared/lib/dates';
-import { formatMoney, moneyInput, parseMoney } from '@/shared/lib/money';
+import { formatMoney, moneyInput, parseMoney, withCurrency } from '@/shared/lib/money';
 import { useTheme, type Theme } from '@/shared/theme/theme';
-import { Button, FormField, Input, Notice, Select, Skeleton, StatTile, ToggleChip, toast, DateField, TimeField } from '@/shared/ui';
+import {
+  Button,
+  FormField,
+  Input,
+  Notice,
+  Skeleton,
+  StatTile,
+  ToggleChip,
+  toast,
+  DateField,
+  TimeField,
+  TimezoneSelect,
+  CurrencySelect,
+} from '@/shared/ui';
 import { ConfirmButton, LabeledSwitch, Page, Pill, Section, Tabs } from '@/shared/ui-ext';
 import { TaxSettingsForm } from '../money/MoneyPage';
+import { LanguageSelect } from '@/widgets/app-layout/LanguageSelect';
+import { tx } from '@/shared/i18n';
 
 type Tab = 'profile' | 'security' | 'schedule' | 'services' | 'tax' | 'appearance' | 'subscription' | 'data';
 const TABS: { value: Tab; label: string }[] = [
-  { value: 'profile', label: 'Профиль' },
-  { value: 'security', label: 'Безопасность' },
-  { value: 'schedule', label: 'Расписание' },
-  { value: 'services', label: 'Услуги' },
-  { value: 'tax', label: 'Налог' },
-  { value: 'appearance', label: 'Оформление' },
-  { value: 'subscription', label: 'Подписка' },
-  { value: 'data', label: 'Данные' },
-];
-
-export const TIMEZONES = [
-  'Europe/Minsk',
-  'Europe/Moscow',
-  'Europe/Kyiv',
-  'Europe/Vilnius',
-  'Europe/Warsaw',
-  'Europe/Berlin',
-  'Europe/London',
-  'Asia/Tbilisi',
-  'Asia/Yerevan',
-  'Asia/Almaty',
-  'Asia/Tashkent',
-  'Asia/Dubai',
-  'America/New_York',
-  'UTC',
+  { value: 'profile', label: tx('Профиль') },
+  { value: 'security', label: tx('Безопасность') },
+  { value: 'schedule', label: tx('Расписание') },
+  { value: 'services', label: tx('Услуги') },
+  { value: 'tax', label: tx('Налог') },
+  { value: 'appearance', label: tx('Оформление') },
+  { value: 'subscription', label: tx('Подписка') },
+  { value: 'data', label: tx('Данные') },
 ];
 
 /** Sorted, de-duplicated HH:MM slots; invalid entries dropped. */
@@ -57,13 +55,17 @@ export default function SettingsPage(): ReactNode {
   const tab = (TABS.find((t) => t.value === rest.split('/')[0])?.value ?? 'profile') as Tab;
   return (
     <Page>
-      <PageHeader title="Настройки" />
+      <PageHeader title={tx('Настройки')} />
       <Tabs tabs={TABS} value={tab} onChange={(v) => navigate(`/settings/${v}`, { replace: true })} />
       {tab === 'profile' && <Profile />}
       {tab === 'security' && <Security />}
       {tab === 'schedule' && <Schedule />}
       {tab === 'services' && <Services />}
-      {tab === 'tax' && <Section title="Налог"><TaxSettingsForm /></Section>}
+      {tab === 'tax' && (
+        <Section title={tx('Налог')}>
+          <TaxSettingsForm />
+        </Section>
+      )}
       {tab === 'appearance' && <Appearance />}
       {tab === 'subscription' && <Subscription />}
       {tab === 'data' && <DataTab />}
@@ -76,17 +78,26 @@ function Profile(): ReactNode {
   const mut = useUpdateProfile();
   const [name, setName] = useState(user?.name ?? '');
   return (
-    <Section title="Профиль">
+    <Section title={tx('Профиль')}>
       <form
         className="flex max-w-md flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault();
-          mut.mutate(name, { onSuccess: () => toast.success('Сохранено'), onError: (x) => toast.error(errorMessage(x)) });
+          mut.mutate(name, {
+            onSuccess: () => toast.success(tx('Сохранено')),
+            onError: (x) => toast.error(errorMessage(x)),
+          });
         }}
       >
-        <FormField label="Имя">{(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} />}</FormField>
-        <FormField label="Email" hint="Сменить email может администратор">{(p) => <Input {...p} value={user?.email ?? ''} readOnly disabled />}</FormField>
-        <Button type="submit" className="self-start" disabled={mut.isPending || !name.trim()}>Сохранить</Button>
+        <FormField label={tx('Имя')}>
+          {(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} />}
+        </FormField>
+        <FormField label="Email" hint={tx('Сменить email может администратор')}>
+          {(p) => <Input {...p} value={user?.email ?? ''} readOnly disabled />}
+        </FormField>
+        <Button type="submit" className="self-start" disabled={mut.isPending || !name.trim()}>
+          {tx('Сохранить')}
+        </Button>
       </form>
     </Section>
   );
@@ -105,18 +116,46 @@ function Security(): ReactNode {
     setErr(undefined);
     mut.mutate(
       { currentPassword: current, newPassword: next },
-      { onSuccess: () => { setCurrent(''); setNext(''); toast.success('Пароль изменён, другие устройства вышли из аккаунта'); }, onError: (x) => setErr(errorMessage(x)) },
+      {
+        onSuccess: () => {
+          setCurrent('');
+          setNext('');
+          toast.success(tx('Пароль изменён, другие устройства вышли из аккаунта'));
+        },
+        onError: (x) => setErr(errorMessage(x)),
+      },
     );
   };
-  if (user?.impersonatedBy) return <Notice surface="well">Недоступно в режиме просмотра от имени пользователя.</Notice>;
+  if (user?.impersonatedBy)
+    return <Notice surface="well">{tx('Недоступно в режиме просмотра от имени пользователя.')}</Notice>;
   return (
-    <Section title="Смена пароля">
+    <Section title={tx('Смена пароля')}>
       <form onSubmit={submit} className="flex max-w-md flex-col gap-3">
-        <FormField label="Текущий пароль">{(p) => <Input {...p} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />}</FormField>
-        <FormField label="Новый пароль" hint="Минимум 8 символов, буквы и цифры" error={err}>
-          {(p) => <Input {...p} type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />}
+        <FormField label={tx('Текущий пароль')}>
+          {(p) => (
+            <Input
+              {...p}
+              type="password"
+              autoComplete="current-password"
+              value={current}
+              onChange={(e) => setCurrent(e.target.value)}
+            />
+          )}
         </FormField>
-        <Button type="submit" className="self-start" disabled={mut.isPending || !current || !next}>Изменить пароль</Button>
+        <FormField label={tx('Новый пароль')} hint={tx('Минимум 8 символов, буквы и цифры')} error={err}>
+          {(p) => (
+            <Input
+              {...p}
+              type="password"
+              autoComplete="new-password"
+              value={next}
+              onChange={(e) => setNext(e.target.value)}
+            />
+          )}
+        </FormField>
+        <Button type="submit" className="self-start" disabled={mut.isPending || !current || !next}>
+          {tx('Изменить пароль')}
+        </Button>
       </form>
     </Section>
   );
@@ -136,49 +175,90 @@ function Schedule(): ReactNode {
   const save = () =>
     mut.saveWork.mutate(
       { workDays: days, defaultDurationMin: parseInt(dur, 10) || 50, slots: normalizeSlots(slots) },
-      { onSuccess: () => toast.success('Расписание сохранено'), onError: (x) => toast.error(errorMessage(x)) },
+      {
+        onSuccess: () => toast.success(tx('Расписание сохранено')),
+        onError: (x) => toast.error(errorMessage(x)),
+      },
     );
 
   return (
     <div className="flex flex-col gap-4">
-      <Section title="Рабочие дни и время">
-        <div className="flex flex-wrap gap-1.5" aria-label="Рабочие дни">
+      <Section title={tx('Рабочие дни и время')}>
+        <div className="flex flex-wrap gap-1.5" aria-label={tx('Рабочие дни')}>
           {[1, 2, 3, 4, 5, 6, 0].map((d) => (
-            <ToggleChip key={d} on={days.includes(d)} onClick={() => setDays((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d]))}>
+            <ToggleChip
+              key={d}
+              on={days.includes(d)}
+              onClick={() => setDays((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d]))}
+            >
               {WEEKDAYS_SHORT[d]}
             </ToggleChip>
           ))}
         </div>
-        <FormField label="Длительность сессии по умолчанию, мин" className="max-w-xs">
+        <FormField label={tx('Длительность сессии по умолчанию, мин')} className="max-w-xs">
           {(p) => <Input {...p} inputMode="numeric" value={dur} onChange={(e) => setDur(e.target.value)} />}
         </FormField>
         <div className="flex flex-col gap-1.5">
-          <span className="text-label font-medium">Время записи</span>
+          <span className="text-label font-medium">{tx('Время записи')}</span>
           <div className="flex flex-wrap items-center gap-1.5">
             {normalizeSlots(slots).map((s) => (
-              <span key={s} className="bg-paper-sunk text-control inline-flex h-8 items-center gap-1 rounded-full pr-1 pl-3 font-semibold tabular-nums">
+              <span
+                key={s}
+                className="bg-paper-sunk text-control inline-flex h-8 items-center gap-1 rounded-full pr-1 pl-3 font-semibold tabular-nums"
+              >
                 {s}
-                <button type="button" aria-label={`Убрать ${s}`} className="hover:bg-glass-fill grid size-6 place-items-center rounded-full" onClick={() => setSlots((x) => x.filter((y) => y !== s))}>
+                <button
+                  type="button"
+                  aria-label={tx('Убрать {{v0}}', { v0: s })}
+                  className="hover:bg-glass-fill grid size-6 place-items-center rounded-full"
+                  onClick={() => setSlots((x) => x.filter((y) => y !== s))}
+                >
                   <X className="size-3" />
                 </button>
               </span>
             ))}
-            <TimeField value={newSlot} onChange={(v) => setNewSlot(v)} className="h-8 w-28" aria-label="Новое время" />
-            <Button type="button" size="sm" variant="secondary" disabled={!newSlot} onClick={() => { setSlots((x) => [...x, newSlot]); setNewSlot(''); }}>
-              <Plus className="size-3.5" /> Добавить
+            <TimeField
+              value={newSlot}
+              onChange={(v) => setNewSlot(v)}
+              className="h-8 w-28"
+              aria-label={tx('Новое время')}
+            />
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={!newSlot}
+              onClick={() => {
+                setSlots((x) => [...x, newSlot]);
+                setNewSlot('');
+              }}
+            >
+              <Plus className="size-3.5" /> {tx('Добавить')}
             </Button>
           </div>
         </div>
-        <Button className="self-start" onClick={save} disabled={mut.saveWork.isPending}>Сохранить</Button>
+        <Button className="self-start" onClick={save} disabled={mut.saveWork.isPending}>
+          {tx('Сохранить')}
+        </Button>
       </Section>
-      <Section title="Отпуск">
-        <p className="text-meta text-muted-foreground">Еженедельные записи на дни отпуска создаются отменёнными — серия продолжается после.</p>
+      <Section title={tx('Отпуск')}>
+        <p className="text-meta text-muted-foreground">
+          {tx('Еженедельные записи на дни отпуска создаются отменёнными — серия продолжается после.')}
+        </p>
         {vacations?.length ? (
           <ul className="flex flex-col gap-1.5">
             {vacations.map((v) => (
               <li key={v.id} className="bg-paper-sunk rounded-well flex items-center gap-2 px-3 py-2">
-                <span className="text-control flex-1">{dayMonth(v.from)} — {dayMonth(v.to)} {v.to.slice(0, 4)}</span>
-                <ConfirmButton size="icon-sm" confirmLabel="Удалить?" onConfirm={() => mut.removeVacation.mutate(v.id)}><Trash2 className="size-3.5" /></ConfirmButton>
+                <span className="text-control flex-1">
+                  {dayMonth(v.from)} — {dayMonth(v.to)} {v.to.slice(0, 4)}
+                </span>
+                <ConfirmButton
+                  size="icon-sm"
+                  confirmLabel={tx('Удалить?')}
+                  onConfirm={() => mut.removeVacation.mutate(v.id)}
+                >
+                  <Trash2 className="size-3.5" />
+                </ConfirmButton>
               </li>
             ))}
           </ul>
@@ -188,12 +268,23 @@ function Schedule(): ReactNode {
           onSubmit={(e) => {
             e.preventDefault();
             if (!vac.from || !vac.to) return;
-            mut.addVacation.mutate(vac, { onSuccess: () => setVac({ from: '', to: '' }), onError: (x) => toast.error(errorMessage(x)) });
+            mut.addVacation.mutate(vac, {
+              onSuccess: () => setVac({ from: '', to: '' }),
+              onError: (x) => toast.error(errorMessage(x)),
+            });
           }}
         >
-          <FormField label="С">{(p) => <DateField {...p} value={vac.from} onChange={(v) => setVac((x) => ({ ...x, from: v }))} />}</FormField>
-          <FormField label="По">{(p) => <DateField {...p} value={vac.to} onChange={(v) => setVac((x) => ({ ...x, to: v }))} />}</FormField>
-          <Button type="submit" variant="secondary" disabled={!vac.from || !vac.to}>Добавить отпуск</Button>
+          <FormField label={tx('С')}>
+            {(p) => (
+              <DateField {...p} value={vac.from} onChange={(v) => setVac((x) => ({ ...x, from: v }))} />
+            )}
+          </FormField>
+          <FormField label={tx('По')}>
+            {(p) => <DateField {...p} value={vac.to} onChange={(v) => setVac((x) => ({ ...x, to: v }))} />}
+          </FormField>
+          <Button type="submit" variant="secondary" disabled={!vac.from || !vac.to}>
+            {tx('Добавить отпуск')}
+          </Button>
         </form>
       </Section>
     </div>
@@ -206,21 +297,55 @@ function Services(): ReactNode {
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   return (
-    <Section title="Услуги">
-      <p className="text-meta text-muted-foreground">Услуги подставляют цену при записи. Новые услуги появляются и сами, когда вы вписываете их в запись.</p>
-      {data?.length ? <ul className="flex flex-col gap-1.5">{data.map((s) => <ServiceRow key={s.id} s={s} />)}</ul> : null}
+    <Section title={tx('Услуги')}>
+      <p className="text-meta text-muted-foreground">
+        {tx(
+          'Услуги подставляют цену при записи. Новые услуги появляются и сами, когда вы вписываете их в запись.',
+        )}
+      </p>
+      {data?.length ? (
+        <ul className="flex flex-col gap-1.5">
+          {data.map((s) => (
+            <ServiceRow key={s.id} s={s} />
+          ))}
+        </ul>
+      ) : null}
       <form
         className="flex flex-wrap gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           const p = price.trim() ? parseMoney(price) : null;
-          if (price.trim() && p == null) return toast.error('Цена — число');
-          mut.addService.mutate({ name, priceMinor: p }, { onSuccess: () => { setName(''); setPrice(''); }, onError: (x) => toast.error(errorMessage(x)) });
+          if (price.trim() && p == null) return toast.error(tx('Цена — число'));
+          mut.addService.mutate(
+            { name, priceMinor: p },
+            {
+              onSuccess: () => {
+                setName('');
+                setPrice('');
+              },
+              onError: (x) => toast.error(errorMessage(x)),
+            },
+          );
         }}
       >
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Название" aria-label="Название услуги" className="min-w-40 flex-1" />
-        <Input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Цена" inputMode="decimal" aria-label="Цена" className="w-28" />
-        <Button type="submit" variant="secondary" disabled={!name.trim()}>Добавить</Button>
+        <Input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={tx('Название')}
+          aria-label={tx('Название услуги')}
+          className="min-w-40 flex-1"
+        />
+        <Input
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          placeholder={tx('Цена')}
+          inputMode="decimal"
+          aria-label={tx('Цена')}
+          className="w-28"
+        />
+        <Button type="submit" variant="secondary" disabled={!name.trim()}>
+          {tx('Добавить')}
+        </Button>
       </form>
     </Section>
   );
@@ -232,7 +357,7 @@ function ServiceRow({ s }: { s: Service }): ReactNode {
   return (
     <li className="bg-paper-sunk rounded-well flex items-center gap-2 px-3 py-1.5">
       <span className="text-control min-w-0 flex-1 truncate">{s.name}</span>
-      {s.archived ? <Pill>скрыта</Pill> : null}
+      {s.archived ? <Pill>{tx('скрыта')}</Pill> : null}
       <Input
         value={price}
         onChange={(e) => setPrice(e.target.value)}
@@ -242,11 +367,23 @@ function ServiceRow({ s }: { s: Service }): ReactNode {
           if (p !== s.priceMinor) mut.updateService.mutate({ id: s.id, priceMinor: p });
         }}
         inputMode="decimal"
-        aria-label={`Цена: ${s.name}`}
+        aria-label={tx('Цена: {{v0}}', { v0: s.name })}
         className="h-8 w-24 text-right"
       />
-      <Button variant="ghost" size="sm" onClick={() => mut.updateService.mutate({ id: s.id, archived: !s.archived })}>{s.archived ? 'Показать' : 'Скрыть'}</Button>
-      <ConfirmButton size="icon-sm" confirmLabel="Удалить?" onConfirm={() => mut.removeService.mutate(s.id)}><Trash2 className="size-3.5" /></ConfirmButton>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => mut.updateService.mutate({ id: s.id, archived: !s.archived })}
+      >
+        {s.archived ? tx('Показать') : tx('Скрыть')}
+      </Button>
+      <ConfirmButton
+        size="icon-sm"
+        confirmLabel={tx('Удалить?')}
+        onConfirm={() => mut.removeService.mutate(s.id)}
+      >
+        <Trash2 className="size-3.5" />
+      </ConfirmButton>
     </li>
   );
 }
@@ -257,24 +394,43 @@ function Appearance(): ReactNode {
   const update = useUpdateSettings();
   const [price, setPrice] = useResettableState(s, (x) => (x ? moneyInput(x.defaultPriceMinor) : ''));
   if (!s) return <Skeleton className="rounded-card h-60" />;
-  const save = (patch: Parameters<typeof update.mutate>[0]) => update.mutate(patch, { onError: (x) => toast.error(errorMessage(x)) });
+  const save = (patch: Parameters<typeof update.mutate>[0]) =>
+    update.mutate(patch, { onError: (x) => toast.error(errorMessage(x)) });
   const pickTheme = (t: Theme) => {
     setTheme(t);
     save({ theme: t });
   };
   return (
     <div className="flex flex-col gap-4">
-      <Section title="Тема">
+      <Section title={tx('Язык')}>
+        <div className="max-w-xs">
+          <LanguageSelect />
+        </div>
+      </Section>
+      <Section title={tx('Тема')}>
         <div className="flex gap-1.5">
-          {([['light', 'Светлая'], ['dark', 'Тёмная'], ['system', 'Как в системе']] as [Theme, string][]).map(([t, l]) => (
-            <ToggleChip key={t} on={theme === t} onClick={() => pickTheme(t)}>{l}</ToggleChip>
+          {(
+            [
+              ['light', tx('Светлая')],
+              ['dark', tx('Тёмная')],
+              ['system', tx('Как в системе')],
+            ] as [Theme, string][]
+          ).map(([t, l]) => (
+            <ToggleChip key={t} on={theme === t} onClick={() => pickTheme(t)}>
+              {l}
+            </ToggleChip>
           ))}
         </div>
       </Section>
-      <Section title="Работа">
-        <LabeledSwitch label="Домашний режим" hint="Раздел «Дом» для личных трат" checked={s.homeMode} onCheckedChange={(v) => save({ homeMode: v })} />
+      <Section title={tx('Работа')}>
+        <LabeledSwitch
+          label={tx('Домашний режим')}
+          hint={tx('Раздел «Дом» для личных трат')}
+          checked={s.homeMode}
+          onCheckedChange={(v) => save({ homeMode: v })}
+        />
         <div className="grid max-w-xl gap-3 sm:grid-cols-2">
-          <FormField label="Цена сессии по умолчанию, BYN">
+          <FormField label={withCurrency(tx('Цена сессии по умолчанию'))}>
             {(p) => (
               <Input
                 {...p}
@@ -289,16 +445,13 @@ function Appearance(): ReactNode {
               />
             )}
           </FormField>
-          <FormField label="Часовой пояс">
+          <FormField label={tx('Часовой пояс')}>
             {(p) => (
-              <Select
-                {...p}
-                title="Часовой пояс"
-                value={s.timezone}
-                onValueChange={(tz) => save({ timezone: tz })}
-                options={[...new Set([s.timezone, ...TIMEZONES])].map((tz) => ({ value: tz, label: tz.replace('_', ' ') }))}
-              />
+              <TimezoneSelect {...p} value={s.timezone} onChange={(tz) => tz && save({ timezone: tz })} />
             )}
+          </FormField>
+          <FormField label={tx('Валюта')}>
+            {(p) => <CurrencySelect {...p} value={s.currency} onChange={(c) => save({ currency: c })} />}
           </FormField>
         </div>
       </Section>
@@ -310,37 +463,59 @@ function Subscription(): ReactNode {
   const { data: sub, isLoading } = useMySubscription();
   const { data: plans } = usePlans();
   if (isLoading) return <Skeleton className="rounded-card h-48" />;
-  const stateLabel = { trial: 'Пробный период', active: 'Активна', expiring: 'Скоро закончится', expired: 'Закончилась' } as const;
+  const stateLabel = {
+    trial: tx('Пробный период'),
+    active: tx('Активна'),
+    expiring: tx('Скоро закончится'),
+    expired: tx('Закончилась'),
+  } as const;
   const tone = { trial: 'info', active: 'success', expiring: 'warning', expired: 'danger' } as const;
   return (
     <div className="flex flex-col gap-4">
-      <Section title="Подписка">
+      <Section title={tx('Подписка')}>
         {sub ? (
           <>
             <div className="flex items-center gap-2">
               <Pill tone={tone[sub.state]}>{stateLabel[sub.state]}</Pill>
-              {sub.planKey ? <span className="text-meta text-muted-foreground">тариф: {plans?.find((p) => p.key === sub.planKey)?.title ?? sub.planKey}</span> : null}
+              {sub.planKey ? (
+                <span className="text-meta text-muted-foreground">
+                  {tx('тариф:')} {plans?.find((p) => p.key === sub.planKey)?.title ?? sub.planKey}
+                </span>
+              ) : null}
             </div>
             <div className="grid grid-cols-2 gap-2 sm:max-w-md">
-              <StatTile label="Действует до" value={new Date(sub.expiresAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })} />
-              <StatTile label="Осталось дней" value={sub.daysLeft} />
+              <StatTile
+                label={tx('Действует до')}
+                value={new Date(sub.expiresAt).toLocaleDateString('ru-RU', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              />
+              <StatTile label={tx('Осталось дней')} value={sub.daysLeft} />
             </div>
-            {sub.state === 'expired' ? <Notice surface="well" tone="error">Данные доступны только для чтения, пока подписка не продлена.</Notice> : null}
+            {sub.state === 'expired' ? (
+              <Notice surface="well" tone="error">
+                {tx('Данные доступны только для чтения, пока подписка не продлена.')}
+              </Notice>
+            ) : null}
           </>
         ) : (
-          <Notice surface="well">Подписка не оформлена.</Notice>
+          <Notice surface="well">{tx('Подписка не оформлена.')}</Notice>
         )}
       </Section>
-      <Section title="Тарифы">
+      <Section title={tx('Тарифы')}>
         <div className="grid gap-2 sm:grid-cols-3">
           {plans?.map((p) => (
             <div key={p.key} className="bg-paper-sunk rounded-well flex flex-col gap-1 p-4">
               <span className="text-title font-semibold">{p.title}</span>
-              <span className="text-section font-bold tabular-nums">{formatMoney(p.priceMinor, p.currency)}</span>
+              <span className="text-section font-bold tabular-nums">
+                {formatMoney(p.priceMinor, p.currency)}
+              </span>
             </div>
           ))}
         </div>
-        <p className="text-meta text-muted-foreground">Для продления свяжитесь с администратором.</p>
+        <p className="text-meta text-muted-foreground">{tx('Для продления свяжитесь с администратором.')}</p>
       </Section>
     </div>
   );

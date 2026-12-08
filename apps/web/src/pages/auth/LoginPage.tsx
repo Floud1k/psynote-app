@@ -3,10 +3,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router';
 import { LoginRequest } from '@psynote/contracts';
-import { errorMessage } from '@/shared/api/errors';
+import { errorMessage, fieldError } from '@/shared/api/errors';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { Button, FormField, Input, Notice } from '@/shared/ui';
 import { AuthShell } from './AuthShell';
+import { PasswordInput } from './PasswordInput';
+import { tx } from '@/shared/i18n';
 
 type Values = { email: string; password: string };
 
@@ -29,30 +31,48 @@ export function LoginPage(): ReactNode {
 
   return (
     <AuthShell
-      title="Вход"
+      title={tx('С возвращением')}
+      description={tx('Войдите, чтобы открыть свой блокнот')}
       footer={
         <>
-          Нет аккаунта?{' '}
+          {tx('Нет аккаунта?')}{' '}
           <Link to="/register" className="text-cta font-semibold hover:underline">
-            Зарегистрироваться
+            {tx('Зарегистрироваться')}
           </Link>
         </>
       }
     >
-      <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {error ? (
           <Notice surface="well" tone="error">
             {error}
           </Notice>
         ) : null}
-        <FormField label="Email" error={formState.errors.email?.message}>
-          {(p) => <Input {...p} type="email" autoComplete="email" inputMode="email" {...register('email')} />}
+        <FormField label="Email" error={fieldError(formState.errors.email?.message)}>
+          {(p) => (
+            <Input
+              {...p}
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              placeholder="you@example.com"
+              autoFocus
+              {...register('email')}
+            />
+          )}
         </FormField>
-        <FormField label="Пароль" error={formState.errors.password?.message}>
-          {(p) => <Input {...p} type="password" autoComplete="current-password" {...register('password')} />}
+        <FormField label={tx('Пароль')} error={fieldError(formState.errors.password?.message)}>
+          {(p) => (
+            <PasswordInput
+              {...p}
+              autoComplete="current-password"
+              placeholder="••••••••"
+              {...register('password')}
+            />
+          )}
         </FormField>
-        <Button type="submit" className="w-full" loading={formState.isSubmitting}>
-          Войти
+        <Button type="submit" size="lg" className="w-full" loading={formState.isSubmitting}>
+          {tx('Войти')}
         </Button>
       </form>
     </AuthShell>

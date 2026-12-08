@@ -10,7 +10,9 @@ export function RequireAuth(): ReactNode {
   if (status === 'loading') return <FullPageSpin />;
   if (status === 'anonymous') {
     const back = location.pathname + location.search;
-    return <Navigate to={`/login${back && back !== '/' ? `?next=${encodeURIComponent(back)}` : ''}`} replace />;
+    return (
+      <Navigate to={`/login${back && back !== '/' ? `?next=${encodeURIComponent(back)}` : ''}`} replace />
+    );
   }
   return <Outlet />;
 }

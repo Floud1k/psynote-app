@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { AuthResponse, LoginRequest, MeResponse, RegisterRequest } from '@psynote/contracts';
+import { tx } from '@/shared/i18n';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
 
@@ -21,6 +22,6 @@ export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function useAuth(): AuthContextValue {
   const value = useContext(AuthContext);
-  if (!value) throw new Error('useAuth вне AuthProvider');
+  if (!value) throw new Error(tx('useAuth вне AuthProvider'));
   return value;
 }

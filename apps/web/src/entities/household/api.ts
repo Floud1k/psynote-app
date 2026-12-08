@@ -11,22 +11,37 @@ export const hk = {
 };
 
 export const useHousehold = (month: string) =>
-  useQuery({ queryKey: hk.list(month), queryFn: () => api.get<HouseholdExpense[]>('/household/expenses', { month }) });
+  useQuery({
+    queryKey: hk.list(month),
+    queryFn: () => api.get<HouseholdExpense[]>('/household/expenses', { month }),
+  });
 export const useHouseholdStats = (month?: string) =>
-  useQuery({ queryKey: hk.stats(month), queryFn: () => api.get<HouseholdStats>('/household/stats', month ? { month } : undefined) });
+  useQuery({
+    queryKey: hk.stats(month),
+    queryFn: () => api.get<HouseholdStats>('/household/stats', month ? { month } : undefined),
+  });
 export const useBudget = () =>
-  useQuery({ queryKey: hk.budget(), queryFn: () => api.get<{ monthlyBudgetMinor: number | null }>('/household/budget') });
+  useQuery({
+    queryKey: hk.budget(),
+    queryFn: () => api.get<{ monthlyBudgetMinor: number | null }>('/household/budget'),
+  });
 
 export function useHouseholdMutations() {
   const qc = useQueryClient();
   const inv = () => qc.invalidateQueries({ queryKey: hk.all });
   return {
-    add: useApiMutation((b: HouseholdExpenseRequest) => api.post<HouseholdExpense>('/household/expenses', b), inv),
+    add: useApiMutation(
+      (b: HouseholdExpenseRequest) => api.post<HouseholdExpense>('/household/expenses', b),
+      inv,
+    ),
     update: useApiMutation((a: { id: string } & HouseholdExpenseRequest) => {
       const { id, ...b } = a;
       return api.patch<HouseholdExpense>(`/household/expenses/${id}`, b);
     }, inv),
     remove: useApiMutation((id: string) => api.delete(`/household/expenses/${id}`), inv),
-    setBudget: useApiMutation((monthlyBudgetMinor: number | null) => api.put('/household/budget', { monthlyBudgetMinor }), inv),
+    setBudget: useApiMutation(
+      (monthlyBudgetMinor: number | null) => api.put('/household/budget', { monthlyBudgetMinor }),
+      inv,
+    ),
   };
 }

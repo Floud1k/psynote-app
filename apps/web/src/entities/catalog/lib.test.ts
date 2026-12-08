@@ -3,7 +3,9 @@ import { activeFilterCount, clientText, mergePicked, sourceBadge, techniqueParam
 
 describe('technique query params', () => {
   it('drops empty values and the default source', () => {
-    expect(techniqueParams({ q: '  паника ', modality: null, format: 'child', time: '', source: 'all' })).toEqual({ q: 'паника', format: 'child' });
+    expect(
+      techniqueParams({ q: '  паника ', modality: null, format: 'child', time: '', source: 'all' }),
+    ).toEqual({ q: 'паника', format: 'child' });
     expect(techniqueParams({ source: 'favorites' })).toEqual({ source: 'favorites' });
     expect(activeFilterCount({ q: 'x', modality: 'art', time: 't5' })).toBe(2);
   });
@@ -11,9 +13,9 @@ describe('technique query params', () => {
 
 describe('client share text', () => {
   it('matches the legacy layout without limits/reflection', () => {
-    expect(clientText({ title: 'Дыхание', goal: 'Успокоиться', materials: ['стул'], steps: ['Вдох', 'Выдох'] })).toBe(
-      'Дыхание\n\nЗачем: Успокоиться\nПонадобится: стул\n\nКак выполнять:\n1. Вдох\n2. Выдох',
-    );
+    expect(
+      clientText({ title: 'Дыхание', goal: 'Успокоиться', materials: ['стул'], steps: ['Вдох', 'Выдох'] }),
+    ).toBe('Дыхание\n\nЗачем: Успокоиться\nПонадобится: стул\n\nКак выполнять:\n1. Вдох\n2. Выдох');
     expect(clientText({ title: 'T', goal: 'G', materials: [], steps: [] })).toBe('T\n\nЗачем: G');
   });
 });
@@ -21,7 +23,10 @@ describe('client share text', () => {
 describe('pick mode', () => {
   it('adds a technique once with no rating', () => {
     const existing = [{ slug: 'a', title: 'A', rating: 2 as const }];
-    expect(mergePicked(existing, { slug: 'b', title: 'B' })).toEqual([...existing, { slug: 'b', title: 'B', rating: null }]);
+    expect(mergePicked(existing, { slug: 'b', title: 'B' })).toEqual([
+      ...existing,
+      { slug: 'b', title: 'B', rating: null },
+    ]);
     expect(mergePicked(existing, { slug: 'a', title: 'A again' })).toBe(existing);
   });
 });

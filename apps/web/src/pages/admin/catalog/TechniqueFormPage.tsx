@@ -3,9 +3,27 @@ import { useResettableState } from '@/shared/lib/useSyncedState';
 import { useNavigate, useParams } from 'react-router';
 import { Archive } from 'lucide-react';
 import { AdminTechniqueRequest, type AdminTechnique } from '@psynote/contracts';
-import { Button, Card, FormField, Input, Notice, Segmented, Select, Skeleton, StatTile, Textarea, toast } from '@/shared/ui';
+import {
+  Button,
+  Card,
+  FormField,
+  Input,
+  Notice,
+  Segmented,
+  Select,
+  Skeleton,
+  StatTile,
+  Textarea,
+  toast,
+} from '@/shared/ui';
 import { PageHeader } from '@/shared/data-ui';
-import { useAdminTechnique, useArchiveTechnique, useCreateTechnique, useUpdateTechnique, useVocabulary } from '@/entities/admin/api';
+import {
+  useAdminTechnique,
+  useArchiveTechnique,
+  useCreateTechnique,
+  useUpdateTechnique,
+  useVocabulary,
+} from '@/entities/admin/api';
 import { slugify } from '@/entities/admin/helpers';
 
 /** Internal identifier derived from the title (never shown in the form). */
@@ -15,6 +33,7 @@ import { ChipToggleGroup, LinesEditor, TagsEditor } from '@/widgets/admin/editor
 import { TechniqueStatusBadge } from '@/widgets/admin/badges';
 import { ConfirmDialog } from '@/widgets/admin/ConfirmDialog';
 import { AdminPage } from '../AdminPage';
+import { tx } from '@/shared/i18n';
 
 type Draft = Omit<AdminTechniqueRequest, 'durationMin'> & { durationMin: string };
 
@@ -80,7 +99,10 @@ export default function TechniqueFormPage(): ReactNode {
   if (!isNew && !existing.data)
     return (
       <AdminPage>
-        <PageHeader title="Техника не найдена" back={{ to: '/admin/catalog/techniques', label: 'Каталог техник' }} />
+        <PageHeader
+          title={tx('Техника не найдена')}
+          back={{ to: '/admin/catalog/techniques', label: tx('Каталог техник') }}
+        />
       </AdminPage>
     );
 
@@ -91,14 +113,14 @@ export default function TechniqueFormPage(): ReactNode {
     const r = AdminTechniqueRequest.safeParse(cleanDraft(d));
     if (!r.success) {
       setErrors(Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message])));
-      toast.error('Проверьте поля формы');
+      toast.error(tx('Проверьте поля формы'));
       return;
     }
     setErrors({});
     const onError = (err: unknown) => toast.error(errorMessage(err));
     if (isNew) {
       const done = (t: { id: string }) => {
-        toast.success('Техника создана');
+        toast.success(tx('Техника создана'));
         navigate(`/admin/catalog/techniques/${t.id}`, { replace: true });
       };
       // The identifier is internal: on a clash with an existing one, retry with a short suffix.
@@ -106,38 +128,42 @@ export default function TechniqueFormPage(): ReactNode {
         onSuccess: done,
         onError: (err) =>
           toApiError(err)?.code === 'CONFLICT'
-            ? create.mutate({ ...r.data, slug: `${r.data.slug}-${Math.random().toString(36).slice(2, 6)}` }, { onSuccess: done, onError })
+            ? create.mutate(
+                { ...r.data, slug: `${r.data.slug}-${Math.random().toString(36).slice(2, 6)}` },
+                { onSuccess: done, onError },
+              )
             : onError(err),
       });
-    }
-    else {
+    } else {
       const { slug: _slug, ...patch } = r.data;
-      update.mutate(patch, { onSuccess: () => toast.success('Изменения сохранены'), onError });
+      update.mutate(patch, { onSuccess: () => toast.success(tx('Изменения сохранены')), onError });
     }
   };
 
   const modalities = vocab.data?.modalities ?? [];
   const formats = vocab.data?.formats ?? [];
-  const concepts = (vocab.data?.concepts ?? []).filter((c) => !c.aliasOf).map((c) => ({ id: c.id, label: c.label }));
+  const concepts = (vocab.data?.concepts ?? [])
+    .filter((c) => !c.aliasOf)
+    .map((c) => ({ id: c.id, label: c.label }));
 
   return (
     <AdminPage>
       <PageHeader
-        title={isNew ? 'Новая техника' : d.title || 'Техника'}
+        title={isNew ? tx('Новая техника') : d.title || tx('Техника')}
         meta={!isNew && existing.data ? <TechniqueStatusBadge status={existing.data.status} /> : undefined}
-        back={{ to: '/admin/catalog/techniques', label: 'Каталог техник' }}
+        back={{ to: '/admin/catalog/techniques', label: tx('Каталог техник') }}
         actions={
           !isNew && existing.data?.status !== 'archived' ? (
             <Button variant="outline" onClick={() => setArchiveOpen(true)}>
-              <Archive className="size-4" aria-hidden /> В архив
+              <Archive className="size-4" aria-hidden /> {tx('В архив')}
             </Button>
           ) : undefined
         }
       />
       {!isNew && existing.data?.usage ? (
         <div className="grid grid-cols-2 gap-2 sm:max-w-md">
-          <StatTile label="Использована в сессиях" value={existing.data.usage.sessions} />
-          <StatTile label="В избранном" value={existing.data.usage.favorites} />
+          <StatTile label={tx('Использована в сессиях')} value={existing.data.usage.sessions} />
+          <StatTile label={tx('В избранном')} value={existing.data.usage.favorites} />
         </div>
       ) : null}
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
@@ -151,9 +177,9 @@ export default function TechniqueFormPage(): ReactNode {
           </Notice>
         ) : null}
         <Card className="flex flex-col gap-4 p-6">
-          <h2 className="text-item font-semibold">Основное</h2>
+          <h2 className="text-item font-semibold">{tx('Основное')}</h2>
           <div className="grid gap-4 md:grid-cols-2">
-            <FormField label="Название" required error={errors.title}>
+            <FormField label={tx('Название')} required error={errors.title}>
               {(p) => (
                 <Input
                   {...p}
@@ -165,32 +191,47 @@ export default function TechniqueFormPage(): ReactNode {
                 />
               )}
             </FormField>
-            <FormField label="Направление" error={errors.modality}>
+            <FormField label={tx('Направление')} error={errors.modality}>
               {(p) => (
                 <Select
                   {...p}
-                  title="Направление"
-                  options={[{ value: '', label: 'Без направления' }, ...modalities.map((m) => ({ value: m.key, label: m.name }))]}
+                  title={tx('Направление')}
+                  options={[
+                    { value: '', label: tx('Без направления') },
+                    ...modalities.map((m) => ({ value: m.key, label: m.name })),
+                  ]}
                   value={d.modality ?? ''}
-                  search={{ placeholder: 'Найти направление', empty: 'Ничего не найдено' }}
+                  search={{ placeholder: tx('Найти направление'), empty: tx('Ничего не найдено') }}
                   onValueChange={(v) => set('modality', v || null)}
                 />
               )}
             </FormField>
-            <FormField label="Длительность, мин" required error={errors.durationMin}>
-              {(p) => <Input {...p} inputMode="numeric" value={d.durationMin} onChange={(e) => set('durationMin', e.target.value)} />}
+            <FormField label={tx('Длительность, мин')} required error={errors.durationMin}>
+              {(p) => (
+                <Input
+                  {...p}
+                  inputMode="numeric"
+                  value={d.durationMin}
+                  onChange={(e) => set('durationMin', e.target.value)}
+                />
+              )}
             </FormField>
           </div>
-          <ChipToggleGroup label="Форматы работы" options={formats.map((f) => ({ value: f.key, label: f.label }))} value={d.formats} onChange={(v) => set('formats', v)} />
+          <ChipToggleGroup
+            label={tx('Форматы работы')}
+            options={formats.map((f) => ({ value: f.key, label: f.label }))}
+            value={d.formats}
+            onChange={(v) => set('formats', v)}
+          />
           <div className="flex flex-col gap-1.5">
-            <span className="text-label text-ink font-medium">Статус</span>
+            <span className="text-label text-ink font-medium">{tx('Статус')}</span>
             <Segmented
-              label="Статус"
+              label={tx('Статус')}
               kind="radio"
               options={[
-                { value: 'draft', label: 'Черновик' },
-                { value: 'published', label: 'Опубликована' },
-                { value: 'archived', label: 'В архиве' },
+                { value: 'draft', label: tx('Черновик') },
+                { value: 'published', label: tx('Опубликована') },
+                { value: 'archived', label: tx('В архиве') },
               ]}
               value={d.status}
               onChange={(v) => set('status', v)}
@@ -198,42 +239,61 @@ export default function TechniqueFormPage(): ReactNode {
           </div>
         </Card>
         <Card className="flex flex-col gap-4 p-6">
-          <h2 className="text-item font-semibold">Содержание</h2>
-          <FormField label="Цель" error={errors.goal}>
+          <h2 className="text-item font-semibold">{tx('Содержание')}</h2>
+          <FormField label={tx('Цель')} error={errors.goal}>
             {(p) => <Textarea {...p} rows={3} value={d.goal} onChange={(e) => set('goal', e.target.value)} />}
           </FormField>
-          <LinesEditor label="Материалы" value={d.materials} onChange={(v) => set('materials', v)} placeholder="Например, листы бумаги" />
-          <LinesEditor label="Шаги" numbered value={d.steps} onChange={(v) => set('steps', v)} />
-          <LinesEditor label="Вопросы для рефлексии" value={d.reflection} onChange={(v) => set('reflection', v)} />
-          <LinesEditor label="Ограничения и предосторожности" value={d.limits} onChange={(v) => set('limits', v)} />
+          <LinesEditor
+            label={tx('Материалы')}
+            value={d.materials}
+            onChange={(v) => set('materials', v)}
+            placeholder={tx('Например, листы бумаги')}
+          />
+          <LinesEditor label={tx('Шаги')} numbered value={d.steps} onChange={(v) => set('steps', v)} />
+          <LinesEditor
+            label={tx('Вопросы для рефлексии')}
+            value={d.reflection}
+            onChange={(v) => set('reflection', v)}
+          />
+          <LinesEditor
+            label={tx('Ограничения и предосторожности')}
+            value={d.limits}
+            onChange={(v) => set('limits', v)}
+          />
         </Card>
         <Card className="flex flex-col gap-4 p-6">
-          <h2 className="text-item font-semibold">Поиск</h2>
-          <FormField label="Ключевые слова" hint="Через пробел или запятую; участвуют в поиске сильнее текста" error={errors.keywords}>
+          <h2 className="text-item font-semibold">{tx('Поиск')}</h2>
+          <FormField
+            label={tx('Ключевые слова')}
+            hint={tx('Через пробел или запятую; участвуют в поиске сильнее текста')}
+            error={errors.keywords}
+          >
             {(p) => <Input {...p} value={d.keywords} onChange={(e) => set('keywords', e.target.value)} />}
           </FormField>
           <TagsEditor value={d.tags} onChange={(v) => set('tags', v)} concepts={concepts} />
         </Card>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" loading={create.isPending || update.isPending}>
-            {isNew ? 'Создать технику' : 'Сохранить'}
+            {isNew ? tx('Создать технику') : tx('Сохранить')}
           </Button>
           <Button type="button" variant="secondary" onClick={() => navigate('/admin/catalog/techniques')}>
-            Отмена
+            {tx('Отмена')}
           </Button>
         </div>
       </form>
       <ConfirmDialog
         open={archiveOpen}
         onOpenChange={setArchiveOpen}
-        title="Отправить технику в архив?"
-        description="Она исчезнет из каталога у пользователей. Сессии, где она использовалась, сохранят название."
-        confirmLabel="В архив"
+        title={tx('Отправить технику в архив?')}
+        description={tx(
+          'Она исчезнет из каталога у пользователей. Сессии, где она использовалась, сохранят название.',
+        )}
+        confirmLabel={tx('В архив')}
         loading={archive.isPending}
         onConfirm={() =>
           archive.mutate(id!, {
             onSuccess: () => {
-              toast.success('Техника в архиве');
+              toast.success(tx('Техника в архиве'));
               setArchiveOpen(false);
             },
             onError: (err) => toast.error(errorMessage(err)),

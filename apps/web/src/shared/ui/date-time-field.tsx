@@ -1,9 +1,10 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { MONTHS_GEN, MONTHS_NOM } from '@psynote/contracts';
+import { dayMonth, monthTitle, WEEKDAYS_SHORT } from '@/shared/lib/dates';
 
 import { cn } from './cn.js';
 import { ResponsivePopover } from './responsive-popover.js';
+import { tx } from '@/shared/i18n';
 
 /* ───────────── pure helpers (wall-clock strings, no time zones) ───────────── */
 
@@ -20,17 +21,19 @@ export function monthGrid(year: number, month: number): { date: string; inMonth:
   const offset = (first.getUTCDay() + 6) % 7; // Monday = 0
   return Array.from({ length: 42 }, (_, i) => {
     const d = new Date(Date.UTC(year, month, 1 - offset + i));
-    return { date: key(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()), inMonth: d.getUTCMonth() === month };
+    return {
+      date: key(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()),
+      inMonth: d.getUTCMonth() === month,
+    };
   });
 }
 
 export function formatDateLabel(value: string): string {
-  const [y, m, d] = value.split('-').map(Number) as [number, number, number];
-  const thisYear = new Date().getFullYear();
-  return `${d} ${MONTHS_GEN[m - 1]}${y !== thisYear ? ` ${y}` : ''}`;
+  return dayMonth(value, todayKey());
 }
 
-const WEEK = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+/** Monday-first short weekday names in the UI language. */
+const WEEK = [1, 2, 3, 4, 5, 6, 0].map((d) => WEEKDAYS_SHORT[d]!);
 
 const TRIGGER =
   'bg-paper-sunk text-ink rounded-field text-control flex h-10 w-full min-w-0 items-center gap-2 px-3 text-left transition-shadow ' +
@@ -65,7 +68,7 @@ export function DateField({
   min,
   max,
   clearable,
-  placeholder = 'Выберите дату',
+  placeholder = tx('Выберите дату'),
   title,
   className,
   invalid,
@@ -101,11 +104,16 @@ export function DateField({
     <ResponsivePopover
       open={open}
       onOpenChange={setOpen}
-      title={title ?? field['aria-label'] ?? 'Дата'}
+      title={title ?? field['aria-label'] ?? tx('Дата')}
       align="start"
       className="w-[19.5rem] p-3"
       trigger={
-        <button type="button" {...field} aria-invalid={invalid ?? undefined} className={cn(TRIGGER, invalid && 'bg-bad-wash', className)}>
+        <button
+          type="button"
+          {...field}
+          aria-invalid={invalid ?? undefined}
+          className={cn(TRIGGER, invalid && 'bg-bad-wash', className)}
+        >
           <CalendarDays className="text-muted-foreground size-4 shrink-0" aria-hidden />
           <span className={cn('min-w-0 flex-1 truncate', !value && 'text-muted-foreground')}>
             {value ? formatDateLabel(value) : placeholder}
@@ -115,19 +123,39 @@ export function DateField({
     >
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2 px-1">
-          <button type="button" aria-label="Предыдущий месяц" onClick={() => shift(-1)} className="hover:bg-glass-fill grid size-8 place-items-center rounded-full">
+          <button
+            type="button"
+            aria-label={tx('Предыдущий месяц')}
+            onClick={() => shift(-1)}
+            className="hover:bg-glass-fill grid size-8 place-items-center rounded-full"
+          >
             <ChevronLeft className="size-4" />
           </button>
           <span className="text-title font-semibold capitalize" aria-live="polite">
-            {MONTHS_NOM[view.m]} {view.y}
+            {monthTitle(`${view.y}-${String(view.m + 1).padStart(2, '0')}`)}
           </span>
-          <button type="button" aria-label="Следующий месяц" onClick={() => shift(1)} className="hover:bg-glass-fill grid size-8 place-items-center rounded-full">
+          <button
+            type="button"
+            aria-label={tx('Следующий месяц')}
+            onClick={() => shift(1)}
+            className="hover:bg-glass-fill grid size-8 place-items-center rounded-full"
+          >
             <ChevronRight className="size-4" />
           </button>
         </div>
-        <div className="grid grid-cols-7 gap-0.5" role="grid" aria-label={`${MONTHS_NOM[view.m]} ${view.y}`}>
+        <div
+          className="grid grid-cols-7 gap-0.5"
+          role="grid"
+          aria-label={monthTitle(`${view.y}-${String(view.m + 1).padStart(2, '0')}`)}
+        >
           {WEEK.map((w, i) => (
-            <span key={w} className={cn('text-caption py-1 text-center font-medium', i > 4 ? 'text-bad/70' : 'text-muted-foreground')}>
+            <span
+              key={w}
+              className={cn(
+                'text-caption py-1 text-center font-medium',
+                i > 4 ? 'text-bad/70' : 'text-muted-foreground',
+              )}
+            >
               {w}
             </span>
           ))}
@@ -162,10 +190,10 @@ export function DateField({
           })}
         </div>
         <div className="border-line flex items-center gap-1 border-t pt-2">
-          {allowed(today) ? (
-            <QuickButton onClick={() => pick(today)}>Сегодня</QuickButton>
+          {allowed(today) ? <QuickButton onClick={() => pick(today)}>{tx('Сегодня')}</QuickButton> : null}
+          {allowed(tomorrow) ? (
+            <QuickButton onClick={() => pick(tomorrow)}>{tx('Завтра')}</QuickButton>
           ) : null}
-          {allowed(tomorrow) ? <QuickButton onClick={() => pick(tomorrow)}>Завтра</QuickButton> : null}
           {clearable && value ? (
             <QuickButton
               className="text-muted-foreground ml-auto"
@@ -174,7 +202,7 @@ export function DateField({
                 setOpen(false);
               }}
             >
-              Очистить
+              {tx('Очистить')}
             </QuickButton>
           ) : null}
         </div>
@@ -183,9 +211,21 @@ export function DateField({
   );
 }
 
-function QuickButton({ children, onClick, className }: { children: ReactNode; onClick: () => void; className?: string }): ReactNode {
+function QuickButton({
+  children,
+  onClick,
+  className,
+}: {
+  children: ReactNode;
+  onClick: () => void;
+  className?: string;
+}): ReactNode {
   return (
-    <button type="button" onClick={onClick} className={cn('text-label text-cta hover:bg-cta/10 rounded-full px-3 py-1.5 font-semibold', className)}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn('text-label text-cta hover:bg-cta/10 rounded-full px-3 py-1.5 font-semibold', className)}
+    >
       {children}
     </button>
   );
@@ -202,7 +242,16 @@ export interface TimeFieldProps extends FieldProps {
 
 const HOURS = Array.from({ length: 24 }, (_, i) => pad(i));
 
-export function TimeField({ value, onChange, step = 5, placeholder = 'Время', title, className, invalid, ...field }: TimeFieldProps): ReactNode {
+export function TimeField({
+  value,
+  onChange,
+  step = 5,
+  placeholder = tx('Время'),
+  title,
+  className,
+  invalid,
+  ...field
+}: TimeFieldProps): ReactNode {
   const [open, setOpen] = useState(false);
   const [h, m] = value ? (value.split(':') as [string, string]) : ['', ''];
   const grid = Array.from({ length: Math.ceil(60 / step) }, (_, i) => pad(i * step));
@@ -217,19 +266,38 @@ export function TimeField({ value, onChange, step = 5, placeholder = 'Время
     <ResponsivePopover
       open={open}
       onOpenChange={setOpen}
-      title={title ?? field['aria-label'] ?? 'Время'}
+      title={title ?? field['aria-label'] ?? tx('Время')}
       align="start"
       className="w-56 p-2"
       trigger={
-        <button type="button" {...field} aria-invalid={invalid ?? undefined} className={cn(TRIGGER, invalid && 'bg-bad-wash', className)}>
+        <button
+          type="button"
+          {...field}
+          aria-invalid={invalid ?? undefined}
+          className={cn(TRIGGER, invalid && 'bg-bad-wash', className)}
+        >
           <Clock className="text-muted-foreground size-4 shrink-0" aria-hidden />
-          <span className={cn('min-w-0 flex-1 truncate tabular-nums', !value && 'text-muted-foreground')}>{value || placeholder}</span>
+          <span className={cn('min-w-0 flex-1 truncate tabular-nums', !value && 'text-muted-foreground')}>
+            {value || placeholder}
+          </span>
         </button>
       }
     >
       <div className="grid grid-cols-2 gap-2">
-        <Column label="Часы" items={HOURS} selected={h} open={open} onPick={(hh) => set(hh, m || '00', false)} />
-        <Column label="Минуты" items={minutes} selected={m} open={open} onPick={(mm) => set(h || '09', mm, true)} />
+        <Column
+          label={tx('Часы')}
+          items={HOURS}
+          selected={h}
+          open={open}
+          onPick={(hh) => set(hh, m || '00', false)}
+        />
+        <Column
+          label={tx('Минуты')}
+          items={minutes}
+          selected={m}
+          open={open}
+          onPick={(mm) => set(h || '09', mm, true)}
+        />
       </div>
     </ResponsivePopover>
   );
@@ -260,7 +328,12 @@ function Column({
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <span className="text-caption text-muted-foreground text-center font-medium">{label}</span>
-      <div ref={list} className="flex max-h-60 flex-col gap-0.5 overflow-y-auto overscroll-contain" role="listbox" aria-label={label}>
+      <div
+        ref={list}
+        className="flex max-h-60 flex-col gap-0.5 overflow-y-auto overscroll-contain"
+        role="listbox"
+        aria-label={label}
+      >
         {items.map((v) => (
           <button
             key={v}
