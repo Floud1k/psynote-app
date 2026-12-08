@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/coverage
+**/.vite
+.git
+.github
+.vscode
+.idea
+.env
+.env.*
+!.env.example
+**/*.tsbuildinfo
+playwright-report
+test-results

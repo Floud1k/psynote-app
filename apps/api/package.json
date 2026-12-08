@@ -3,6 +3,10 @@
   "version": "3.0.0",
   "private": true,
   "type": "module",
+  "files": [
+    "dist",
+    "drizzle"
+  ],
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

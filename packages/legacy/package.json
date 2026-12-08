@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "files": [
+    "dist",
+    "src"
+  ],
   "exports": {
     ".": {
       "@psynote/source": "./src/index.ts",

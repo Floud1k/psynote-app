@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [production, main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Architecture rules (DDD layers)
+        run: pnpm depcruise
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Unit tests (packages + web)
+        run: pnpm --filter './packages/*' --filter @psynote/web test
+      - name: API tests with coverage (unit + Testcontainers Postgres)
+        run: pnpm --filter @psynote/api test:cov
+      - name: Build
+        run: pnpm build
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: psynote:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test the image against Postgres
+        run: |
+          docker network create psn
+          docker run -d --name pg --network psn -e POSTGRES_PASSWORD=pg -e POSTGRES_DB=psynote postgres:16-alpine
+          for i in $(seq 1 30); do docker exec pg pg_isready -U postgres && break; sleep 1; done
+          docker run -d --name app --network psn -p 3000:3000 \
+            -e DATABASE_URL=postgres://postgres:pg@pg:5432/psynote \
+            -e JWT_ACCESS_SECRET=ci-secret-ci-secret-ci-secret-ci-secret \
+            -e ENCRYPTION_KEY=$(openssl rand -base64 32) \
+            -e ADMIN_EMAIL=admin@ci.test -e ADMIN_PASSWORD=ci-admin-pass-1 \
+            -e APP_ORIGIN=http://localhost:3000 -e COOKIE_SECURE=false psynote:ci
+          for i in $(seq 1 60); do curl -fsS localhost:3000/api/health && break; sleep 2; done
+          curl -fsS localhost:3000/api/health | grep '"status":"ok"'
+          curl -fsS localhost:3000/ | grep -i '<div id="root">'
+          curl -fsS -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+            -d '{"email":"admin@ci.test","password":"ci-admin-pass-1"}' | grep accessToken
+      - if: failure()
+        run: docker logs app || true
