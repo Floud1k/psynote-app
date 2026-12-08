@@ -193,7 +193,11 @@ export class StripePaymentGateway implements PaymentGateway {
       return await fn();
     } catch (e) {
       if (e instanceof DomainError) throw e;
-      this.logger.error(`${what}: ${e instanceof Error ? e.message : String(e)}`);
+      if (e instanceof Stripe.errors.StripeError)
+        this.logger.error(
+          `${what}: ${e.message} [type=${e.type} code=${e.code ?? '-'} param=${e.param ?? '-'} status=${e.statusCode ?? '-'} request=${e.requestId ?? '-'}]`,
+        );
+      else this.logger.error(`${what}: ${e instanceof Error ? e.message : String(e)}`);
       throw new DomainError('PAYMENT_PROVIDER_ERROR', 'Платёжный сервис временно недоступен, попробуйте позже');
     }
   }
