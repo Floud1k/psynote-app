@@ -8,11 +8,15 @@ import {
 import { CurrentUser, Roles, type AuthUser } from '../../../infrastructure/http/decorators.js';
 import { IdParam, ZBody } from '../../../infrastructure/http/zod.js';
 import { BillingService } from '../application/billing.service.js';
+import { PaymentsService } from '../application/payments.service.js';
 
 @Controller('admin')
 @Roles('admin')
 export class AdminBillingController {
-  constructor(private readonly billing: BillingService) {}
+  constructor(
+    private readonly billing: BillingService,
+    private readonly payments: PaymentsService,
+  ) {}
 
   @Get('users/:id/subscription')
   get(@IdParam() id: string) {
@@ -55,12 +59,23 @@ export class AdminBillingController {
   }
 
   @Post('plans')
-  createPlan(@ZBody(Plan) body: Plan) {
-    return this.billing.savePlan(body, true);
+  async createPlan(@ZBody(Plan) body: Plan) {
+    const plan = await this.billing.savePlan(body, true);
+    await this.payments.syncPlan(plan.key);
+    return plan;
   }
 
   @Patch('plans/:key')
-  updatePlan(@Param('key') key: string, @ZBody(Plan) body: Plan) {
-    return this.billing.savePlan({ ...body, key }, false);
+  async updatePlan(@Param('key') key: string, @ZBody(Plan) body: Plan) {
+    const plan = await this.billing.savePlan({ ...body, key }, false);
+    await this.payments.syncPlan(key);
+    return plan;
+  }
+
+  /** Re-sync every plan and the trial fee with Stripe (e.g. after changing the Stripe account). */
+  @HttpCode(200)
+  @Post('plans/stripe-sync')
+  syncStripe() {
+    return this.payments.syncCatalog();
   }
 }

@@ -70,6 +70,12 @@ export class DrizzlePlanRepository implements PlanRepository {
   }
 
   async save(plan: PlanProps): Promise<void> {
-    await this.database.db.insert(plans).values(plan).onConflictDoUpdate({ target: plans.key, set: plan });
+    // The Stripe ids belong to the catalog sync: an admin edit never overwrites them.
+    const { stripeProductId: _p, stripePriceId: _q, ...fields } = plan;
+    await this.database.db.insert(plans).values(fields).onConflictDoUpdate({ target: plans.key, set: fields });
+  }
+
+  async setStripeIds(key: string, productId: string | null, priceId: string | null): Promise<void> {
+    await this.database.db.update(plans).set({ stripeProductId: productId, stripePriceId: priceId }).where(eq(plans.key, key));
   }
 }

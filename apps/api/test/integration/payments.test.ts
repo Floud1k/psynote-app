@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   PAYMENT_GATEWAY_OVERRIDE,
+  type CatalogPlan,
   type CheckoutInput,
   type CompletedCheckout,
   type PaymentEvent,
@@ -18,7 +19,24 @@ class FakeGateway implements PaymentGateway {
   sessions = new Map<string, CompletedCheckout>();
   subs = new Map<string, ProviderSubscription>();
   cancelledNow: string[] = [];
+  /** Catalog: one product per plan, a new price version whenever the amount or period changes. */
+  prices = new Map<string, { id: string; amount: number; months: number | null }>();
   private seq = 0;
+
+  private price(lookup: string, amount: number, months: number | null): string {
+    const cur = this.prices.get(lookup);
+    if (cur && cur.amount === amount && cur.months === months) return cur.id;
+    const id = `price_${lookup}_${++this.seq}`;
+    this.prices.set(lookup, { id, amount, months });
+    return id;
+  }
+  async syncPlan(plan: CatalogPlan) {
+    const productId = `psynote_plan_${plan.key}`;
+    return { productId, priceId: this.price(productId, plan.priceMinor, plan.months) };
+  }
+  async syncTrial(input: { days: number; priceMinor: number; currency: string }) {
+    return { priceId: this.price('psynote_trial', input.priceMinor, null) };
+  }
 
   async createCheckout(input: CheckoutInput) {
     this.checkouts.push(input);
@@ -30,6 +48,7 @@ class FakeGateway implements PaymentGateway {
     const id = `sub_${++this.seq}`;
     const sessionId = `cs_${this.seq}`;
     const trialEnd = input.trial ? new Date(now.getTime() + input.trial.days * DAY) : null;
+    expect(input.plan.priceId).toMatch(/^price_psynote_plan_/);
     this.subs.set(id, {
       id,
       customerId: input.customerId ?? `cus_${input.userId}`,
@@ -97,6 +116,31 @@ const webhook = (body: PaymentEvent, signature = 'valid') =>
     .set('Content-Type', 'application/json')
     .send(JSON.stringify(body));
 
+describe('catalog sync', () => {
+  it('syncs every plan and the trial fee at start and stores the Stripe ids', async () => {
+    const admin = await loginAdmin(t);
+    const plans = await t.http.get('/api/admin/plans').set(admin.auth).expect(200);
+    const month = plans.body.find((p: { key: string }) => p.key === 'month');
+    expect(month).toMatchObject({ stripeProductId: 'psynote_plan_month', stripePriceId: gateway.prices.get('psynote_plan_month')!.id });
+    expect(plans.body.every((p: { stripePriceId: string | null }) => p.stripePriceId)).toBe(true);
+    expect(gateway.prices.get('psynote_trial')).toMatchObject({ amount: 250 });
+  });
+
+  it('a price change in the admin panel gets a new Stripe price; other edits keep it', async () => {
+    const admin = await loginAdmin(t);
+    const before = gateway.prices.get('psynote_plan_year')!.id;
+    const plan = { key: 'year', title: '1 год', months: 12, priceMinor: 18000, currency: 'EUR', active: false, sort: 3 };
+    await t.http.patch('/api/admin/plans/year').set(admin.auth).send({ ...plan, title: 'Год' }).expect(200);
+    expect(gateway.prices.get('psynote_plan_year')!.id).toBe(before);
+    await t.http.patch('/api/admin/plans/year').set(admin.auth).send({ ...plan, priceMinor: 15000 }).expect(200);
+    const after = (await t.http.get('/api/admin/plans').set(admin.auth)).body.find((p: { key: string }) => p.key === 'year');
+    expect(after.stripePriceId).not.toBe(before);
+    expect(after.stripePriceId).toBe(gateway.prices.get('psynote_plan_year')!.id);
+    await t.http.post('/api/admin/plans/stripe-sync').set(admin.auth).expect(200);
+    expect(gateway.prices.get('psynote_plan_year')!.id).toBe(after.stripePriceId);
+  });
+});
+
 describe('pricing', () => {
   it('is public and lists the trial and the active plans (net prices)', async () => {
     const res = await t.http.get('/api/billing/pricing').expect(200);
@@ -128,12 +172,14 @@ describe('checkout', () => {
     const res = await t.http.post('/api/billing/checkout').set(u.auth).send({ planKey: 'month', locale: 'pl' }).expect(200);
     expect(res.body.url).toMatch(/^https:\/\/checkout\.test\//);
     const input = gateway.checkouts.at(-1)!;
+    const monthPrice = gateway.prices.get('psynote_plan_month')!.id;
+    const trialPrice = gateway.prices.get('psynote_trial')!.id;
     expect(input).toMatchObject({
       userId: u.id,
       email: u.email,
       customerId: null,
-      plan: { key: 'month', priceMinor: 1500, currency: 'EUR', months: 1 },
-      trial: { days: 7, priceMinor: 250 },
+      plan: { key: 'month', priceId: monthPrice },
+      trial: { days: 7, priceId: trialPrice },
       locale: 'pl',
       cancelUrl: 'http://localhost:5173/settings/subscription',
     });

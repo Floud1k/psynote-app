@@ -24,6 +24,9 @@ export interface PlanProps {
   currency: string;
   active: boolean;
   sort: number;
+  /** Stripe Product / current Price of the plan, set by the catalog sync. */
+  stripeProductId?: string | null;
+  stripePriceId?: string | null;
 }
 
 /** Adds calendar months in UTC, clamping the day (Jan 31 + 1m = Feb 28/29). */

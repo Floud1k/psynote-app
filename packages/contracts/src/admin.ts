@@ -69,6 +69,13 @@ export const Plan = z.object({
 });
 export type Plan = z.infer<typeof Plan>;
 
+/** A plan in the admin list, with its Stripe catalog ids (null: not synced). */
+export const AdminPlan = Plan.extend({
+  stripeProductId: z.string().nullable().optional(),
+  stripePriceId: z.string().nullable().optional(),
+});
+export type AdminPlan = z.infer<typeof AdminPlan>;
+
 export const SetSubscriptionRequest = z.object({
   kind: SubscriptionKind,
   planKey: z.string().nullable().default(null),

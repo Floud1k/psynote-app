@@ -26,4 +26,6 @@ export interface PlanRepository {
   list(includeInactive: boolean): Promise<PlanProps[]>;
   find(key: string): Promise<PlanProps | null>;
   save(plan: PlanProps): Promise<void>;
+  /** Null ids mark the plan as not synced (checkout syncs it on demand). */
+  setStripeIds(key: string, productId: string | null, priceId: string | null): Promise<void>;
 }

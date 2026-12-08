@@ -82,6 +82,9 @@ export const plans = pgTable('plans', {
   currency: varchar('currency', { length: 3 }).notNull().default('EUR'),
   active: boolean('active').notNull().default(true),
   sort: integer('sort').notNull().default(0),
+  /** The plan's Product and current Price in Stripe (filled by the catalog sync). */
+  stripeProductId: varchar('stripe_product_id', { length: 255 }),
+  stripePriceId: varchar('stripe_price_id', { length: 255 }),
 });
 
 export const subscriptions = pgTable(

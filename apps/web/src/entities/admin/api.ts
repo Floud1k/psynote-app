@@ -14,6 +14,7 @@ import type {
   AuditEntry,
   ImpersonateResponse,
   Page,
+  AdminPlan,
   Plan,
   SearchLabResponse,
   SetSubscriptionRequest,
@@ -168,7 +169,7 @@ export function useSetSubscription(id: string) {
 }
 
 export function usePlans() {
-  return useQuery({ queryKey: adminKeys.plans, queryFn: () => api.get<Plan[]>('/admin/plans') });
+  return useQuery({ queryKey: adminKeys.plans, queryFn: () => api.get<AdminPlan[]>('/admin/plans') });
 }
 
 export function useSavePlan() {
@@ -177,6 +178,15 @@ export function useSavePlan() {
     mutationFn: ({ plan, isNew }: { plan: Plan; isNew: boolean }) =>
       isNew ? api.post<Plan>('/admin/plans', plan) : api.patch<Plan>(`/admin/plans/${plan.key}`, plan),
     onSuccess: () => void qc.invalidateQueries({ queryKey: adminKeys.plans }),
+  });
+}
+
+/** Push every plan and the trial fee to the Stripe catalog again. */
+export function useSyncPlansWithStripe() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<AdminPlan[]>('/admin/plans/stripe-sync'),
+    onSuccess: (plans) => qc.setQueryData(adminKeys.plans, plans),
   });
 }
 

@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Pencil, Plus } from 'lucide-react';
-import { Plan } from '@psynote/contracts';
+import { ExternalLink, Pencil, Plus, RefreshCw } from 'lucide-react';
+import { Plan, type AdminPlan } from '@psynote/contracts';
 import {
   Button,
   Dialog,
@@ -14,14 +14,14 @@ import {
   toast,
 } from '@/shared/ui';
 import { DataTable, PageHeader, type Column } from '@/shared/data-ui';
-import { usePlans, useSavePlan } from '@/entities/admin/api';
+import { usePlans, useSavePlan, useSyncPlansWithStripe } from '@/entities/admin/api';
 import { bynToMinor, minorToByn } from '@/entities/admin/helpers';
 import { errorMessage } from '@/shared/api/errors';
 import { ToneBadge } from '@/widgets/admin/badges';
 import { ADMIN_CRUMB, AdminPage } from '../AdminPage';
 import { tx } from '@/shared/i18n';
 
-type PlanT = Plan;
+type PlanT = AdminPlan;
 
 export interface PlanDraft {
   key: string;
@@ -58,6 +58,8 @@ export function draftToPlan(d: PlanDraft): { plan: PlanT } | { errors: Record<st
 
 export default function PlansPage(): ReactNode {
   const { data, isLoading } = usePlans();
+  const sync = useSyncPlansWithStripe();
+  const stripeOn = data?.some((p) => p.stripePriceId);
   const [editing, setEditing] = useState<{ plan: PlanT | null } | null>(null);
   const columns: Column<PlanT>[] = [
     { key: 'title', header: tx('Название'), cell: (p) => <span className="font-medium">{p.title}</span> },
@@ -81,6 +83,24 @@ export default function PlansPage(): ReactNode {
     },
     { key: 'sort', header: tx('Порядок'), type: 'number', cell: (p) => p.sort },
     {
+      key: 'stripe',
+      header: 'Stripe',
+      cell: (p) =>
+        p.stripePriceId ? (
+          <a
+            href={`https://dashboard.stripe.com/products/${p.stripeProductId}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="text-cta inline-flex items-center gap-1 font-mono text-xs hover:underline"
+          >
+            {p.stripePriceId} <ExternalLink className="size-3" aria-hidden />
+          </a>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
+    },
+    {
       key: 'actions',
       header: '',
       type: 'actions',
@@ -102,12 +122,28 @@ export default function PlansPage(): ReactNode {
         title={tx('Тарифы')}
         breadcrumbs={[ADMIN_CRUMB]}
         description={tx(
-          'Тарифы для продления подписок. Оплата принимается вне системы; отключённые тарифы не видны пользователям.',
+          'Цены без НДС. Каждый тариф — продукт и цена в Stripe: они создаются и обновляются автоматически при сохранении. Отключённые тарифы не видны пользователям.',
         )}
         actions={
-          <Button onClick={() => setEditing({ plan: null })}>
-            <Plus className="size-4" aria-hidden /> {tx('Новый тариф')}
-          </Button>
+          <>
+            {stripeOn ? (
+              <Button
+                variant="ghost"
+                disabled={sync.isPending}
+                onClick={() =>
+                  sync.mutate(undefined, {
+                    onSuccess: () => toast.success(tx('Тарифы синхронизированы со Stripe')),
+                  })
+                }
+              >
+                <RefreshCw className={sync.isPending ? 'size-4 animate-spin' : 'size-4'} aria-hidden />{' '}
+                {tx('Синхронизировать со Stripe')}
+              </Button>
+            ) : null}
+            <Button onClick={() => setEditing({ plan: null })}>
+              <Plus className="size-4" aria-hidden /> {tx('Новый тариф')}
+            </Button>
+          </>
         }
       />
       <DataTable

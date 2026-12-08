@@ -30,13 +30,24 @@ export interface ProviderSubscription {
   endedAt: Date | null;
 }
 
+/** A plan as the provider's catalog needs it. */
+export interface CatalogPlan {
+  key: string;
+  title: string;
+  months: number;
+  priceMinor: number;
+  currency: string;
+  active: boolean;
+}
+
 export interface CheckoutInput {
   userId: string;
   email: string;
   customerId: string | null;
-  plan: { key: string; title: string; months: number; priceMinor: number; currency: string };
-  /** Paid introductory period added to the first invoice; null when not offered. */
-  trial: { days: number; priceMinor: number } | null;
+  /** The plan's synced recurring Price. */
+  plan: { key: string; priceId: string };
+  /** Paid introductory period: its one-time Price goes on the first invoice; null when not offered. */
+  trial: { days: number; priceId: string | null } | null;
   locale: string;
   successUrl: string;
   cancelUrl: string;
@@ -55,6 +66,13 @@ export interface PaymentEvent {
 }
 
 export interface PaymentGateway {
+  /**
+   * Makes sure the plan has one Product and one active Price with its current amount and period
+   * (a changed amount gets a new Price; the old one is archived). Idempotent.
+   */
+  syncPlan(plan: CatalogPlan): Promise<{ productId: string; priceId: string }>;
+  /** Same for the one-time trial fee. */
+  syncTrial(input: { days: number; priceMinor: number; currency: string }): Promise<{ priceId: string }>;
   createCheckout(input: CheckoutInput): Promise<{ url: string }>;
   getCheckout(sessionId: string): Promise<CompletedCheckout>;
   getSubscription(id: string): Promise<ProviderSubscription>;

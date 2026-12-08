@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleInit } from '@nestjs/common';
 import type { BillingView, PricingView } from '@psynote/contracts';
 import { AUDIT, type AuditPort } from '../../../shared-kernel/application/audit.js';
 import { CLOCK, type Clock } from '../../../shared-kernel/application/clock.js';
@@ -16,7 +16,7 @@ import {
   type ProviderSubscription,
 } from '../domain/payments.js';
 import { PLAN_REPOSITORY, SUBSCRIPTION_REPOSITORY, type PlanRepository, type SubscriptionRepository } from '../domain/ports.js';
-import { Subscription } from '../domain/subscription.js';
+import { Subscription, type PlanProps } from '../domain/subscription.js';
 import { BILLING_CONFIG, type BillingConfig } from './billing.service.js';
 
 /** Statuses of a subscription that is still running (a new checkout would create a second one). */
@@ -47,8 +47,10 @@ interface UserDeletingEvent {
  * webhook, after checkout and after the user cancels or resumes.
  */
 @Injectable()
-export class PaymentsService implements OnModuleInit {
+export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
   private readonly logger = new Logger('Payments');
+  /** One-time trial Price, resolved by the catalog sync. */
+  private trialPriceId: string | null = null;
 
   constructor(
     @Inject(PAYMENT_GATEWAY) private readonly gateway: PaymentGateway | null,
@@ -65,6 +67,50 @@ export class PaymentsService implements OnModuleInit {
   onModuleInit(): void {
     // A deleted account must not keep being charged.
     this.events.subscribe<UserDeletingEvent>('identity.user_deleting', (e) => this.cancelForDeletedUser(e.userId));
+  }
+
+  /** Plans and the trial fee go to the provider's catalog once at start; later on change. */
+  async onApplicationBootstrap(): Promise<void> {
+    if (!this.gateway) return;
+    try {
+      await this.syncCatalog();
+    } catch (e) {
+      // The app still starts; checkout syncs a plan on demand.
+      this.logger.error(`catalog sync failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
+  /** Creates or updates the Stripe Product/Price of every plan and of the trial fee. */
+  async syncCatalog(): Promise<PlanProps[]> {
+    const gateway = this.requireGateway();
+    for (const plan of await this.plans.list(true)) {
+      const ids = await gateway.syncPlan(plan);
+      await this.plans.setStripeIds(plan.key, ids.productId, ids.priceId);
+    }
+    await this.syncTrial();
+    return this.plans.list(true);
+  }
+
+  /** After an admin edit: sync that plan; on failure leave it unsynced so checkout retries. */
+  async syncPlan(key: string): Promise<void> {
+    if (!this.gateway) return;
+    const plan = await this.plans.find(key);
+    if (!plan) return;
+    await this.plans.setStripeIds(key, null, null);
+    try {
+      const ids = await this.gateway.syncPlan(plan);
+      await this.plans.setStripeIds(key, ids.productId, ids.priceId);
+    } catch (e) {
+      this.logger.error(`plan ${key} sync failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
+  private async syncTrial(): Promise<string | null> {
+    const { trialDays, trialPriceMinor } = this.config;
+    const currency = (await this.plans.list(false))[0]?.currency;
+    if (!this.gateway || trialDays <= 0 || trialPriceMinor <= 0 || !currency) return (this.trialPriceId = null);
+    const { priceId } = await this.gateway.syncTrial({ days: trialDays, priceMinor: trialPriceMinor, currency });
+    return (this.trialPriceId = priceId);
   }
 
   get enabled(): boolean {
@@ -108,13 +154,21 @@ export class PaymentsService implements OnModuleInit {
     if (account?.subscriptionId && account.status && LIVE.has(account.status))
       throw DomainError.conflict('Подписка уже оформлена');
     const offerTrial = this.config.trialDays > 0 && !account?.trialUsed;
+    // The stored Price; a plan that is not synced yet (sync failed earlier) is synced now.
+    let priceId = plan.stripePriceId ?? null;
+    if (!priceId) {
+      const ids = await gateway.syncPlan(plan);
+      await this.plans.setStripeIds(plan.key, ids.productId, ids.priceId);
+      priceId = ids.priceId;
+    }
+    const trialPriceId = offerTrial ? (this.trialPriceId ?? (await this.syncTrial())) : null;
     const back = `${this.config.appOrigin}/settings/subscription`;
     const res = await gateway.createCheckout({
       userId: user.id,
       email: user.email,
       customerId: account?.customerId ?? null,
-      plan,
-      trial: offerTrial ? { days: this.config.trialDays, priceMinor: this.config.trialPriceMinor } : null,
+      plan: { key: plan.key, priceId },
+      trial: offerTrial ? { days: this.config.trialDays, priceId: trialPriceId } : null,
       locale,
       successUrl: `${back}?checkout={CHECKOUT_SESSION_ID}`,
       cancelUrl: back,

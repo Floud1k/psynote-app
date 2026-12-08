@@ -1089,5 +1089,8 @@
   "Помесячно": "Miesięcznie",
   "На год": "Rocznie",
   "На {{v0}}": "Na {{v0}}",
-  "Цена без НДС": "Cena netto"
+  "Цена без НДС": "Cena netto",
+  "Цены без НДС. Каждый тариф — продукт и цена в Stripe: они создаются и обновляются автоматически при сохранении. Отключённые тарифы не видны пользователям.": "Ceny netto (bez VAT). Każdy plan to produkt i cena w Stripe — tworzone i aktualizowane automatycznie przy zapisie. Wyłączone plany nie są widoczne dla użytkowników.",
+  "Тарифы синхронизированы со Stripe": "Plany zsynchronizowane ze Stripe",
+  "Синхронизировать со Stripe": "Synchronizuj ze Stripe"
 }

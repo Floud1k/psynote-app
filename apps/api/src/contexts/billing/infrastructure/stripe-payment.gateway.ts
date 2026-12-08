@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import Stripe from 'stripe';
 import { DomainError } from '../../../shared-kernel/domain/domain-error.js';
 import type {
+  CatalogPlan,
   CheckoutInput,
   CompletedCheckout,
   PaymentEvent,
@@ -29,55 +30,112 @@ export class StripePaymentGateway implements PaymentGateway {
     this.stripe = new Stripe(secretKey, { maxNetworkRetries: 2, appInfo: { name: 'PsyNote' } });
   }
 
+  async syncPlan(plan: CatalogPlan): Promise<{ productId: string; priceId: string }> {
+    const productId = `psynote_plan_${plan.key}`;
+    await this.ensureProduct(productId, `PsyNote — ${plan.title}`, plan.active, { planKey: plan.key });
+    const recurring: Stripe.PriceCreateParams.Recurring =
+      plan.months % 12 === 0
+        ? { interval: 'year', interval_count: plan.months / 12 }
+        : { interval: 'month', interval_count: plan.months };
+    const priceId = await this.ensurePrice(productId, productId, {
+      unit_amount: plan.priceMinor,
+      currency: plan.currency.toLowerCase(),
+      recurring,
+    });
+    return { productId, priceId };
+  }
+
+  async syncTrial(input: { days: number; priceMinor: number; currency: string }): Promise<{ priceId: string }> {
+    const productId = 'psynote_trial';
+    await this.ensureProduct(productId, `PsyNote — trial, ${input.days} days`, true, { kind: 'trial' });
+    const priceId = await this.ensurePrice(productId, productId, {
+      unit_amount: input.priceMinor,
+      currency: input.currency.toLowerCase(),
+    });
+    return { priceId };
+  }
+
+  /** Product with a fixed id: found again after a database reset, never duplicated. */
+  private async ensureProduct(id: string, name: string, active: boolean, metadata: Record<string, string>): Promise<void> {
+    await this.call('product.sync', async () => {
+      let product: Stripe.Product | null = null;
+      try {
+        product = await this.stripe.products.retrieve(id);
+      } catch (e) {
+        if (!(e instanceof Stripe.errors.StripeError) || e.statusCode !== 404) throw e;
+      }
+      if (!product) await this.stripe.products.create({ id, name, active, metadata });
+      else if (product.name !== name || product.active !== active)
+        await this.stripe.products.update(id, { name, active });
+    });
+  }
+
+  /**
+   * The active Price under a stable lookup key. Prices are immutable: when the amount or period
+   * changed, a new Price takes over the key and the old one is archived (existing subscribers stay
+   * on it until moved).
+   */
+  private async ensurePrice(
+    productId: string,
+    lookupKey: string,
+    want: { unit_amount: number; currency: string; recurring?: Stripe.PriceCreateParams.Recurring },
+  ): Promise<string> {
+    return this.call('price.sync', async () => {
+      const { data } = await this.stripe.prices.list({ lookup_keys: [lookupKey], active: true, limit: 1 });
+      const current = data[0];
+      const same =
+        current &&
+        current.product === productId &&
+        current.unit_amount === want.unit_amount &&
+        current.currency === want.currency &&
+        current.tax_behavior === 'exclusive' &&
+        (current.recurring?.interval ?? null) === (want.recurring?.interval ?? null) &&
+        (current.recurring?.interval_count ?? null) === (want.recurring?.interval_count ?? null);
+      if (current && same) return current.id;
+      const created = await this.stripe.prices.create({
+        product: productId,
+        unit_amount: want.unit_amount,
+        currency: want.currency,
+        tax_behavior: 'exclusive',
+        lookup_key: lookupKey,
+        transfer_lookup_key: true,
+        ...(want.recurring ? { recurring: want.recurring } : {}),
+      });
+      await this.stripe.products.update(productId, { default_price: created.id });
+      if (current) await this.stripe.prices.update(current.id, { active: false });
+      return created.id;
+    });
+  }
+
   async createCheckout(input: CheckoutInput): Promise<{ url: string }> {
     const { plan, trial } = input;
-    const currency = plan.currency.toLowerCase();
-    const taxBehavior = 'exclusive' as const;
-    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [
-      {
-        quantity: 1,
-        price_data: {
-          currency,
-          unit_amount: plan.priceMinor,
-          tax_behavior: taxBehavior,
-          recurring: plan.months % 12 === 0 ? { interval: 'year', interval_count: plan.months / 12 } : { interval: 'month', interval_count: plan.months },
-          product_data: { name: `PsyNote — ${plan.title}` },
-        },
-      },
-    ];
-    if (trial && trial.priceMinor > 0)
-      // One-time price on the first invoice: charged right away, while the subscription is trialing.
-      lineItems.push({
-        quantity: 1,
-        price_data: {
-          currency,
-          unit_amount: trial.priceMinor,
-          tax_behavior: taxBehavior,
-          product_data: { name: `PsyNote — trial, ${trial.days} days` },
-        },
-      });
+    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [{ price: plan.priceId, quantity: 1 }];
+    // One-time price on the first invoice: charged right away, while the subscription is trialing.
+    if (trial?.priceId) lineItems.push({ price: trial.priceId, quantity: 1 });
 
-    const session = await this.call('checkout', () => this.stripe.checkout.sessions.create({
-      mode: 'subscription',
-      line_items: lineItems,
-      client_reference_id: input.userId,
-      ...(input.customerId
-        ? { customer: input.customerId, customer_update: { address: 'auto', name: 'auto' } }
-        : { customer_email: input.email }),
-      subscription_data: {
+    const session = await this.call('checkout', () =>
+      this.stripe.checkout.sessions.create({
+        mode: 'subscription',
+        line_items: lineItems,
+        client_reference_id: input.userId,
+        ...(input.customerId
+          ? { customer: input.customerId, customer_update: { address: 'auto', name: 'auto' } }
+          : { customer_email: input.email }),
+        subscription_data: {
+          metadata: { userId: input.userId, planKey: plan.key },
+          ...(trial ? { trial_period_days: trial.days } : {}),
+        },
         metadata: { userId: input.userId, planKey: plan.key },
-        ...(trial ? { trial_period_days: trial.days } : {}),
-      },
-      metadata: { userId: input.userId, planKey: plan.key },
-      automatic_tax: { enabled: this.automaticTax },
-      // VAT needs the buyer's country; businesses can enter a VAT id (reverse charge).
-      billing_address_collection: this.automaticTax ? 'required' : 'auto',
-      tax_id_collection: { enabled: this.automaticTax },
-      allow_promotion_codes: true,
-      locale: (CHECKOUT_LOCALES.has(input.locale) ? input.locale : 'auto') as Stripe.Checkout.SessionCreateParams.Locale,
-      success_url: input.successUrl,
-      cancel_url: input.cancelUrl,
-    }));
+        automatic_tax: { enabled: this.automaticTax },
+        // VAT needs the buyer's country; businesses can enter a VAT id (reverse charge).
+        billing_address_collection: this.automaticTax ? 'required' : 'auto',
+        tax_id_collection: { enabled: this.automaticTax },
+        allow_promotion_codes: true,
+        locale: (CHECKOUT_LOCALES.has(input.locale) ? input.locale : 'auto') as Stripe.Checkout.SessionCreateParams.Locale,
+        success_url: input.successUrl,
+        cancel_url: input.cancelUrl,
+      }),
+    );
     if (!session.url) throw new DomainError('PAYMENT_PROVIDER_ERROR', 'Не удалось открыть страницу оплаты');
     return { url: session.url };
   }
