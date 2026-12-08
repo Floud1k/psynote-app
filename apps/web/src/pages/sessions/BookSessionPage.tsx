@@ -1,0 +1,211 @@
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import { Repeat } from 'lucide-react';
+import { PAYMENT_METHOD_LABEL, SESSION_MODE_LABEL, type PaymentMethod, type SessionMode } from '@psynote/contracts';
+import { useAvailability, useBookSession, useClients, useServices, useWorkSettings } from '@/entities/practice/api';
+import { useSettings } from '@/entities/settings/api';
+import { PageHeader } from '@/shared/data-ui/PageHeader';
+import { errorMessage, toApiError } from '@/shared/api/errors';
+import { localToday, relativeDay } from '@/shared/lib/dates';
+import { moneyInput } from '@/shared/lib/money';
+import { Button, FormField, Input, Notice, Select, ToggleChip, cn, toast } from '@/shared/ui';
+import { LabeledSwitch, Page, Section } from '@/shared/ui-ext';
+import { buildBooking, DURATIONS, slotIsTaken, type BookingForm } from './booking';
+
+export default function BookSessionPage(): ReactNode {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { data: clients } = useClients({ status: 'active' });
+  const { data: services } = useServices();
+  const { data: work } = useWorkSettings();
+  const { data: settings } = useSettings();
+  const book = useBookSession();
+  const today = localToday();
+
+  const [f, setF] = useState<BookingForm>(() => ({
+    clientId: params.get('clientId'),
+    newClientName: '',
+    date: params.get('date') ?? today,
+    time: params.get('time') ?? '',
+    durationMin: 50,
+    price: '',
+    paymentMethod: 'cash',
+    serviceName: '',
+    mode: 'online',
+    repeatWeekly: false,
+  }));
+  const [error, setError] = useState<{ field: string; message: string } | null>(null);
+  const set = <K extends keyof BookingForm>(k: K, v: BookingForm[K]) => setF((x) => ({ ...x, [k]: v }));
+
+  // Defaults once settings arrive.
+  useEffect(() => {
+    if (work) setF((x) => (x.durationMin === 50 && work.defaultDurationMin !== 50 ? { ...x, durationMin: work.defaultDurationMin } : x));
+  }, [work]);
+  useEffect(() => {
+    if (settings) setF((x) => (x.price ? x : { ...x, price: moneyInput(settings.defaultPriceMinor) }));
+  }, [settings]);
+  const client = clients?.find((c) => c.id === f.clientId);
+  useEffect(() => {
+    if (client) setF((x) => ({ ...x, mode: client.mode }));
+  }, [client]);
+
+  const { data: av } = useAvailability({ date: f.date, durationMin: f.durationMin }, /^\d{4}-\d{2}-\d{2}$/.test(f.date));
+  const durations = useMemo(() => [...new Set([...DURATIONS, f.durationMin])].sort((a, b) => a - b), [f.durationMin]);
+
+  const pickService = (name: string) => {
+    const s = services?.find((x) => x.name.toLowerCase() === name.trim().toLowerCase());
+    setF((x) => ({ ...x, serviceName: name, ...(s?.priceMinor != null ? { price: moneyInput(s.priceMinor) } : {}) }));
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const r = buildBooking(f);
+    if (!r.ok) return setError({ field: r.field, message: r.message });
+    setError(null);
+    book.mutate(r.body, {
+      onSuccess: (s) => {
+        toast.success(`Записано: ${s.clientName}, ${relativeDay(s.date, today)} в ${s.time}`);
+        navigate(`/sessions/${s.id}`, { replace: true });
+      },
+      onError: (x) => {
+        const err = toApiError(x);
+        setError({ field: err.code === 'SLOT_TAKEN' ? 'time' : 'form', message: errorMessage(x) });
+      },
+    });
+  };
+
+  const clientOptions = (clients ?? []).map((c) => ({ value: c.id, label: c.name }));
+  const timeTaken = f.time ? slotIsTaken(av, f.time) : false;
+
+  return (
+    <Page>
+      <PageHeader title="Новая запись" back={{ to: '/today', label: 'Сегодня' }} />
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <Section title="Кто">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <FormField label="Клиент" error={error?.field === 'clientId' ? error.message : undefined}>
+              {(p) => (
+                <Select
+                  {...p}
+                  title="Клиент"
+                  placeholder="Выберите клиента"
+                  value={f.clientId ?? undefined}
+                  onValueChange={(v) => setF((x) => ({ ...x, clientId: v, newClientName: '' }))}
+                  options={clientOptions}
+                  search={{ placeholder: 'Имя', empty: 'Никого не нашли' }}
+                />
+              )}
+            </FormField>
+            <FormField label="…или новый клиент" hint="Карточка создастся автоматически">
+              {(p) => (
+                <Input
+                  {...p}
+                  value={f.newClientName}
+                  placeholder="Имя"
+                  onChange={(e) => setF((x) => ({ ...x, newClientName: e.target.value, clientId: e.target.value ? null : x.clientId }))}
+                />
+              )}
+            </FormField>
+          </div>
+        </Section>
+
+        <Section title="Когда">
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+            <FormField label="Дата" error={error?.field === 'date' ? error.message : undefined}>
+              {(p) => <Input {...p} type="date" value={f.date} onChange={(e) => set('date', e.target.value)} />}
+            </FormField>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-label font-medium">Длительность</span>
+              <div className="flex flex-wrap gap-1.5">
+                {durations.map((d) => (
+                  <ToggleChip key={d} on={f.durationMin === d} onClick={() => set('durationMin', d)}>
+                    {d} мин
+                  </ToggleChip>
+                ))}
+              </div>
+            </div>
+          </div>
+          {av?.dayOff ? <Notice surface="well">{av.dayOff} — запись всё равно возможна.</Notice> : null}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-label font-medium">Время</span>
+            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Время">
+              {av?.slots.map((s) => (
+                <button
+                  key={s.time}
+                  type="button"
+                  role="radio"
+                  aria-checked={f.time === s.time}
+                  disabled={s.taken}
+                  onClick={() => set('time', s.time)}
+                  className={cn(
+                    'text-control h-9 min-w-18 rounded-full px-3 font-semibold tabular-nums transition-colors',
+                    f.time === s.time ? 'bg-cta text-on-cta' : 'bg-paper-sunk hover:bg-glass-fill',
+                    s.taken && 'line-through opacity-40',
+                  )}
+                >
+                  {s.time}
+                </button>
+              ))}
+              <Input
+                type="time"
+                aria-label="Другое время"
+                value={f.time}
+                onChange={(e) => set('time', e.target.value)}
+                className="h-9 w-32"
+              />
+            </div>
+            {error?.field === 'time' ? <p className="text-destructive text-xs" role="alert">{error.message}</p> : null}
+            {timeTaken && error?.field !== 'time' ? <p className="text-warn text-xs">Это время пересекается с другой записью</p> : null}
+          </div>
+        </Section>
+
+        <Section title="Условия">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <FormField label="Услуга">
+              {(p) => (
+                <>
+                  <Input {...p} list="services-list" value={f.serviceName} onChange={(e) => pickService(e.target.value)} placeholder="Консультация" />
+                  <datalist id="services-list">
+                    {services?.filter((s) => !s.archived).map((s) => <option key={s.id} value={s.name} />)}
+                  </datalist>
+                </>
+              )}
+            </FormField>
+            <FormField label="Цена, BYN" error={error?.field === 'price' ? error.message : undefined}>
+              {(p) => <Input {...p} inputMode="decimal" value={f.price} onChange={(e) => set('price', e.target.value)} />}
+            </FormField>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-label font-medium">Оплата</span>
+              <div className="flex gap-1.5">
+                {(['cash', 'card'] as PaymentMethod[]).map((m) => (
+                  <ToggleChip key={m} on={f.paymentMethod === m} onClick={() => set('paymentMethod', m)}>
+                    {PAYMENT_METHOD_LABEL[m]}
+                  </ToggleChip>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex gap-1.5">
+              {(['online', 'offline'] as SessionMode[]).map((m) => (
+                <ToggleChip key={m} on={f.mode === m} onClick={() => set('mode', m)}>
+                  {SESSION_MODE_LABEL[m]}
+                </ToggleChip>
+              ))}
+            </div>
+            <span className="flex items-center gap-2">
+              <Repeat className="text-muted-foreground size-4" aria-hidden />
+              <LabeledSwitch label="Постоянный клиент (каждую неделю)" checked={f.repeatWeekly} onCheckedChange={(v) => set('repeatWeekly', v)} />
+            </span>
+          </div>
+        </Section>
+
+        {error?.field === 'form' ? <Notice tone="error">{error.message}</Notice> : null}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="ghost" onClick={() => navigate(-1)}>Отмена</Button>
+          <Button type="submit" size="lg" disabled={book.isPending}>Записать</Button>
+        </div>
+      </form>
+    </Page>
+  );
+}

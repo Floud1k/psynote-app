@@ -4,9 +4,9 @@ import { CONCEPTS, TECHNIQUES, createSearchEngine, defaultSearchConfig } from '.
 /* The legacy engine is plain JS; load it untyped. */
 const legacySearchPath = '../legacy-src/search.js';
 const legacyDataPath = '../legacy-src/data.js';
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 const legacy: any = await import(/* @vite-ignore */ legacySearchPath);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+ 
 const legacyData: any = await import(/* @vite-ignore */ legacyDataPath);
 
 const engine = createSearchEngine(defaultSearchConfig());

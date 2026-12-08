@@ -1,0 +1,132 @@
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { Plus, StickyNote, Trash2 } from 'lucide-react';
+import { useCalendar, useSessions } from '@/entities/practice/api';
+import { useDayNotes, useJournalMutations } from '@/entities/journal/api';
+import { PageHeader } from '@/shared/data-ui/PageHeader';
+import { localToday, relativeDay } from '@/shared/lib/dates';
+import { Button, EmptyState, Input, Notice, Skeleton, cn } from '@/shared/ui';
+import { ConfirmButton, MonthNav, Page, Section } from '@/shared/ui-ext';
+import { SessionRow } from '@/widgets/practice/session-status';
+import { monthGrid, WEEK_HEAD } from './grid';
+
+export default function CalendarPage(): ReactNode {
+  const today = localToday();
+  const [params, setParams] = useSearchParams();
+  const selected = params.get('date') ?? today;
+  const [month, setMonth] = useState(selected.slice(0, 7));
+  const { data: cal } = useCalendar(month);
+  const byDate = new Map(cal?.days.map((d) => [d.date, d]));
+
+  const select = (d: string) => setParams({ date: d }, { replace: true });
+
+  return (
+    <Page>
+      <PageHeader
+        title="Календарь"
+        actions={
+          <>
+            <MonthNav month={month} onChange={setMonth} />
+            <Button variant="ghost" size="sm" onClick={() => { setMonth(today.slice(0, 7)); select(today); }}>Сегодня</Button>
+          </>
+        }
+      />
+      <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+        <section className="bg-paper rounded-card shadow-paper p-3 sm:p-4" aria-label="Месяц">
+          <div className="text-caption text-muted-foreground mb-2 grid grid-cols-7 text-center font-semibold">
+            {WEEK_HEAD.map((d) => <span key={d}>{d}</span>)}
+          </div>
+          {!cal ? (
+            <Skeleton className="h-80" />
+          ) : (
+            <div className="grid gap-1">
+              {monthGrid(month).map((week, i) => (
+                <div key={i} className="grid grid-cols-7 gap-1">
+                  {week.map((d, j) => {
+                    if (!d) return <span key={j} />;
+                    const info = byDate.get(d);
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => select(d)}
+                        aria-pressed={d === selected}
+                        aria-label={`${relativeDay(d, today)}: ${info?.sessions ?? 0} записей`}
+                        className={cn(
+                          'rounded-well flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 transition-colors sm:aspect-[1.15]',
+                          d === selected ? 'bg-cta text-on-cta' : info?.dayOff ? 'bg-paper-sunk/60 text-muted-foreground' : 'bg-paper-sunk hover:bg-glass-fill',
+                          d === today && d !== selected && 'ring-cta ring-2',
+                        )}
+                      >
+                        <span className="text-item font-semibold tabular-nums">{+d.slice(8, 10)}</span>
+                        <span className="flex h-2 items-center gap-0.5">
+                          {info?.sessions ? <span className={cn('text-caption font-semibold', d === selected ? '' : 'text-cta')}>{info.sessions}</span> : null}
+                          {info?.hasNote ? <span className={cn('size-1.5 rounded-full', d === selected ? 'bg-on-cta' : 'bg-warn')} /> : null}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+        <DayPanel date={selected} today={today} dayOff={byDate.get(selected)?.dayOff ?? null} />
+      </div>
+    </Page>
+  );
+}
+
+function DayPanel({ date, today, dayOff }: { date: string; today: string; dayOff: string | null }): ReactNode {
+  const { data: sessions, isLoading } = useSessions({ from: date, to: date, includeCancelled: true });
+  const { data: notes } = useDayNotes(date.slice(0, 7));
+  const mut = useJournalMutations();
+  const [text, setText] = useState('');
+  const dayNotes = (notes ?? []).filter((n) => n.date === date);
+
+  const add = (e: FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    mut.addDayNote.mutate({ date, text }, { onSuccess: () => setText('') });
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Section
+        title={relativeDay(date, today)}
+        actions={
+          date >= today ? (
+            <Button size="sm" asChild>
+              <Link to={`/sessions/new?date=${date}`}>
+                <Plus className="size-4" /> Записать
+              </Link>
+            </Button>
+          ) : null
+        }
+      >
+        {dayOff ? <Notice surface="well">{dayOff}</Notice> : null}
+        {isLoading ? (
+          <Skeleton className="h-24" />
+        ) : sessions?.length ? (
+          <ul className="flex flex-col">{sessions.map((s) => <SessionRow key={s.id} s={s} />)}</ul>
+        ) : (
+          <EmptyState title="Записей нет" />
+        )}
+      </Section>
+      <Section title={<span className="flex items-center gap-2"><StickyNote className="size-4" /> Заметки дня</span>}>
+        {dayNotes.map((n) => (
+          <div key={n.id} className="bg-warn-wash rounded-well flex items-start gap-2 px-3 py-2">
+            <p className="text-body min-w-0 flex-1 whitespace-pre-line">{n.text}</p>
+            <ConfirmButton size="icon-sm" confirmLabel="Удалить?" onConfirm={() => mut.removeDayNote.mutate(n.id)}>
+              <Trash2 className="size-3.5" />
+            </ConfirmButton>
+          </div>
+        ))}
+        <form onSubmit={add} className="flex gap-2">
+          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Напоминание на этот день" aria-label="Заметка дня" />
+          <Button type="submit" variant="secondary" disabled={!text.trim()}>Добавить</Button>
+        </form>
+      </Section>
+    </div>
+  );
+}

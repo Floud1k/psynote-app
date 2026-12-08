@@ -16,11 +16,5 @@ export const APP_SCREENS: { path: string; title: string; crumbs?: string[] }[] =
   { path: '/settings/*', title: 'Настройки' },
 ];
 
-export const ADMIN_SCREENS: { path: string; title: string; crumbs?: string[] }[] = [
-  { path: '/admin/users', title: 'Пользователи', crumbs: ['Администрирование'] },
-  { path: '/admin/users/:id/*', title: 'Пользователь', crumbs: ['Администрирование', 'Пользователи'] },
-  { path: '/admin/plans', title: 'Тарифы', crumbs: ['Администрирование'] },
-  { path: '/admin/catalog/*', title: 'Каталог техник', crumbs: ['Администрирование'] },
-  { path: '/admin/stats', title: 'Статистика', crumbs: ['Администрирование'] },
-  { path: '/admin/audit', title: 'Аудит', crumbs: ['Администрирование'] },
-];
+/** Admin screens are real pages now (pages/admin/routes.tsx); nothing left as a placeholder. */
+export const ADMIN_SCREENS: { path: string; title: string; crumbs?: string[] }[] = [];

@@ -4,7 +4,9 @@ import { RedirectIfAuthed, RequireAdmin, RequireAuth } from '@/shared/auth/guard
 import { Skeleton } from '@/shared/ui';
 import { AppLayout } from '@/widgets/app-layout/AppLayout';
 import { NotFoundPage } from '@/pages/errors/NotFoundPage';
+import { adminRoutes } from '@/pages/admin/routes';
 import { ADMIN_SCREENS, APP_SCREENS } from './routes';
+import { APP_ROUTES } from './app-routes';
 
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
@@ -33,8 +35,8 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { index: true, element: <Navigate to="/today" replace /> },
-          ...screens(APP_SCREENS),
-          { element: <RequireAdmin />, children: [{ path: '/admin', element: <Navigate to="/admin/users" replace /> }, ...screens(ADMIN_SCREENS)] },
+          ...APP_ROUTES,
+          { element: <RequireAdmin />, children: [{ path: '/admin', element: <Navigate to="/admin/users" replace /> }, ...adminRoutes, ...screens(ADMIN_SCREENS)] },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
