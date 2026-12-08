@@ -103,21 +103,31 @@ pnpm dev                           # API на :3000 и веб на :5173 (про
 
 ## Деплой на Railway
 
-1. Создайте проект и добавьте плагин **PostgreSQL**.
-2. Добавьте сервис из этого репозитория, ветка `production`. Сборка идёт по `Dockerfile`, healthcheck — `/api/health` (см. `railway.json`).
-3. Переменные сервиса:
+Деплой идёт **из GitHub Actions** при пуше в ветку `production`. Job `deploy` (см. `.github/workflows/ci.yml`) запускается только после зелёных тестов и смоук-теста образа. Он выполняет `railway up --ci`: Railway собирает `Dockerfile`, а job ждёт результата и падает, если сборка или healthcheck `/api/health` не прошли.
+
+1. В Railway создайте проект, добавьте плагин **PostgreSQL** и пустой сервис (например, `psynote`). **Не подключайте** к сервису GitHub-репозиторий: иначе Railway будет деплоить сам, и каждый пуш задеплоится дважды.
+2. В проекте Railway откройте **Settings → Tokens** и создайте **Project Token** для окружения `production`.
+3. В GitHub откройте **Settings → Secrets and variables → Actions** и добавьте:
+
+   | Где | Имя | Значение |
+   |---|---|---|
+   | Secret | `RAILWAY_TOKEN` | токен из шага 2 |
+   | Variable | `RAILWAY_SERVICE` | имя сервиса в Railway (по умолчанию `psynote`) |
+   | Variable | `APP_URL` | публичный URL, например `https://psynote.up.railway.app`, для проверки после деплоя |
+
+   В **Settings → Environments** можно создать окружение `production` с ручным подтверждением (required reviewers): job деплоя использует это окружение.
+4. Переменные сервиса в Railway:
 
    | Переменная | Значение |
    |---|---|
    | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (или `DATABASE_PRIVATE_URL`) |
    | `JWT_ACCESS_SECRET` | случайная строка ≥ 32 символов |
    | `ENCRYPTION_KEY` | `openssl rand -base64 32` — **сохраните в надёжном месте** |
-   | `APP_ORIGIN` | публичный URL сервиса, например `https://psynote.up.railway.app` |
+   | `APP_ORIGIN` | публичный URL сервиса (тот же, что `APP_URL`) |
    | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | первый администратор |
    | `COOKIE_SECURE` | `true` (по умолчанию) |
 
-   Остальные переменные описаны в `.env.example`.
-4. Включите в Railway **Wait for CI**, чтобы деплой шёл только после зелёного GitHub Actions.
+   Остальные переменные описаны в `.env.example`. Healthcheck `/api/health` настроен в `railway.json`.
 
 **Резервные копии БД — 30 дней.** Так написано в политике конфиденциальности: удалённые данные пропадают из копий не позже чем через 30 дней. В Railway откройте сервис Postgres → **Backups**, включите ежедневные копии и задайте срок хранения 30 дней (или настройте внешнее хранилище с таким же сроком). Если срок изменится, обновите политику.
 

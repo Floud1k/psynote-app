@@ -68,3 +68,44 @@ jobs:
             -d '{"email":"admin@ci.test","password":"ci-admin-pass-1"}' | grep accessToken
       - if: failure()
         run: docker logs app || true
+
+  # Production deploy: only from the `production` branch, only after tests and the image
+  # smoke test pass. Railway builds the Dockerfile; `railway up --ci` waits for the
+  # deployment and fails the job if the build or the healthcheck fails.
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/production'
+    needs: [test, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    concurrency:
+      group: railway-production
+      cancel-in-progress: false
+    env:
+      # Project token (Railway → project → Settings → Tokens), scoped to the production environment.
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE || 'psynote' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check configuration
+        run: |
+          if [ -z "$RAILWAY_TOKEN" ]; then
+            echo "::error::Secret RAILWAY_TOKEN is not set (Settings → Secrets and variables → Actions)"; exit 1
+          fi
+      - name: Deploy to Railway
+        run: npx -y @railway/cli@latest up --ci --service "$RAILWAY_SERVICE" --message "production ${GITHUB_SHA::7}"
+      - name: Smoke check the live service
+        if: vars.APP_URL != ''
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "${{ vars.APP_URL }}/api/health" | tee /tmp/health.json | grep -q '"status":"ok"'; then
+              cat /tmp/health.json; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::${{ vars.APP_URL }}/api/health did not report ok"; exit 1
