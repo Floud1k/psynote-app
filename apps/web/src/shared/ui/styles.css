@@ -1,0 +1,392 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+
+/*
+ * Design tokens.
+ *
+ * This is the file to edit when a new product needs its own look: every
+ * component below reads these variables and nothing hard-codes a colour. A
+ * rebrand is this block, not a pass through the component library.
+ *
+ * The generic roles the component library reads (`primary`, `muted`, `border`)
+ * point at Appgroo Glass below rather than carrying values of their own, so
+ * there is one palette and the dark theme only redefines it.
+ */
+@theme {
+  --color-background: var(--color-field);
+  --color-foreground: var(--color-ink);
+
+  --color-card: var(--color-paper);
+  --color-card-foreground: var(--color-ink);
+
+  --color-primary: var(--color-cta);
+  --color-primary-foreground: var(--color-on-cta);
+
+  --color-secondary: var(--color-paper-sunk);
+  --color-secondary-foreground: var(--color-ink);
+
+  --color-muted: var(--color-paper-sunk);
+  --color-muted-foreground: #5f6774;
+
+  --color-accent: var(--color-paper-sunk);
+  --color-accent-foreground: var(--color-ink);
+
+  --color-destructive: var(--color-bad);
+  --color-destructive-foreground: #ffffff;
+
+  --color-success: var(--color-good);
+  --color-warning: var(--color-warn);
+
+  --color-border: var(--color-line);
+  --color-input: var(--color-line);
+  --color-ring: var(--color-focus);
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+}
+
+/*
+ * Appgroo Glass — the product's design system. Names follow its tokens one to
+ * one (`paper-sunk` → `bg-paper-sunk`), so a value read off a mockup is found
+ * here without translation. Hex rather than oklch: these are copied from the
+ * design system, and converting them would make every comparison with it a
+ * calculation.
+ *
+ * Paper is the content layer and never blurred; glass floats over it. The
+ * Light values are here, Dark ones under `.dark`.
+ */
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-field: #edf0f4;
+  --color-paper: #ffffff;
+  --color-paper-sunk: #f5f6f8;
+  --color-line: #14203814;
+  --color-ink: #14161b;
+  /* The scroll thumb: ink, faint at rest and firmer under the pointer. */
+  --color-scrollbar: #14161b33;
+  --color-scrollbar-hover: #14161b66;
+  --color-glass: #ffffff8f;
+  --color-glass-thick: #ffffffbd;
+  --color-glass-fill: #1420380f;
+  --color-scrim: #edf0f48c;
+  /* Behind a dialog. */
+  --color-overlay: #11162152;
+  --color-cta: #3b5bdb;
+  --color-on-cta: #ffffff;
+  --color-good: #187a4b;
+  --color-good-wash: #187a4b1a;
+  --color-bad: #c9372f;
+  --color-bad-wash: #c9372f1a;
+  --color-warn: #925c0e;
+  --color-warn-wash: #925c0e1c;
+  --color-focus: #3b5bdb;
+  --color-screen: #17181f;
+  --color-on-screen: #f3f4f6;
+  /* A dark well that holds media; the same in both themes. */
+  --color-media-scrim: #0000006b;
+  --color-on-media: #ffffff;
+  --color-on-media-soft: #ffffff2e;
+
+  /* Spy: "Winner" and the green figures beside it. */
+  --color-win: #15803d;
+  --color-win-wash: #dcfce7;
+
+  /* The account button: an ink coin with a light ring. */
+  --color-account: #1f2430;
+  --color-account-ring: #7cb8f7;
+
+  /* The "Connect the bot" banner. */
+  --color-bot-from: #5b3fd9;
+  --color-bot-via: #3b5bdb;
+  --color-bot-to: #1098d6;
+  --color-bot-ink: #2f45c4;
+  --color-bot-soft: #ffffffd1;
+
+  /* Topic and product colours. Stored by name in the database, mapped here. */
+  --color-topic-violet: #6d5bd0;
+  --color-topic-magenta: #c2397a;
+  --color-topic-teal: #0e9f8e;
+  --color-topic-orange: #e8590c;
+  --color-topic-blue: #1c7ed6;
+  --color-topic-green: #2f9e44;
+  --color-topic-ink: #14161b;
+
+  /*
+   * Tailwind writes a shadow's value into its utility rather than reading the
+   * variable, so a theme that overrides --shadow-* changes nothing. The two
+   * that differ in the dark read a plain variable the theme does switch.
+   */
+  --shadow-paper: var(--elevation-paper);
+  --shadow-pill: 0 1px 2px #0f172a0d, 0 6px 18px #0f172a0f;
+  --shadow-pop: 0 16px 40px #1420382e;
+  --shadow-seg: 0 1px 3px #1420381f;
+  --shadow-cta: inset 0 1px 0 #ffffff59, 0 6px 16px #3b5bdb52;
+  --shadow-send: 0 8px 20px #3b5bdb59;
+  --shadow-banner: 0 14px 34px #3b5bdb47;
+  --shadow-lift: 0 6px 18px #0000002e;
+  --shadow-tile: 0 4px 12px #14203814;
+  --shadow-account:
+    0 0 0 2px var(--color-paper), 0 0 0 4px var(--color-account-ring), 0 1px 1px #1420380a,
+    0 6px 20px #1420380d;
+  --shadow-ring-paper: 0 0 0 2px var(--color-paper);
+  --shadow-ring-line: inset 0 0 0 1px var(--color-line);
+  --shadow-ring-cta: 0 0 0 2.5px var(--color-cta);
+  /* An open accordion row: a hint of the accent round it, lifted a little. */
+  --shadow-ring-cta-soft:
+    0 0 0 1px color-mix(in oklab, var(--color-cta) 30%, var(--color-line)), 0 8px 24px #0f172a0f;
+  --shadow-focus-cta: 0 0 0 2px #3b5bdb8c, 0 12px 30px #14203814;
+  --shadow-dialog: 0 30px 80px #14203847;
+  --shadow-glass: var(--elevation-glass);
+
+  --radius-tile: 10px;
+  --radius-field: 12px;
+  --radius-well: 14px;
+  --radius-pop: 16px;
+  --radius-card: 18px;
+  --radius-menu: 20px;
+  --radius-block: 22px;
+  --radius-sheet: 24px;
+  --radius-glass: 26px;
+
+  --text-tag: 10.5px;
+  --text-tag--line-height: 1;
+  --text-caption: 11.5px;
+  --text-caption--line-height: 14px;
+  --text-label: 12.5px;
+  --text-label--line-height: 16px;
+  --text-meta: 13px;
+  --text-meta--line-height: 18px;
+  --text-control: 13.5px;
+  --text-control--line-height: 18px;
+  --text-body: 14px;
+  --text-body--line-height: 21px;
+  --text-item: 14.5px;
+  --text-item--line-height: 20px;
+  --text-title: 15px;
+  --text-title--line-height: 21px;
+  --text-lead: 17px;
+  --text-lead--line-height: 26px;
+  --text-section: 18px;
+  --text-section--line-height: 24px;
+  --text-hero: 36px;
+  --text-hero--line-height: 42px;
+
+  /* What a switch reveals: in from a little below, so the change reads as one. */
+  --animate-fade-in: fade-in 220ms ease-out;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  --animate-sheet-in: sheet-in 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/*
+ * Dark theme. Defined as an explicit class rather than only a media query so
+ * that a user's choice can override the operating system's — a preference
+ * toggle that the OS can veto is not a preference.
+ */
+@layer base {
+  :root {
+    --elevation-paper: 0 1px 1px #1420380a, 0 6px 20px #1420380d;
+    --elevation-glass:
+      inset 0 1px 0 #fffffff2, inset 0 0 0 1px #ffffffb3, inset 0 -1px 0 #14203812,
+      0 10px 30px #14203824, 0 1px 2px #14203814;
+  }
+
+  .dark {
+    --color-muted-foreground: #9aa2ae;
+    --color-destructive-foreground: #0b1020;
+
+    --color-field: #0b0d11;
+    --color-paper: #16191f;
+    --color-paper-sunk: #1d2128;
+    --color-line: #ffffff14;
+    --color-ink: #eceef2;
+    --color-scrollbar: #eceef233;
+    --color-scrollbar-hover: #eceef266;
+    --color-glass: #20242c8c;
+    --color-glass-thick: #1c2028c7;
+    --color-glass-fill: #ffffff12;
+    --color-scrim: #0b0d1199;
+    --color-cta: #7b95ff;
+    --color-on-cta: #0b1020;
+    --color-good: #3dd68c;
+    --color-good-wash: #3dd68c24;
+    --color-bad: #ff7a6e;
+    --color-bad-wash: #ff7a6e24;
+    --color-warn: #f2b23a;
+    --color-warn-wash: #f2b23a24;
+    --color-focus: #8fa6ff;
+    --color-screen: #1c1f27;
+    --color-win: #3dd68c;
+    --color-win-wash: #3dd68c24;
+    --color-account: #2a3040;
+    --color-topic-ink: #3a3f4b;
+    --elevation-paper: 0 8px 24px #00000059;
+    /* No inner rim in the dark: on a dark field it reads as a white outline round
+       every panel, where in the light it is only the glass catching light. */
+    --elevation-glass: 0 10px 30px #00000066;
+  }
+
+  * {
+    border-color: var(--color-border);
+  }
+
+  /*
+   * Every scrollbar the browser still draws — the page, a dialog, a table, a
+   * textarea — in the kit's colours instead of the platform's grey. Boxes the
+   * app scrolls on purpose use <ScrollArea>, which hides the native bar and
+   * draws its own; this is the floor for everything else.
+   */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+    background-color: var(--color-scrollbar);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-scrollbar-hover);
+  }
+
+  /*
+   * The room for the page's scrollbar is kept whether it scrolls or not: a
+   * topic fits the window and the home does not, and a bar appearing on the
+   * way back pushed the whole page sideways by its width.
+   */
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /*
+   * Show a focus ring for keyboard navigation but not for mouse clicks.
+   * Removing it entirely is the single most common accessibility regression in
+   * a design pass, so it is set here once, correctly.
+   */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+@utility max-h-dialog {
+  max-height: calc(100dvh - 4rem);
+}
+
+/* A bottom sheet leaves the top of the screen showing, so it reads as on top of the page. */
+@utility max-h-sheet {
+  max-height: 92dvh;
+}
+
+/* The bottom of a sheet sits on the iPhone's home indicator; leave it room. */
+@utility pb-safe {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+
+/*
+ * Moving between the product home and a topic: the old page dissolves into
+ * the new rather than being redrawn in place. Links opt in with React
+ * Router's `viewTransition`; a browser without view transitions just goes.
+ */
+::view-transition-old(root) {
+  animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both page-out;
+}
+::view-transition-new(root) {
+  animation: 480ms cubic-bezier(0.22, 1, 0.36, 1) both page-in;
+}
+/* What morphs between the two — a topic's mark, the agent panel — moves on the same curve. */
+::view-transition-group(*) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+/*
+ * A row that scrolls sideways fades out at an edge with more past it, rather
+ * than cutting a card in half there. `useScrollEdges` marks which edges have
+ * more; registered properties are what let the fade ease in and out.
+ */
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@utility scroll-fade-x {
+  --fade-start: 0px;
+  --fade-end: 0px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade-start),
+    black calc(100% - var(--fade-end)),
+    transparent
+  );
+  transition:
+    --fade-start 200ms ease-out,
+    --fade-end 200ms ease-out;
+  &[data-more-start] {
+    --fade-start: 4rem;
+  }
+  &[data-more-end] {
+    --fade-end: 4rem;
+  }
+}
+
+/* A row that scrolls sideways on a phone has no room for a scrollbar under it. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

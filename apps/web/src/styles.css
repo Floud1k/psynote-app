@@ -1,0 +1,493 @@
+/* Дизайн-система Appgroo Glass (shared/ui, перенесена из CRM) — токены, шрифты, базовые стили PsyNote. */
+@import './shared/ui/styles.css';
+
+/* Тема — классом `.dark` на <html> (src/shared/theme/theme.ts), а не только медиазапросом ОС. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  /* Нативные контролы (скроллбары, календарь input[type=date], autofill) — тоже тёмные. */
+  .dark {
+    color-scheme: dark;
+  }
+}
+
+/*
+ * Фон цветом из справочника (shared/lib/tint.ts → tintColor).
+ * Светлая тема: цвет как в старом интерфейсе (--tint-light: 100%).
+ * Тёмная: тот же оттенок, но тёмный и насыщенный — oklch(L, min(C·boost, C-max), h). Цвета статусов
+ * в БД — пастель Bootstrap с хромой ~0.02–0.04, поэтому хрому умножаем; серый (#d9d9d9) остаётся серым.
+ * --row-tint / --row-tint-scale — запасной путь для браузеров без relative color syntax.
+ */
+:root {
+  --tint-light: 100%;
+  --tint-dark-l: 0.36;
+  --tint-dark-boost: 4;
+  --tint-dark-c-max: 0.11;
+  --row-tint: 100%;
+  --row-tint-scale: 1;
+}
+.dark {
+  --tint-light: 0%;
+  --row-tint: 26%;
+  --row-tint-scale: 1.3;
+}
+
+/*
+ * Смысловые акценты CRM поверх палитры кита (кит не трогаем — только переопределяем его переменные).
+ *  - info: голубой, как label-info / bg-info старого интерфейса (у кита такого тона нет).
+ *  - в тёмной теме подложки good/bad/warn/win у кита 14% — на тёмной бумаге строки статистики,
+ *    истории и бейджи почти не отличаются от обычных; поднимаем до ~24%.
+ *  - topic-* у кита без тёмных значений: те же оттенки, светлее.
+ */
+@theme {
+  --color-info: #1f6fa8;
+  --color-info-wash: #1f6fa81f;
+}
+.dark {
+  --color-info: #5cb8ff;
+  --color-info-wash: #5cb8ff3d;
+  --color-good-wash: #3dd68c3d;
+  --color-bad-wash: #ff7a6e3d;
+  --color-warn-wash: #f2b23a3d;
+  --color-win-wash: #3dd68c3d;
+  --color-topic-violet: #9d8cff;
+  --color-topic-magenta: #f06aa8;
+  --color-topic-teal: #2fd1bd;
+  --color-topic-orange: #ff8a4c;
+  --color-topic-blue: #5cb8ff;
+  --color-topic-green: #5cd476;
+}
+
+/*
+ * Моноширинный шрифт кодов в таблицах (артикул, ключ, алиас): Geist Mono в кит не входит,
+ * поэтому системный моно с близкими пропорциями (SF Mono / Cascadia / Roboto Mono), а не Courier.
+ */
+@theme {
+  --font-code:
+    'Geist Mono', ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', 'Roboto Mono', 'JetBrains Mono', Menlo,
+    Consolas, 'Liberation Mono', monospace;
+}
+
+/*
+ * Шапка модалки закреплена сверху (shared/crm-ui/Dialog.tsx): прокручивается тело [data-dialog-body],
+ * шапка — DialogHeader или DialogTitle первым элементом, в том числе внутри <form>.
+ * Отрицательные поля растягивают фон шапки на отступы тела, чтобы под ней не просвечивал текст.
+ */
+@layer components {
+  :is([data-dialog-body], [data-dialog-body] > form) > :is([data-dialog-header], h2:first-child) {
+    position: sticky;
+    top: -1.5rem;
+    z-index: 5;
+    margin: -1.5rem -1.5rem 0.75rem;
+    padding: 1.5rem 3.5rem 0.75rem 1.5rem;
+    background: var(--color-paper);
+    border-bottom: 1px solid transparent;
+  }
+  [data-dialog-body][data-scrolled] > :is([data-dialog-header], h2:first-child),
+  [data-dialog-body][data-scrolled] > form > :is([data-dialog-header], h2:first-child) {
+    border-bottom-color: var(--color-line);
+  }
+  /*
+   * Навигация окна (DialogNav: вкладки, переключатели) — закреплена сразу под шапкой. Высоту шапки
+   * меряет DialogContent (--dialog-header-h); −1.5rem — та же поправка на отступ тела, что у шапки.
+   * Разделитель — у навигации, поэтому у шапки над ней его нет.
+   */
+  [data-dialog-body] [data-dialog-nav] {
+    position: sticky;
+    top: calc(var(--dialog-header-h, 1.5rem) - 1.5rem);
+    z-index: 4;
+    margin: 0 -1.5rem 0.75rem;
+    padding: 0.25rem 1.5rem 0.5rem;
+    background: var(--color-paper);
+    border-bottom: 1px solid var(--color-line);
+  }
+  [data-dialog-body]:has([data-dialog-nav]) :is([data-dialog-header], h2:first-child) {
+    border-bottom-color: transparent;
+    margin-bottom: 0;
+  }
+}
+
+/* Крестик кита — после прокручиваемого тела: поверх закреплённой шапки. */
+[role='dialog'] > [data-dialog-body] ~ button {
+  z-index: 10;
+}
+
+/*
+ * Движение и загрузка (shared/crm-ui/Loading.tsx) — одни токены на весь SPA.
+ *  - индикатор загрузки появляется только если ждём дольше --loading-delay (быстрый ответ — без мигания);
+ *  - пришедшие данные проявляются: прозрачность + сдвиг 4px вверх, --motion-base, ease-out;
+ *  - скелетоны мерцают бегущим бликом (не «пульсом») и тоже появляются с задержкой;
+ *  - prefers-reduced-motion: без сдвигов, бликов и проявлений, индикаторы статичны.
+ * Цвета — только токены кита (ink/paper/cta), поэтому работает в светлой и тёмной теме.
+ */
+:root {
+  --motion-fast: 140ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Синхронно с LOADING_DELAY / LOADING_MIN в shared/crm-ui/Loading.tsx. */
+  --loading-delay: 160ms;
+  --skeleton-base: color-mix(in oklab, var(--color-ink) 5%, transparent);
+  --skeleton-shine: color-mix(in oklab, var(--color-ink) 9%, transparent);
+}
+
+@theme {
+  --animate-reveal: crm-reveal var(--motion-base) var(--ease-out-soft) backwards;
+  --animate-appear: crm-appear var(--motion-base) var(--ease-out-soft) var(--loading-delay) backwards;
+}
+
+@keyframes crm-reveal {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes crm-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes crm-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
+    translate: 0 -2px;
+  }
+}
+@keyframes crm-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes crm-progress {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}
+
+/* Скелетон кита (Skeleton = .bg-muted.animate-pulse) и свои (.crm-skeleton): блик вместо пульса, с задержкой. */
+.animate-pulse.bg-muted,
+.crm-skeleton {
+  background-color: var(--skeleton-base);
+  background-image: linear-gradient(90deg, transparent 0%, var(--skeleton-shine) 50%, transparent 100%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation:
+    crm-shimmer 1.6s linear infinite,
+    crm-appear var(--motion-base) var(--ease-out-soft) var(--loading-delay) backwards;
+}
+
+/*
+ * Крупный скелетон-заглушка экрана (Skeleton кита с rounded-card: «h-96», «h-[40rem]») читается как карточка
+ * со строками, а не как серый прямоугольник: бумага кита + полосы-строки 38px (высота строки таблицы/поля)
+ * + еле заметный блик. Так выглядят все ~130 заглушек экранов без правки каждого экрана.
+ */
+.animate-pulse.bg-muted.rounded-card {
+  background-color: var(--color-paper);
+  box-shadow: var(--shadow-paper);
+  background-image:
+    linear-gradient(90deg, transparent 35%, color-mix(in oklab, var(--color-ink) 3%, transparent) 50%, transparent 65%),
+    linear-gradient(var(--skeleton-base), var(--skeleton-base)),
+    linear-gradient(to bottom, var(--skeleton-base) 0 10px, transparent 10px),
+    linear-gradient(to bottom, var(--skeleton-base) 0 10px, transparent 10px), linear-gradient(transparent, transparent);
+  background-size:
+    200% 100%,
+    10rem 14px,
+    min(62%, 40rem) 76px,
+    min(44%, 28rem) 76px;
+  background-position:
+    100% 0,
+    20px 22px,
+    20px 64px,
+    20px 102px;
+  background-repeat: no-repeat, no-repeat, repeat-y, repeat-y, no-repeat;
+  /* Полосы — только в padding-box (не залезают на нижний край), фон бумаги — по последнему слою, на всю карточку. */
+  border-bottom: 20px solid transparent;
+  background-clip: border-box, padding-box, padding-box, padding-box, border-box;
+  background-origin: border-box, padding-box, padding-box, padding-box, border-box;
+  animation:
+    crm-shimmer-card 1.6s linear infinite,
+    crm-appear var(--motion-base) var(--ease-out-soft) var(--loading-delay) backwards;
+}
+@keyframes crm-shimmer-card {
+  from {
+    background-position:
+      100% 0,
+      20px 22px,
+      20px 64px,
+      20px 102px;
+  }
+  to {
+    background-position:
+      -100% 0,
+      20px 22px,
+      20px 64px,
+      20px 102px;
+  }
+}
+
+/* Спиннер (Spinner кита, кнопки с loading): показывается, только если ждём дольше --loading-delay. */
+svg.animate-spin {
+  animation:
+    spin 1s linear infinite,
+    crm-appear var(--motion-base) var(--ease-out-soft) var(--loading-delay) backwards;
+}
+
+/*
+ * Пришедшее содержимое проявляется, а не «выскакивает»: карточки страницы (кит Card, рамка DataTable,
+ * FilterPanel) при вставке в DOM. Анимация срабатывает один раз — при появлении элемента.
+ */
+main :where(.bg-paper.rounded-card),
+.crm-reveal {
+  animation: var(--animate-reveal);
+}
+
+/* Всплывающие списки/меню (Radix popover/dropdown) раскрываются мягко, от триггера. */
+[data-radix-popper-content-wrapper] > [data-state='open'] {
+  transform-origin: var(
+    --radix-popover-content-transform-origin,
+    var(--radix-dropdown-menu-content-transform-origin, top)
+  );
+  animation: crm-pop-in var(--motion-fast) var(--ease-out-soft);
+}
+
+/* Поле, данные для которого ещё грузятся (FieldLoading): размер тот же, текст скрыт, вместо стрелки — спиннер. */
+.crm-field :is([role='combobox'], button[aria-haspopup]) > :first-child,
+.crm-field :is([role='combobox'], button[aria-haspopup]) > svg:last-child {
+  transition: opacity var(--motion-base) var(--ease-out-soft);
+}
+.crm-field[data-loading] :is([role='combobox'], button[aria-haspopup]) > :first-child,
+.crm-field[data-loading] :is([role='combobox'], button[aria-haspopup]) > svg:last-child {
+  opacity: 0;
+}
+.crm-field[data-loading] :is([role='combobox'], button[aria-haspopup]) {
+  cursor: progress;
+}
+
+/* Тонкая полоса прогресса (ProgressBar): поверх верхнего края контейнера, бегущий отрезок цвета cta. */
+.crm-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-slow) var(--ease-out-soft);
+}
+.crm-progress[data-active] {
+  opacity: 1;
+  transition-duration: var(--motion-base);
+}
+.crm-progress::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--color-cta), transparent);
+  animation: crm-progress 1.1s var(--ease-in-out-soft) infinite;
+}
+
+/* Таблица при перезагрузке: старые строки остаются, слегка приглушены (DataTable). */
+.crm-dim {
+  transition: opacity var(--motion-base) var(--ease-out-soft);
+}
+.crm-dim[data-dim] {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse.bg-muted,
+  .crm-skeleton {
+    background-image: none;
+    animation: crm-appear 1ms linear var(--loading-delay) backwards;
+  }
+  .animate-pulse.bg-muted.rounded-card {
+    animation: crm-appear 1ms linear var(--loading-delay) backwards;
+  }
+  main :where(.bg-paper.rounded-card),
+  .crm-reveal,
+  [data-radix-popper-content-wrapper] > [data-state='open'] {
+    animation: none;
+  }
+  .crm-progress::before {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+  .crm-field :is([role='combobox'], button[aria-haspopup]) > :first-child,
+  .crm-field :is([role='combobox'], button[aria-haspopup]) > svg:last-child,
+  .crm-dim,
+  .crm-progress {
+    transition: none;
+  }
+}
+
+/* Кнопки, пришедшие в шапку экрана после загрузки (права/опции с сервера), проявляются, а не выскакивают. */
+.crm-actions :is(button, a) {
+  animation: var(--animate-reveal);
+}
+@media (prefers-reduced-motion: reduce) {
+  .crm-actions :is(button, a) {
+    animation: none;
+  }
+}
+
+/* Содержимое диалога, пришедшее после загрузки (вместо скелетона), проявляется — шапку не трогаем. */
+[data-dialog-body] > :not([data-dialog-header], h2:first-child, form),
+[data-dialog-body] > form > :not([data-dialog-header], h2:first-child) {
+  animation: var(--animate-reveal);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-dialog-body] > :not([data-dialog-header], h2:first-child, form),
+  [data-dialog-body] > form > :not([data-dialog-header], h2:first-child) {
+    animation: none;
+  }
+}
+
+/*
+ * Цвет раздела меню (widgets/app-layout/sectionColor.ts): иконка и фон кнопки в рейке, оттенок панели меню
+ * и её акцент (активный пункт) — пользователь по цвету видит, в каком разделе он находится.
+ * Ключ — id раздела api/v3/me/menu; неизвестный раздел — акцент кита (cta).
+ */
+:root {
+  --section-today: #3b5bdb;
+  --section-clients: #1c7ed6;
+  --section-calendar: #0e9f8e;
+  --section-money: #2f9e44;
+  --section-time: #e8590c;
+  --section-techniques: #6d5bd0;
+  --section-diary: #c2397a;
+  --section-home: #e8a400;
+  --section-settings: #5f6774;
+  --section-admin: #c9372f;
+}
+.dark {
+  --section-today: #7b95ff;
+  --section-clients: #5cb8ff;
+  --section-calendar: #2fd1bd;
+  --section-money: #5cd476;
+  --section-time: #ff8a4c;
+  --section-techniques: #9d8cff;
+  --section-diary: #f06aa8;
+  --section-home: #ffc94d;
+  --section-settings: #9aa2ae;
+  --section-admin: #ff7a6e;
+}
+
+/*
+ * Поверхности в цвет раздела. AppLayout ставит на <html> data-section и --section (цвет раздела, где пользователь);
+ * фоновые токены кита — фон, карточки, утопленные поля, стекло — получают лёгкую примесь этого цвета.
+ * Так в тон раздела окрашиваются все блоки сразу, и модалки/всплывающие меню (порталы в body) тоже.
+ * Правило гармонии: цвет раздела — только примесью к поверхностям и акцентом (иконки, активный пункт);
+ * своих заливок блокам не задавать, смысловые цвета (good/bad/warn/info) — поверх, как прежде.
+ * --surface-* — исходные значения кита (shared/ui/styles.css), чтобы не ссылаться на переопределяемый токен.
+ */
+:root {
+  --surface-field: #edf0f4;
+  --surface-paper: #ffffff;
+  --surface-sunk: #f5f6f8;
+  --surface-glass: #ffffff8f;
+  --surface-glass-thick: #ffffffbd;
+}
+.dark {
+  --surface-field: #0b0d11;
+  --surface-paper: #16191f;
+  --surface-sunk: #1d2128;
+  --surface-glass: #20242c8c;
+  --surface-glass-thick: #1c2028c7;
+}
+:root[data-section] {
+  --color-field: color-mix(in oklab, var(--section) 7%, var(--surface-field));
+  --color-paper: color-mix(in oklab, var(--section) 3%, var(--surface-paper));
+  --color-paper-sunk: color-mix(in oklab, var(--section) 6%, var(--surface-sunk));
+  --color-glass: color-mix(in oklab, var(--section) 6%, var(--surface-glass));
+  --color-glass-thick: color-mix(in oklab, var(--section) 5%, var(--surface-glass-thick));
+}
+.dark[data-section] {
+  --color-field: color-mix(in oklab, var(--section) 6%, var(--surface-field));
+  --color-paper: color-mix(in oklab, var(--section) 5%, var(--surface-paper));
+  --color-paper-sunk: color-mix(in oklab, var(--section) 7%, var(--surface-sunk));
+  --color-glass: color-mix(in oklab, var(--section) 7%, var(--surface-glass));
+  --color-glass-thick: color-mix(in oklab, var(--section) 6%, var(--surface-glass-thick));
+}
+
+/*
+ * Подложка цвета у пункта Select / OptionList кита и у закрытого селекта: option.leading = <OptionTint color>.
+ * Кит не трогаем — слот leading прячем (ширина 0), а сама подложка растягивается на весь пункт под текстом.
+ */
+:is([role='option'], [role='combobox'], [data-combo]):has([data-option-tint]) {
+  position: relative;
+  isolation: isolate;
+}
+[role='option'] > span:has(> [data-option-tint]) {
+  width: 0;
+  margin-inline-end: -0.625rem;
+}
+[data-combo] > span:has(> [data-option-tint]),
+[role='combobox'] span:has(> [data-option-tint]) {
+  display: contents;
+}
+[data-option-tint] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 0.75rem;
+  /* Цвета групп статусов в справочнике — уже светлые фоны (#dff0d8, #f2dede): в светлой теме как есть. */
+  background: var(--tint);
+  pointer-events: none;
+}
+.dark [data-option-tint] {
+  background: color-mix(in oklab, var(--tint) 22%, transparent);
+}
+[role='combobox'] [data-option-tint],
+[data-combo] [data-option-tint] {
+  border-radius: var(--radius-field);
+}
+[role='option']:hover [data-option-tint] {
+  background: color-mix(in oklab, var(--tint) 88%, var(--color-ink));
+}
+.dark [role='option']:hover [data-option-tint] {
+  background: color-mix(in oklab, var(--tint) 34%, transparent);
+}
+
+/*
+ * Всплывающие списки и меню (Popover, DropdownMenu, Select кита, ComboSelect, календари) — полупрозрачное стекло,
+ * как колонки меню: страница под ними просвечивает размытой. Плотнее меню — длинные списки читаются.
+ * Кит не трогаем: правило ловит его непрозрачную подложку (bg-paper) внутри обёртки Radix.
+ */
+[data-radix-popper-content-wrapper] > .bg-paper,
+[data-glass-pop] {
+  /* ~97 % плотности: почти бумага — пункты читаются на любом фоне; стекло — лёгким намёком по краю. */
+  background-color: color-mix(
+    in oklab,
+    var(--section, transparent) 4%,
+    color-mix(in oklab, var(--surface-paper) 97%, transparent)
+  );
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow:
+    var(--shadow-pop, 0 12px 32px rgb(0 0 0 / 0.18)),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+/* Телефон: размытие стекла под выпадающими списками и меню — лёгкое. Сильное размытие по всей странице
+   на мобильном GPU тормозит открытие списков и меню (задержки на каждом касании). Фон плотнее — читается. */
+@media (max-width: 767.98px), (pointer: coarse) and (hover: none) and (max-height: 540px) {
+  [data-radix-popper-content-wrapper] > .bg-paper,
+  [data-glass-pop] {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    background-color: color-mix(in oklab, var(--surface-paper, var(--color-paper)) 92%, transparent);
+  }
+}
