@@ -27,10 +27,12 @@ import {
   toast,
   DateField,
   TimezoneSelect,
+  useMediaQuery,
 } from '@/shared/ui';
 import { ConfirmButton, Page, Pill, Tabs } from '@/shared/ui-ext';
 import { HistoryTab, NotesTab, PackagesTab, TechniquesTab } from './ClientTabs';
 import { ProgressTab } from './ClientProgress';
+import { ClientsSidebar } from './ClientsSidebar';
 import { tx } from '@/shared/i18n';
 
 type Tab = 'history' | 'progress' | 'techniques' | 'notes' | 'packages';
@@ -43,6 +45,19 @@ const TABS: { value: Tab; label: string }[] = [
 ];
 
 export default function ClientPage(): ReactNode {
+  const { id = '' } = useParams();
+  // Wide screens: the list on the left, the card on the right (switch clients without going back).
+  const wide = useMediaQuery('(min-width: 1180px)');
+  if (!wide) return <ClientView key={id} />;
+  return (
+    <div className="grid grid-cols-[260px_minmax(0,1fr)] items-start gap-4">
+      <ClientsSidebar activeId={id} />
+      <ClientView key={id} />
+    </div>
+  );
+}
+
+function ClientView(): ReactNode {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const tab = (TABS.find((t) => t.value === params.get('tab'))?.value ?? TABS[0]!.value) as Tab;
