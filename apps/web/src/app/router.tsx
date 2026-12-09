@@ -18,6 +18,7 @@ const PrivacyPage = lazy(() => import('@/pages/legal/LegalPage').then((m) => ({ 
 const WelcomePage = lazy(() => import('@/pages/onboarding/WelcomePage'));
 const TermsPage = lazy(() => import('@/pages/legal/LegalPage').then((m) => ({ default: m.TermsPage })));
 const RefundPage = lazy(() => import('@/pages/legal/LegalPage').then((m) => ({ default: m.RefundPage })));
+const StartPage = lazy(() => import('@/pages/auth/StartPage').then((m) => ({ default: m.StartPage })));
 const PricingPage = lazy(() =>
   import('@/pages/legal/PricingPage').then((m) => ({ default: m.PricingPage })),
 );
@@ -64,6 +65,15 @@ export const routes: RouteObject[] = [
     element: (
       <Suspense fallback={null}>
         <PricingPage />
+      </Suspense>
+    ),
+  },
+  {
+    // Pay-first sign-up from invitations; handles signed-in visitors itself (they may still owe the trial).
+    path: '/start',
+    element: (
+      <Suspense fallback={null}>
+        <StartPage />
       </Suspense>
     ),
   },

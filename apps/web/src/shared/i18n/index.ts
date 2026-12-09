@@ -17,11 +17,16 @@ export * from './region';
  */
 function initialLanguage(): Lang {
   try {
-    return detectLanguage(
+    const linked = new URLSearchParams(window.location.search).get('lang');
+    const lang = detectLanguage(
       window.localStorage.getItem(LANG_STORAGE_KEY),
       window.navigator.languages ?? [window.navigator.language],
       isByRuTimeZone(deviceTimeZone()),
+      linked,
     );
+    // A language from the link is kept, so the app stays in it after sign-up and checkout.
+    if (linked === lang) window.localStorage.setItem(LANG_STORAGE_KEY, lang);
+    return lang;
   } catch {
     return DEFAULT_LANG;
   }

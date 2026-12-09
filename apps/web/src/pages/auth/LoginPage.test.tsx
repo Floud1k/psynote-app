@@ -5,7 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { AuthContext, type AuthContextValue } from '@/shared/auth/AuthContext';
 import { ApiError } from '@/shared/api/errors';
 import { LoginPage } from './LoginPage';
-import { RegisterPage } from './RegisterPage';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { PricingView } from '@psynote/contracts';
+import { RegisterPage, trialOffer } from './RegisterPage';
 
 function renderWith(ui: React.ReactNode, overrides: Partial<AuthContextValue> = {}) {
   const value: AuthContextValue = {
@@ -20,10 +22,13 @@ function renderWith(ui: React.ReactNode, overrides: Partial<AuthContextValue> = 
     stopImpersonation: vi.fn(),
     ...overrides,
   };
+  const queries = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
   render(
-    <AuthContext.Provider value={value}>
-      <MemoryRouter>{ui}</MemoryRouter>
-    </AuthContext.Provider>,
+    <QueryClientProvider client={queries}>
+      <AuthContext.Provider value={value}>
+        <MemoryRouter>{ui}</MemoryRouter>
+      </AuthContext.Provider>
+    </QueryClientProvider>,
   );
   return value;
 }
@@ -61,5 +66,29 @@ describe('RegisterPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Создать аккаунт' }));
     expect(await screen.findByText('Минимум 8 символов')).toBeInTheDocument();
     expect(auth.register).not.toHaveBeenCalled();
+  });
+});
+
+describe('trialOffer', () => {
+  const pricing = (over: Partial<PricingView> = {}): PricingView => ({
+    paymentsEnabled: true,
+    trial: { days: 7, priceMinor: 250, currency: 'EUR' },
+    plans: [{ key: 'month', title: '1 месяц', months: 1, priceMinor: 1500, currency: 'EUR' }],
+    taxExclusive: true,
+    ...over,
+  });
+  it('says the trial is paid and what follows when payments are on', () => {
+    const text = trialOffer(pricing());
+    expect(text).toMatch(/^7 дней за 2,50\s€, затем 15\s€ в месяц \+ НДС/);
+    expect(text).not.toMatch(/бесплатно|без карты/);
+  });
+  it('promises a free trial only without online payments', () => {
+    expect(trialOffer(pricing({ paymentsEnabled: false }))).toBe(
+      '7 дней бесплатно, без карты. Займёт минуту.',
+    );
+  });
+  it('makes no promise when there is no trial or prices are not loaded', () => {
+    expect(trialOffer(pricing({ trial: null }))).toBe('Займёт минуту.');
+    expect(trialOffer(undefined)).toBe('Займёт минуту.');
   });
 });

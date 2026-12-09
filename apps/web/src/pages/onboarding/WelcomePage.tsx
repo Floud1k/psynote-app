@@ -6,6 +6,7 @@ import type { WorkSettings } from '@psynote/contracts';
 import { useScheduleMutations, useWorkSettings } from '@/entities/practice/api';
 import { settingsKey, useSettings, useUpdateSettings } from '@/entities/settings/api';
 import { useUpdateProfile } from '@/entities/me/api';
+import { useConfirmCheckout } from '@/entities/billing/useConfirmCheckout';
 import { errorMessage } from '@/shared/api/errors';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { WelcomeGuard } from '@/shared/auth/gates';
@@ -50,6 +51,8 @@ function Welcome(): ReactNode {
   const updateSettings = useUpdateSettings();
   const updateProfile = useUpdateProfile();
   const { saveWork } = useScheduleMutations();
+  // Back from Stripe after the pay-first sign-up (/start): apply the paid trial right away.
+  const { pending: confirming } = useConfirmCheckout();
 
   const detected = browserTimeZone();
   const [step, setStep] = useState(0);
@@ -68,7 +71,7 @@ function Welcome(): ReactNode {
 
   const steps = [tx('Где вы работаете'), tx('Расписание'), tx('Готово')];
   // With online payments a new account starts without access: the trial is bought first.
-  const needsPlan = !!user && user.role !== 'admin' && !user.subscription;
+  const needsPlan = !!user && user.role !== 'admin' && !user.subscription && !confirming;
   const priceMinor = parseMoney(price);
 
   const pickTimezone = (tz: string | null) => {

@@ -14,10 +14,17 @@ export const LANG_STORAGE_KEY = 'psynote.lang';
 const isLang = (v: unknown): v is Lang => LANGUAGES.some((l) => l.code === v);
 
 /**
- * Saved choice → browser languages → Russian. Belarusian speakers get Russian; in Belarus and
- * Russia (`byRu`) Ukrainian is never picked automatically (a saved choice is kept).
+ * Link (`?lang=`) → saved choice → browser languages → Russian. A link that names the language
+ * (an invitation written in Ukrainian) wins over a Polish phone. Belarusian speakers get Russian;
+ * in Belarus and Russia (`byRu`) Ukrainian is never picked automatically (a saved choice is kept).
  */
-export function detectLanguage(saved: string | null, browser: readonly string[], byRu = false): Lang {
+export function detectLanguage(
+  saved: string | null,
+  browser: readonly string[],
+  byRu = false,
+  linked: string | null = null,
+): Lang {
+  if (isLang(linked)) return linked;
   if (isLang(saved)) return saved;
   for (const tag of browser) {
     const base = tag.toLowerCase().split('-')[0];

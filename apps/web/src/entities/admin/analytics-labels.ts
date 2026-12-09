@@ -136,6 +136,7 @@ const SCREENS: [RegExp, string][] = [
   [/^\/welcome/, tx('Онбординг')],
   [/^\/login/, tx('Вход')],
   [/^\/register/, tx('Регистрация')],
+  [/^\/start/, tx('Регистрация с оплатой')],
   [/^\/pricing/, tx('Цены')],
   [/^\/(privacy|terms|refund)/, tx('Документы')],
   [/^\/admin/, tx('Админка')],

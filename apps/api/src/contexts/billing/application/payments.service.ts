@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleInit } from '@nestjs/common';
-import type { BillingView, PricingView } from '@psynote/contracts';
+import type { BillingView, CheckoutReturn, PricingView } from '@psynote/contracts';
 import { AUDIT, type AuditPort } from '../../../shared-kernel/application/audit.js';
 import { CLOCK, type Clock } from '../../../shared-kernel/application/clock.js';
 import { EVENT_BUS, type EventBus } from '../../../shared-kernel/application/event-bus.js';
@@ -151,7 +151,12 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
     };
   }
 
-  async checkout(user: { id: string; email: string }, planKey: string, locale = 'auto'): Promise<{ url: string }> {
+  async checkout(
+    user: { id: string; email: string },
+    planKey: string,
+    locale = 'auto',
+    returnTo: CheckoutReturn = 'settings',
+  ): Promise<{ url: string }> {
     const gateway = this.requireGateway();
     const plan = await this.plans.find(planKey);
     if (!plan || !plan.active) throw DomainError.notFound('Тариф');
@@ -167,7 +172,7 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
       priceId = ids.priceId;
     }
     const trialPriceId = offerTrial ? (this.trialPriceId ?? (await this.syncTrial())) : null;
-    const back = `${this.config.appOrigin}/settings/subscription`;
+    const back = `${this.config.appOrigin}${returnTo === 'welcome' ? '/welcome' : '/settings/subscription'}`;
     const res = await gateway.createCheckout({
       userId: user.id,
       email: user.email,

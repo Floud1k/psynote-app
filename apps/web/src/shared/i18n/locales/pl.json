@@ -11,7 +11,6 @@
   "1 — легко, 5 — очень тяжело. Помогает замечать выгорание (раздел «Время»).": "1 — łatwo, 5 — bardzo ciężko. Pomaga zauważyć wypalenie (sekcja „Czas”).",
   "1 — уместно, 2 — хорошо подходит, 3 — основной запрос.": "1 — odpowiednia, 2 — dobrze pasuje, 3 — główny problem.",
   "149 техник под рукой": "149 technik pod ręką",
-  "7 дней бесплатно, без карты. Займёт минуту.": "7 dni za darmo, bez karty. Zajmie minutę.",
   "Email А→Я": "Email A→Z",
   "Email Я→А": "Email Z→A",
   "Email или имя": "Email lub imię",
@@ -1339,5 +1338,16 @@
   "Визитов за 30 дней": "Wizyt w ciągu 30 dni",
   "Последний визит": "Ostatnia wizyta",
   "Принёс денег (LTV)": "Przyniesione pieniądze (LTV)",
-  "Чем пользуется чаще всего (30 дней)": "Najczęściej używane (30 dni)"
+  "Чем пользуется чаще всего (30 дней)": "Najczęściej używane (30 dni)",
+  "Займёт минуту.": "Zajmie minutę.",
+  "{{v0}} бесплатно, без карты. Займёт минуту.": "{{v0}} za darmo, bez karty. Zajmie minutę.",
+  "{{v0}} за {{v1}}, затем {{v2}} в месяц + НДС. Отменить можно в любой момент.": "{{v0}} za {{v1}}, potem {{v2}} miesięcznie + VAT. Możesz anulować w każdej chwili.",
+  "{{v0}} за {{v1}} + НДС.": "{{v0}} za {{v1}} + VAT.",
+  "Осталось оформить пробный период": "Został jeden krok: rozpocznij okres próbny",
+  "Полный доступ ко всем функциям с первого дня": "Pełny dostęp do wszystkich funkcji od pierwszego dnia",
+  "Отмените до конца пробного периода — и больше ничего не спишется": "Anuluj przed końcem okresu próbnego, a nic więcej nie zostanie pobrane",
+  "Оплата картой через Stripe — данные карты к нам не попадают": "Płatność kartą przez Stripe: dane karty do nas nie trafiają",
+  "Перейти к оплате": "Przejdź do płatności",
+  "Продолжить к оплате": "Przejdź do płatności",
+  "Регистрация с оплатой": "Rejestracja z płatnością"
 }

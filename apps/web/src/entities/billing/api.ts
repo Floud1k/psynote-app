@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { BillingView, PricingView, RedirectResponse } from '@psynote/contracts';
+import type { BillingView, CheckoutReturn, PricingView, RedirectResponse } from '@psynote/contracts';
 import { api } from '@/shared/api/client';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { currentLang } from '@/shared/i18n';
@@ -33,7 +33,8 @@ export function useBillingActions() {
   };
   return {
     checkout: useMutation({
-      mutationFn: (planKey: string) => api.post<RedirectResponse>('/billing/checkout', { planKey, locale: currentLang() }),
+      mutationFn: ({ planKey, returnTo }: { planKey: string; returnTo?: CheckoutReturn }) =>
+        api.post<RedirectResponse>('/billing/checkout', { planKey, locale: currentLang(), returnTo }),
       onSuccess: go,
     }),
     confirm: useMutation({

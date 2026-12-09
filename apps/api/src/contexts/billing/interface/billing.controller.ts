@@ -41,7 +41,7 @@ export class BillingController {
   @Post('checkout')
   checkout(@CurrentUser() user: AuthUser, @ZBody(CheckoutRequest) body: CheckoutRequest): Promise<RedirectResponse> {
     assertOwnSession(user);
-    return this.payments.checkout(user, body.planKey, body.locale);
+    return this.payments.checkout(user, body.planKey, body.locale, body.returnTo);
   }
 
   @AllowExpired()

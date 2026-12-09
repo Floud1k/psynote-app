@@ -55,7 +55,18 @@ export type BillingView = z.infer<typeof BillingView>;
 /** UI language for Stripe's pages. */
 const Locale = z.string().max(10).optional();
 
-export const CheckoutRequest = z.object({ planKey: z.string().min(1).max(40), locale: Locale });
+/**
+ * Where Stripe sends the buyer back. `welcome`: the pay-first sign-up (/start) pays before the
+ * onboarding, so it returns to /welcome. A fixed list, never a URL: no open redirect.
+ */
+export const CheckoutReturn = z.enum(['settings', 'welcome']);
+export type CheckoutReturn = z.infer<typeof CheckoutReturn>;
+
+export const CheckoutRequest = z.object({
+  planKey: z.string().min(1).max(40),
+  locale: Locale,
+  returnTo: CheckoutReturn.optional(),
+});
 export type CheckoutRequest = z.infer<typeof CheckoutRequest>;
 
 export const ConfirmCheckoutRequest = z.object({ sessionId: z.string().min(1).max(255) });

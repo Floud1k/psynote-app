@@ -177,6 +177,20 @@ describe('checkout', () => {
     expect(billing.body).toMatchObject({ trialEligible: true, hasCustomer: false, subscription: null });
   });
 
+  it('pay-first sign-up (/start) returns from Stripe to the onboarding, not to the settings', async () => {
+    const u = await registerUser(t);
+    await t.http.post('/api/billing/checkout').set(u.auth).send({ planKey: 'month', returnTo: 'welcome' }).expect(200);
+    const input = gateway.checkouts.at(-1)!;
+    expect(input.successUrl).toBe('http://localhost:5173/welcome?checkout={CHECKOUT_SESSION_ID}');
+    expect(input.cancelUrl).toBe('http://localhost:5173/welcome');
+    // Only the fixed destinations are accepted: never an arbitrary URL.
+    await t.http
+      .post('/api/billing/checkout')
+      .set(u.auth)
+      .send({ planKey: 'month', returnTo: 'https://evil.example' })
+      .expect(400);
+  });
+
   it('buys the paid trial, then the plan renews; cancel and resume; webhooks keep access in sync', async () => {
     const u = await registerUser(t);
     const res = await t.http.post('/api/billing/checkout').set(u.auth).send({ planKey: 'month', locale: 'pl' }).expect(200);

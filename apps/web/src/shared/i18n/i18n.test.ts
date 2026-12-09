@@ -65,6 +65,12 @@ describe('language detection', () => {
     expect(detectLanguage('xx', ['de-DE', 'fr'])).toBe('ru');
     expect(detectLanguage(null, [])).toBe('ru');
   });
+  it('lets a link (?lang=) choose the language, ignoring unknown codes', () => {
+    expect(detectLanguage(null, ['pl-PL'], false, 'uk')).toBe('uk');
+    expect(detectLanguage('pl', ['pl-PL'], false, 'ru')).toBe('ru');
+    expect(detectLanguage(null, ['uk-UA'], true, 'uk')).toBe('uk');
+    expect(detectLanguage('pl', ['pl-PL'], false, 'xx')).toBe('pl');
+  });
 });
 
 describe('region rules for Ukrainian', () => {

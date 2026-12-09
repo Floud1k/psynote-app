@@ -1,8 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { CreditCard, ExternalLink } from 'lucide-react';
 import type { BillingView } from '@psynote/contracts';
 import { useBilling, useBillingActions } from '@/entities/billing/api';
+import { useConfirmCheckout } from '@/entities/billing/useConfirmCheckout';
 import { useMySubscription } from '@/entities/me/api';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { tx, currentLocale } from '@/shared/i18n';
@@ -72,24 +73,6 @@ export function SubscriptionTab(): ReactNode {
       {!billing.paymentsEnabled ? <ManualPlans billing={billing} /> : null}
     </div>
   );
-}
-
-/** Back from Stripe Checkout with ?checkout=<session>: apply the result right away. */
-function useConfirmCheckout(): void {
-  const [params, setParams] = useSearchParams();
-  const { confirm } = useBillingActions();
-  const sessionId = params.get('checkout');
-  const done = useRef<string | null>(null);
-  useEffect(() => {
-    if (!sessionId || done.current === sessionId) return;
-    done.current = sessionId;
-    confirm.mutate(sessionId, {
-      onSuccess: (v) => {
-        if (v.subscription) toast.success(tx('Оплата прошла — спасибо! Подписка активна.'));
-        setParams({}, { replace: true });
-      },
-    });
-  }, [sessionId, confirm, setParams]);
 }
 
 function ManageStripe({ billing }: { billing: BillingView }): ReactNode {
@@ -162,7 +145,7 @@ function Buy({ billing }: { billing: BillingView }): ReactNode {
           <Button
             className="w-full"
             disabled={!!user?.impersonatedBy || checkout.isPending}
-            onClick={() => checkout.mutate(plan.key)}
+            onClick={() => checkout.mutate({ planKey: plan.key })}
           >
             {trial
               ? tx('Начать за {{v0}}', { v0: price(trial.priceMinor, trial.currency) })
