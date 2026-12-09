@@ -6,6 +6,8 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // Build stamp sent with product analytics: which release people are using.
+  define: { __APP_BUILD__: JSON.stringify(new Date().toISOString().slice(0, 16)) },
   plugins: [
     react(),
     tailwindcss(),

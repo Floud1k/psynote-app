@@ -18,6 +18,13 @@ export class AdminBillingController {
     private readonly payments: PaymentsService,
   ) {}
 
+  /** One-time import of every paid invoice from the provider (revenue / LTV reports). */
+  @HttpCode(200)
+  @Post('payments/backfill')
+  backfillPayments() {
+    return this.payments.backfillPayments();
+  }
+
   @Get('users/:id/subscription')
   get(@IdParam() id: string) {
     return this.billing.view(id);

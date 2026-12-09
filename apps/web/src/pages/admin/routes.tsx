@@ -11,6 +11,7 @@ const VocabularyPage = lazy(() => import('./catalog/VocabularyPage'));
 const SearchLabPage = lazy(() => import('./catalog/SearchLabPage'));
 const StatsPage = lazy(() => import('./stats/StatsPage'));
 const AuditPage = lazy(() => import('./audit/AuditPage'));
+const AnalyticsPage = lazy(() => import('./analytics/AnalyticsPage'));
 
 const page = (node: ReactNode) => <Suspense fallback={<DelayedSkeleton />}>{node}</Suspense>;
 
@@ -27,4 +28,6 @@ export const adminRoutes: RouteObject[] = [
   { path: '/admin/catalog/search-lab', element: page(<SearchLabPage />) },
   { path: '/admin/stats', element: page(<StatsPage />) },
   { path: '/admin/audit', element: page(<AuditPage />) },
+  { path: '/admin/analytics', element: <Navigate to="/admin/analytics/overview" replace /> },
+  { path: '/admin/analytics/:tab', element: page(<AnalyticsPage />) },
 ];

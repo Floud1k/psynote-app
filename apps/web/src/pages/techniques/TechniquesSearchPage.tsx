@@ -1,3 +1,4 @@
+import { useTrackSearch } from '@/shared/analytics/useTrackSearch';
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Plus, SearchX } from 'lucide-react';
@@ -35,6 +36,11 @@ export default function TechniquesSearchPage(): ReactNode {
   const browsing = !!filters.q || activeFilterCount(filters) > 0;
   const results = useTechniques(filters, browsing);
   const all = useTechniques({}, !browsing && !!library.data?.recents.length);
+  useTrackSearch(
+    'techniques',
+    { query: filters.q ?? '', filters: activeFilterCount(filters) },
+    browsing ? results.data?.length : undefined,
+  );
   const recents = (library.data?.recents ?? [])
     .map((slug) => all.data?.find((t) => t.slug === slug))
     .filter((t): t is NonNullable<typeof t> => !!t);

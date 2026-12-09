@@ -12,7 +12,7 @@ describe('menu', () => {
   });
   it('shows admin items only to admins who are not impersonating', () => {
     expect(visibleMenu({ role: 'user', homeMode: false, impersonating: false }).admin).toEqual([]);
-    expect(visibleMenu({ role: 'admin', homeMode: false, impersonating: false }).admin).toHaveLength(5);
+    expect(visibleMenu({ role: 'admin', homeMode: false, impersonating: false }).admin).toHaveLength(6);
     expect(visibleMenu({ role: 'admin', homeMode: false, impersonating: true }).admin).toEqual([]);
   });
   it('finds the active item by path prefix', () => {

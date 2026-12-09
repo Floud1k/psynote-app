@@ -3,6 +3,7 @@ import {
   BookOpenText,
   CalendarDays,
   ChartColumn,
+  ChartLine,
   ClipboardList,
   CreditCard,
   House,
@@ -71,6 +72,13 @@ export const ADMIN_MENU: MenuItem[] = [
     section: 'admin',
   },
   { key: 'admin-stats', label: tx('Статистика'), to: '/admin/stats', icon: ChartColumn, section: 'admin' },
+  {
+    key: 'admin-analytics',
+    label: tx('Аналитика'),
+    to: '/admin/analytics/overview',
+    icon: ChartLine,
+    section: 'admin',
+  },
   { key: 'admin-audit', label: tx('Аудит'), to: '/admin/audit', icon: ClipboardList, section: 'admin' },
 ];
 
@@ -86,7 +94,12 @@ export function visibleMenu(ctx: MenuContext): { app: MenuItem[]; admin: MenuIte
 export function activeItem(pathname: string, items: readonly MenuItem[]): MenuItem | undefined {
   return items
     .filter((i) => {
-      const base = i.key === 'admin-catalog' ? '/admin/catalog' : i.to;
+      const base =
+        i.key === 'admin-catalog'
+          ? '/admin/catalog'
+          : i.key === 'admin-analytics'
+            ? '/admin/analytics'
+            : i.to;
       return pathname === base || pathname.startsWith(base + '/');
     })
     .sort((a, b) => b.to.length - a.to.length)[0];

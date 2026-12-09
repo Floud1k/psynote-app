@@ -1,4 +1,5 @@
-import { keepPreviousData, MutationCache, QueryClient } from '@tanstack/react-query';
+import { keepPreviousData, MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+import { track, trackFeature } from '@/shared/analytics';
 import { toast } from '@/shared/ui';
 import { ApiError, errorMessage } from './errors';
 import { tx } from '@/shared/i18n';
@@ -17,8 +18,19 @@ export function createQueryClient(): QueryClient {
           count < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
       },
     },
+    queryCache: new QueryCache({
+      onError: (error) => track('ui.error', { code: errorCode(error), kind: 'load' }),
+    }),
     mutationCache: new MutationCache({
+      onSuccess: (_data, _vars, _ctx, mutation) => {
+        if (mutation.meta?.track) trackFeature(mutation.meta.track);
+      },
       onError: (error, _vars, _ctx, mutation) => {
+        track('ui.error', {
+          code: errorCode(error),
+          kind: 'save',
+          ...(mutation.meta?.track ? { feature: mutation.meta.track } : {}),
+        });
         if (mutation.meta?.silent) return;
         const e = error instanceof ApiError ? error : null;
         if (e?.code === 'SUBSCRIPTION_EXPIRED') {
@@ -36,6 +48,9 @@ export function createQueryClient(): QueryClient {
 
 declare module '@tanstack/react-query' {
   interface Register {
-    mutationMeta: { silent?: boolean };
+    /** silent: no error toast; track: feature key recorded in product analytics on success. */
+    mutationMeta: { silent?: boolean; track?: string };
   }
 }
+
+const errorCode = (error: unknown): string => (error instanceof ApiError ? error.code : 'UNKNOWN');

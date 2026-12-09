@@ -4,6 +4,7 @@ import {
   type CatalogPlan,
   type CheckoutInput,
   type CompletedCheckout,
+  type PaidInvoice,
   type PaymentEvent,
   type PaymentGateway,
   type ProviderSubscription,
@@ -86,6 +87,15 @@ class FakeGateway implements PaymentGateway {
   }
   async createPortal(customerId: string) {
     return { url: `https://portal.test/${customerId}` };
+  }
+  /** Paid invoices the provider would list, and payment → invoice links for refunds. */
+  invoices: PaidInvoice[] = [];
+  paymentInvoice = new Map<string, string>();
+  async *paidInvoices() {
+    yield* this.invoices;
+  }
+  async invoiceOfPayment(ref: string) {
+    return this.paymentInvoice.get(ref) ?? null;
   }
   parseEvent(rawBody: Buffer, signature: string): PaymentEvent {
     if (signature !== 'valid') throw new DomainError('VALIDATION_FAILED', 'bad signature');

@@ -79,6 +79,7 @@ export function MobileNav({
             <li key={i.key}>
               <Link
                 to={i.to}
+                data-track={`nav.menu.${i.key}`}
                 style={sectionVar(i.section)}
                 aria-current={i.key === activeKey ? 'page' : undefined}
                 className={cn(row, i.key === activeKey && 'bg-paper shadow-seg')}
@@ -94,7 +95,12 @@ export function MobileNav({
           <ThemeSwitch compact />
           <LanguageSelect compact />
         </div>
-        <button type="button" className={cn(row, 'text-bad mt-2')} onClick={() => void logout()}>
+        <button
+          type="button"
+          data-track="nav.logout"
+          className={cn(row, 'text-bad mt-2')}
+          onClick={() => void logout()}
+        >
           <LogOut className="size-5" aria-hidden /> {tx('Выйти')}
         </button>
       </div>
@@ -109,6 +115,7 @@ export function MobileNav({
             <Link
               key={i.key}
               to={i.to}
+              data-track={`nav.bar.${i.key}`}
               style={sectionVar(i.section)}
               aria-current={active ? 'page' : undefined}
               className={cn(
@@ -123,6 +130,7 @@ export function MobileNav({
         })}
         <button
           type="button"
+          data-track="nav.bar.more"
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((v) => !v)}

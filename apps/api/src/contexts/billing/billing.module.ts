@@ -2,9 +2,10 @@ import { Module } from '@nestjs/common';
 import { ENV, type Env } from '../../config/env.js';
 import { BILLING_CONFIG, BillingService, type BillingConfig } from './application/billing.service.js';
 import { PaymentsService } from './application/payments.service.js';
-import { BILLING_ACCOUNT_REPOSITORY, PAYMENT_GATEWAY, PAYMENT_GATEWAY_OVERRIDE, type PaymentGateway } from './domain/payments.js';
+import { BILLING_ACCOUNT_REPOSITORY, PAYMENT_GATEWAY, PAYMENT_LEDGER, PAYMENT_GATEWAY_OVERRIDE, type PaymentGateway } from './domain/payments.js';
 import { PLAN_REPOSITORY, SUBSCRIPTION_REPOSITORY } from './domain/ports.js';
 import { DrizzleBillingAccountRepository } from './infrastructure/drizzle-billing-account.repository.js';
+import { DrizzlePaymentLedger } from './infrastructure/drizzle-payment.ledger.js';
 import { DrizzlePlanRepository, DrizzleSubscriptionRepository } from './infrastructure/drizzle-billing.repositories.js';
 import { StripePaymentGateway } from './infrastructure/stripe-payment.gateway.js';
 import { AdminBillingController } from './interface/admin-billing.controller.js';
@@ -27,6 +28,7 @@ function paymentGateway(env: Env, override: PaymentGateway | undefined): Payment
     { provide: SUBSCRIPTION_REPOSITORY, useClass: DrizzleSubscriptionRepository },
     { provide: PLAN_REPOSITORY, useClass: DrizzlePlanRepository },
     { provide: BILLING_ACCOUNT_REPOSITORY, useClass: DrizzleBillingAccountRepository },
+    { provide: PAYMENT_LEDGER, useClass: DrizzlePaymentLedger },
     {
       provide: PAYMENT_GATEWAY,
       inject: [ENV, { token: PAYMENT_GATEWAY_OVERRIDE, optional: true }],

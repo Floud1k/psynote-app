@@ -5,6 +5,7 @@ import type {
   CatalogPlan,
   CheckoutInput,
   CompletedCheckout,
+  PaidInvoice,
   PaymentEvent,
   PaymentGateway,
   ProviderStatus,
@@ -16,6 +17,30 @@ const CHECKOUT_LOCALES = new Set(['ru', 'en', 'pl', 'uk', 'kk']);
 
 const date = (sec: number | null | undefined): Date | null => (sec ? new Date(sec * 1000) : null);
 const idOf = (v: string | { id: string } | null | undefined): string | null => (v ? (typeof v === 'string' ? v : v.id) : null);
+
+/**
+ * The money an invoice brought, net of tax. An invoice whose only charged lines are one-time items
+ * (the introductory fee added at checkout) is the trial; any charged subscription line makes it a
+ * subscription payment. Free invoices are skipped.
+ */
+export function paidInvoice(inv: Stripe.Invoice): PaidInvoice | null {
+  if (!inv.id || inv.amount_paid <= 0) return null;
+  const tax = (inv.total_taxes ?? []).reduce((sum, t) => sum + t.amount, 0);
+  const lines = inv.lines?.data ?? [];
+  const subscriptionCharged = lines.some((l) => l.amount > 0 && l.parent?.type === 'subscription_item_details');
+  const meta = inv.parent?.subscription_details?.metadata ?? {};
+  return {
+    invoiceId: inv.id,
+    userId: meta.userId ?? null,
+    customerId: idOf(inv.customer as string | { id: string } | null),
+    planKey: meta.planKey ?? null,
+    kind: subscriptionCharged || lines.length === 0 ? 'subscription' : 'trial',
+    amountMinor: Math.max(0, inv.amount_paid - tax),
+    taxMinor: tax,
+    currency: inv.currency.toUpperCase(),
+    paidAt: date(inv.status_transitions?.paid_at) ?? new Date(inv.created * 1000),
+  };
+}
 
 /** Stripe adapter of the PaymentGateway port: Checkout, subscriptions, billing portal and webhooks. */
 export class StripePaymentGateway implements PaymentGateway {
@@ -177,14 +202,34 @@ export class StripePaymentGateway implements PaymentGateway {
     }
     const obj = event.data.object as { object?: string; id?: string; subscription?: unknown; parent?: unknown };
     let subscriptionId: string | null = null;
+    const result: PaymentEvent = { type: event.type, subscriptionId };
     if (obj.object === 'subscription') subscriptionId = obj.id ?? null;
     else if (obj.object === 'checkout.session') subscriptionId = idOf(obj.subscription as string | null);
     else if (obj.object === 'invoice') {
       // Newer API versions moved the subscription under parent.subscription_details.
       const parent = obj.parent as { subscription_details?: { subscription?: string | { id: string } } } | null;
       subscriptionId = idOf(parent?.subscription_details?.subscription ?? (obj.subscription as string | null));
+      if (event.type === 'invoice.paid') result.invoice = paidInvoice(event.data.object as Stripe.Invoice);
+    } else if (obj.object === 'charge' && event.type === 'charge.refunded') {
+      const charge = event.data.object as Stripe.Charge;
+      const paymentRef = idOf(charge.payment_intent);
+      if (paymentRef) result.refund = { paymentRef, refundedMinor: charge.amount_refunded };
     }
-    return { type: event.type, subscriptionId };
+    return { ...result, subscriptionId };
+  }
+
+  async *paidInvoices(): AsyncIterable<PaidInvoice> {
+    for await (const inv of this.stripe.invoices.list({ status: 'paid', limit: 100 })) {
+      const p = paidInvoice(inv);
+      if (p) yield p;
+    }
+  }
+
+  async invoiceOfPayment(paymentRef: string): Promise<string | null> {
+    const list = await this.call('invoice payments', () =>
+      this.stripe.invoicePayments.list({ payment: { type: 'payment_intent', payment_intent: paymentRef }, limit: 1 }),
+    );
+    return idOf(list.data[0]?.invoice as string | { id: string } | undefined);
   }
 
   /** Provider failures become a 502 for the client; details go to the log only. */

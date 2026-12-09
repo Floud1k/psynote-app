@@ -2,6 +2,7 @@ import type { SubscriptionKind } from './subscription.js';
 
 export const PAYMENT_GATEWAY = Symbol('PaymentGateway');
 export const BILLING_ACCOUNT_REPOSITORY = Symbol('BillingAccountRepository');
+export const PAYMENT_LEDGER = Symbol('PaymentLedger');
 /** Optional global provider that replaces the configured gateway (tests). */
 export const PAYMENT_GATEWAY_OVERRIDE = Symbol('PaymentGatewayOverride');
 
@@ -59,10 +60,45 @@ export interface CompletedCheckout {
   subscriptionId: string | null;
 }
 
+/** Money received for one invoice (for revenue and LTV reports). */
+export interface PaidInvoice {
+  invoiceId: string;
+  /** Our user id from the subscription metadata, when the provider has it. */
+  userId: string | null;
+  customerId: string | null;
+  planKey: string | null;
+  /** 'trial' when only the one-time introductory fee was charged. */
+  kind: 'trial' | 'subscription';
+  /** Paid amount net of tax, minor units. */
+  amountMinor: number;
+  taxMinor: number;
+  /** Upper-case ISO code. */
+  currency: string;
+  paidAt: Date;
+}
+
+/** A charge was (partly) refunded: the cumulative refunded amount, tax included. */
+export interface ChargeRefund {
+  paymentRef: string;
+  refundedMinor: number;
+}
+
 /** A verified provider event reduced to what we react on. */
 export interface PaymentEvent {
   type: string;
   subscriptionId: string | null;
+  /** Present on invoice.paid. */
+  invoice?: PaidInvoice | null;
+  /** Present on charge.refunded. */
+  refund?: ChargeRefund | null;
+}
+
+/** Received payments (one row per invoice; repeated webhooks are idempotent). */
+export interface PaymentLedger {
+  record(p: PaidInvoice & { userId: string | null }): Promise<void>;
+  /** Sets the refunded part (tax included) of the invoice's payment; false when the invoice is unknown. */
+  refund(invoiceId: string, refundedMinor: number): Promise<boolean>;
+  userByCustomer(customerId: string): Promise<string | null>;
 }
 
 export interface PaymentGateway {
@@ -81,6 +117,10 @@ export interface PaymentGateway {
   createPortal(customerId: string, returnUrl: string, locale: string): Promise<{ url: string }>;
   /** Verifies the signature; throws on a forged or stale payload. */
   parseEvent(rawBody: Buffer, signature: string): PaymentEvent;
+  /** Every paid invoice, newest first (one-time backfill of the payments ledger). */
+  paidInvoices(): AsyncIterable<PaidInvoice>;
+  /** The invoice a payment (PaymentIntent) paid, if any. */
+  invoiceOfPayment(paymentRef: string): Promise<string | null>;
 }
 
 export interface BillingAccount {

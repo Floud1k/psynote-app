@@ -33,7 +33,12 @@ export function Railbar({ app, admin, activeKey }: Props): ReactNode {
   const item = (i: MenuItem) => (
     <li key={i.key}>
       <RailButton asChild label={i.label} className={railSectionClass(i.key === activeKey)}>
-        <Link to={i.to} aria-current={i.key === activeKey ? 'page' : undefined} style={sectionVar(i.section)}>
+        <Link
+          to={i.to}
+          data-track={`nav.rail.${i.key}`}
+          aria-current={i.key === activeKey ? 'page' : undefined}
+          style={sectionVar(i.section)}
+        >
           <i.icon className="size-5" aria-hidden />
         </Link>
       </RailButton>
@@ -91,6 +96,7 @@ function AdminMenu({ admin, activeKey }: { admin: MenuItem[]; activeKey: string 
         {admin.map((i) => (
           <DropdownMenuItem
             key={i.key}
+            data-track={`nav.admin.${i.key}`}
             onSelect={() => navigate(i.to)}
             className={cn(i.key === activeKey && 'bg-paper-sunk font-semibold')}
           >

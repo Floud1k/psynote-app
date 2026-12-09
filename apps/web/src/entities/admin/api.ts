@@ -1,5 +1,14 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  AnalyticsChannels,
+  AnalyticsFeatures,
+  AnalyticsFriction,
+  AnalyticsFunnel,
+  AnalyticsOverview,
+  AnalyticsRevenue,
+  MarketingSpend,
+  MarketingSpendInput,
+  UserAnalytics,
   AdminConcept,
   AdminCreateUserRequest,
   AdminFormat,
@@ -288,5 +297,75 @@ export function useSearchLab(q: string) {
     queryFn: () => api.get<SearchLabResponse>('/admin/catalog/search-lab', { q }),
     enabled: q.trim().length > 0,
     placeholderData: keepPreviousData,
+  });
+}
+
+/* ───── product analytics ───── */
+
+export type AnalyticsRangeParams = { from?: string; to?: string };
+
+export const analyticsKeys = {
+  report: (kind: string, params: object) => ['admin', 'analytics', kind, params] as const,
+  user: (id: string) => ['admin', 'analytics', 'user', id] as const,
+  spend: ['admin', 'analytics', 'spend'] as const,
+};
+
+const rangeQuery = <T>(kind: string, params: AnalyticsRangeParams & Record<string, string | undefined>) =>
+  ({
+    queryKey: analyticsKeys.report(kind, params),
+    queryFn: () => api.get<T>(`/admin/analytics/${kind}`, params),
+    placeholderData: keepPreviousData,
+  }) as const;
+
+export const useAnalyticsOverview = (p: AnalyticsRangeParams) =>
+  useQuery(rangeQuery<AnalyticsOverview>('overview', p));
+export const useAnalyticsFeatures = (p: AnalyticsRangeParams) =>
+  useQuery(rangeQuery<AnalyticsFeatures>('features', p));
+export const useAnalyticsFriction = (p: AnalyticsRangeParams) =>
+  useQuery(rangeQuery<AnalyticsFriction>('friction', p));
+export const useAnalyticsFunnel = (p: AnalyticsRangeParams) =>
+  useQuery(rangeQuery<AnalyticsFunnel>('funnel', p));
+export const useAnalyticsChannels = (p: AnalyticsRangeParams & { by: 'source' | 'campaign' }) =>
+  useQuery(rangeQuery<AnalyticsChannels>('channels', p));
+export const useAnalyticsRevenue = () => useQuery(rangeQuery<AnalyticsRevenue>('revenue', {}));
+
+export function useUserAnalytics(id: string) {
+  return useQuery({
+    queryKey: analyticsKeys.user(id),
+    queryFn: () => api.get<UserAnalytics>(`/admin/analytics/users/${id}`),
+  });
+}
+
+export function useMarketingSpend() {
+  return useQuery({
+    queryKey: analyticsKeys.spend,
+    queryFn: () => api.get<MarketingSpend[]>('/admin/analytics/spend'),
+  });
+}
+
+export function useSaveSpend() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: MarketingSpendInput & { id?: string }) =>
+      id
+        ? api.put<MarketingSpend>(`/admin/analytics/spend/${id}`, body)
+        : api.post<MarketingSpend>('/admin/analytics/spend', body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'analytics'] }),
+  });
+}
+
+export function useDeleteSpend() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/admin/analytics/spend/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'analytics'] }),
+  });
+}
+
+export function useBackfillPayments() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<{ invoices: number }>('/admin/payments/backfill'),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'analytics'] }),
   });
 }

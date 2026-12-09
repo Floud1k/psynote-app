@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
+import { track } from '@/shared/analytics';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router';
 import { LoginRequest } from '@psynote/contracts';
-import { errorMessage, fieldError } from '@/shared/api/errors';
+import { errorMessage, fieldError, toApiError } from '@/shared/api/errors';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { Button, FormField, Input, Notice } from '@/shared/ui';
 import { AuthShell } from './AuthShell';
@@ -20,14 +21,18 @@ export function LoginPage(): ReactNode {
     defaultValues: { email: '', password: '' },
   });
 
-  const onSubmit = handleSubmit(async (values) => {
-    setError(null);
-    try {
-      await login(values);
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  });
+  const onSubmit = handleSubmit(
+    async (values) => {
+      setError(null);
+      try {
+        await login(values);
+      } catch (e) {
+        track('ui.error', { code: toApiError(e).code, kind: 'login' });
+        setError(errorMessage(e));
+      }
+    },
+    (errors) => track('form.invalid', { form: 'login', fields: Object.keys(errors) }),
+  );
 
   return (
     <AuthShell

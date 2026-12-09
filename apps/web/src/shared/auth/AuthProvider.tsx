@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { useQueryClient } from '@tanstack/react-query';
 import type { AuthResponse, LoginRequest, MeResponse, RegisterRequest } from '@psynote/contracts';
 import { api } from '../api/client';
+import { reportAcquisition, setAnalyticsUser } from '../analytics';
 import { AuthContext, type AuthStatus } from './AuthContext';
 import { dropSession, onSessionDropped, refreshSession } from './session';
 import { tokenStore } from './tokenStore';
@@ -53,6 +54,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   );
 
+  useEffect(() => setAnalyticsUser(user), [user]);
+
   const reloadUser = useCallback(async () => {
     setUser(await api.get<MeResponse>('/auth/me'));
   }, []);
@@ -63,7 +66,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (body: RegisterRequest) => setSession(await api.post<AuthResponse>('/auth/register', body)),
+    async (body: RegisterRequest) => {
+      setSession(await api.post<AuthResponse>('/auth/register', body));
+      void reportAcquisition();
+    },
     [setSession],
   );
 

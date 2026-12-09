@@ -1,5 +1,6 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { tokenStore } from '../auth/tokenStore';
+import { analyticsHeaders } from '../analytics';
 import { toApiError } from './errors';
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
@@ -29,6 +30,8 @@ export const http = axios.create({
 http.interceptors.request.use((config) => {
   const token = tokenStore.get();
   if (token) config.headers.set('Authorization', `Bearer ${token}`);
+  if (config.method && config.method !== 'get')
+    for (const [k, v] of Object.entries(analyticsHeaders())) config.headers.set(k, v);
   return config;
 });
 

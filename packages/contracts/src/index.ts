@@ -10,3 +10,4 @@ export * from './admin.js';
 export * from './billing.js';
 export * from './portability.js';
 export * from './format.js';
+export * from './analytics.js';

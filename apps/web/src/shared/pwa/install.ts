@@ -1,3 +1,4 @@
+import { track } from '@/shared/analytics';
 import { useSyncExternalStore } from 'react';
 
 /** Chromium's install event (not in the DOM typings). */
@@ -44,6 +45,7 @@ export function initInstallPrompt(): void {
     emit();
   });
   window.addEventListener('appinstalled', () => {
+    track('pwa.install', { step: 'installed' });
     installed = true;
     deferred = null;
     emit();
@@ -63,8 +65,10 @@ export async function promptInstall(): Promise<boolean> {
   if (!e) return false;
   deferred = null; // a prompt event can be used once
   emit();
+  track('pwa.install', { step: 'shown' });
   await e.prompt();
   const { outcome } = await e.userChoice;
+  track('pwa.install', { step: outcome });
   if (outcome === 'accepted') installed = true;
   emit();
   return outcome === 'accepted';
@@ -116,6 +120,7 @@ export function bannerAllowed(now = Date.now()): boolean {
 }
 
 export function dismissBanner(now = Date.now()): void {
+  track('pwa.install', { step: 'banner_dismissed' });
   const s = readState();
   writeState({ ...s, dismissals: s.dismissals + 1, until: now + SNOOZE_DAYS * 864e5 });
 }

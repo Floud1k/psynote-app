@@ -1,3 +1,4 @@
+import { trackFeature } from '@/shared/analytics';
 import { useEffect, useRef, type RefObject } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -66,6 +67,7 @@ export function useSwipeNav(
       const target = list[dir === 'next' ? i + 1 : i - 1];
       if (!target) return;
       cb(dir, target);
+      trackFeature('nav.swipe', { dir });
       navigate(target);
     };
     root.addEventListener('touchstart', onStart, { passive: true });

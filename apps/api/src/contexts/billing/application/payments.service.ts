@@ -9,9 +9,12 @@ import {
   accessFromProvider,
   BILLING_ACCOUNT_REPOSITORY,
   PAYMENT_GATEWAY,
+  PAYMENT_LEDGER,
   type BillingAccount,
   type BillingAccountRepository,
+  type PaidInvoice,
   type PaymentGateway,
+  type PaymentLedger,
   type ProviderStatus,
   type ProviderSubscription,
 } from '../domain/payments.js';
@@ -34,6 +37,7 @@ const HANDLED_EVENTS = new Set([
   'invoice.paid',
   'invoice.payment_failed',
 ]);
+// charge.refunded is handled too, but only for the payments ledger.
 
 interface UserDeletingEvent {
   type: 'identity.user_deleting';
@@ -55,6 +59,7 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
   constructor(
     @Inject(PAYMENT_GATEWAY) private readonly gateway: PaymentGateway | null,
     @Inject(BILLING_ACCOUNT_REPOSITORY) private readonly accounts: BillingAccountRepository,
+    @Inject(PAYMENT_LEDGER) private readonly ledger: PaymentLedger,
     @Inject(SUBSCRIPTION_REPOSITORY) private readonly subs: SubscriptionRepository,
     @Inject(PLAN_REPOSITORY) private readonly plans: PlanRepository,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -210,9 +215,33 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
   async handleWebhook(rawBody: Buffer, signature: string): Promise<void> {
     const gateway = this.requireGateway();
     const event = gateway.parseEvent(rawBody, signature);
+    if (event.invoice) await this.recordPayment(event.invoice);
+    if (event.refund) {
+      const invoiceId = await gateway.invoiceOfPayment(event.refund.paymentRef);
+      if (!invoiceId || !(await this.ledger.refund(invoiceId, event.refund.refundedMinor)))
+        this.logger.warn(`refund of ${event.refund.paymentRef}: no recorded invoice, ignored`);
+    }
     if (!HANDLED_EVENTS.has(event.type) || !event.subscriptionId) return;
     // Always read the current state: webhooks arrive out of order and may repeat.
     await this.syncProvider(await gateway.getSubscription(event.subscriptionId));
+  }
+
+  /** Stores the money an invoice brought (idempotent: one row per invoice). */
+  async recordPayment(invoice: PaidInvoice): Promise<void> {
+    const userId = invoice.userId ?? (invoice.customerId ? await this.ledger.userByCustomer(invoice.customerId) : null);
+    await this.ledger.record({ ...invoice, userId });
+  }
+
+  /** Loads every paid invoice from the provider into the ledger (safe to repeat). */
+  async backfillPayments(): Promise<{ invoices: number }> {
+    const gateway = this.requireGateway();
+    let invoices = 0;
+    for await (const invoice of gateway.paidInvoices()) {
+      await this.recordPayment(invoice);
+      invoices++;
+    }
+    await this.audit.record({ action: 'billing.payments.backfill', meta: { invoices } });
+    return { invoices };
   }
 
   /** Mirrors the provider's subscription into the billing account and the access subscription. */
