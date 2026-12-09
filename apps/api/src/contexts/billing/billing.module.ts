@@ -42,6 +42,7 @@ function paymentGateway(env: Env, override: PaymentGateway | undefined): Payment
         trialPriceMinor: env.TRIAL_PRICE_MINOR,
         paymentsEnabled: gateway !== null,
         appOrigin: env.APP_ORIGIN.replace(/\/+$/, ''),
+        publishableKey: gateway && env.STRIPE_PUBLISHABLE_KEY ? env.STRIPE_PUBLISHABLE_KEY : null,
       }),
     },
   ],

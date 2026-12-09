@@ -55,6 +55,8 @@ export const EnvSchema = z.object({
   /** Online payments: with a key, sign-up gives no free trial and plans are bought through Stripe Checkout. */
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  /** Publishable key (pk_…): the payment form is embedded in the app; without it Stripe's own page is used. */
+  STRIPE_PUBLISHABLE_KEY: z.string().regex(/^pk_(test|live)_/, 'Stripe publishable key (pk_test_… / pk_live_…)').optional(),
   /** Stripe Tax adds VAT by the buyer's country (needs Stripe Tax set up in the dashboard). */
   STRIPE_AUTOMATIC_TAX: bool(true),
   APP_ORIGIN: origin('http://localhost:5173'),

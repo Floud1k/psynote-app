@@ -41,7 +41,10 @@ class FakeGateway implements PaymentGateway {
 
   async createCheckout(input: CheckoutInput) {
     this.checkouts.push(input);
-    return { url: `https://checkout.test/${this.checkouts.length}` };
+    const n = this.checkouts.length;
+    return input.embedded
+      ? { url: null, clientSecret: `cs_test_${n}_secret_x` }
+      : { url: `https://checkout.test/${n}`, clientSecret: null };
   }
 
   /** The customer pays: a subscription appears (trialing when the trial was offered). */
@@ -108,7 +111,7 @@ let gateway: FakeGateway;
 
 beforeAll(async () => {
   gateway = new FakeGateway();
-  t = await startApp({ TRIAL_DAYS: '7', TRIAL_PRICE_MINOR: '250' }, '2026-12-08T09:00:00Z', [
+  t = await startApp({ TRIAL_DAYS: '7', TRIAL_PRICE_MINOR: '250', STRIPE_PUBLISHABLE_KEY: 'pk_test_psynote' }, '2026-12-08T09:00:00Z', [
     { provide: PAYMENT_GATEWAY_OVERRIDE, useValue: gateway },
   ]);
 });
@@ -159,6 +162,7 @@ describe('pricing', () => {
       trial: { days: 7, priceMinor: 250, currency: 'EUR' },
       plans: [{ key: 'month', title: '1 месяц', months: 1, priceMinor: 1500, currency: 'EUR' }],
       taxExclusive: true,
+      publishableKey: 'pk_test_psynote',
     });
   });
 });
@@ -181,7 +185,7 @@ describe('checkout', () => {
     const u = await registerUser(t);
     await t.http.post('/api/billing/checkout').set(u.auth).send({ planKey: 'month', returnTo: 'welcome' }).expect(200);
     const input = gateway.checkouts.at(-1)!;
-    expect(input.successUrl).toBe('http://localhost:5173/welcome?checkout={CHECKOUT_SESSION_ID}');
+    expect(input.returnUrl).toBe('http://localhost:5173/welcome?checkout={CHECKOUT_SESSION_ID}');
     expect(input.cancelUrl).toBe('http://localhost:5173/welcome');
     // Only the fixed destinations are accepted: never an arbitrary URL.
     await t.http
@@ -189,6 +193,21 @@ describe('checkout', () => {
       .set(u.auth)
       .send({ planKey: 'month', returnTo: 'https://evil.example' })
       .expect(400);
+  });
+
+  it('the payment form is embedded in the app when the client can show it', async () => {
+    const u = await registerUser(t);
+    const res = await t.http
+      .post('/api/billing/checkout')
+      .set(u.auth)
+      .send({ planKey: 'month', returnTo: 'welcome', embedded: true })
+      .expect(200);
+    expect(res.body).toEqual({ url: null, clientSecret: expect.stringMatching(/^cs_test_\d+_secret_/) });
+    expect(gateway.checkouts.at(-1)).toMatchObject({
+      embedded: true,
+      returnUrl: 'http://localhost:5173/welcome?checkout={CHECKOUT_SESSION_ID}',
+      trial: { days: 7 },
+    });
   });
 
   it('buys the paid trial, then the plan renews; cancel and resume; webhooks keep access in sync', async () => {
@@ -207,7 +226,8 @@ describe('checkout', () => {
       locale: 'pl',
       cancelUrl: 'http://localhost:5173/settings/subscription',
     });
-    expect(input.successUrl).toBe('http://localhost:5173/settings/subscription?checkout={CHECKOUT_SESSION_ID}');
+    expect(input.returnUrl).toBe('http://localhost:5173/settings/subscription?checkout={CHECKOUT_SESSION_ID}');
+    expect(input.embedded).toBe(false); // an older client that redirects
 
     // Back from Stripe: the result is applied without waiting for the webhook.
     const session = gateway.complete(input, t.clock.now());

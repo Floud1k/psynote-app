@@ -15,6 +15,7 @@ import {
   type PaidInvoice,
   type PaymentGateway,
   type PaymentLedger,
+  type StartedCheckout,
   type ProviderStatus,
   type ProviderSubscription,
 } from '../domain/payments.js';
@@ -130,6 +131,7 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
       trial: trialDays > 0 && plans[0] ? { days: trialDays, priceMinor: trialPriceMinor, currency: plans[0].currency } : null,
       plans: plans.map(({ key, title, months, priceMinor, currency }) => ({ key, title, months, priceMinor, currency })),
       taxExclusive: true,
+      publishableKey: this.config.publishableKey,
     };
   }
 
@@ -156,7 +158,8 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
     planKey: string,
     locale = 'auto',
     returnTo: CheckoutReturn = 'settings',
-  ): Promise<{ url: string }> {
+    embedded = false,
+  ): Promise<StartedCheckout> {
     const gateway = this.requireGateway();
     const plan = await this.plans.find(planKey);
     if (!plan || !plan.active) throw DomainError.notFound('Тариф');
@@ -180,10 +183,18 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
       plan: { key: plan.key, priceId },
       trial: offerTrial ? { days: this.config.trialDays, priceId: trialPriceId } : null,
       locale,
-      successUrl: `${back}?checkout={CHECKOUT_SESSION_ID}`,
+      returnUrl: `${back}?checkout={CHECKOUT_SESSION_ID}`,
       cancelUrl: back,
+      // Old clients (a cached PWA) still expect a page to go to.
+      embedded: embedded && !!this.config.publishableKey,
     });
-    await this.audit.record({ action: 'billing.checkout.start', targetType: 'user', targetId: user.id, ownerId: user.id, meta: { planKey, trial: offerTrial } });
+    await this.audit.record({
+      action: 'billing.checkout.start',
+      targetType: 'user',
+      targetId: user.id,
+      ownerId: user.id,
+      meta: { planKey, trial: offerTrial, embedded: !!res.clientSecret },
+    });
     return res;
   }
 

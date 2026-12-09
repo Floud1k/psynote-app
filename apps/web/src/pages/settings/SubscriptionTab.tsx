@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { CreditCard, ExternalLink } from 'lucide-react';
 import type { BillingView } from '@psynote/contracts';
 import { useBilling, useBillingActions } from '@/entities/billing/api';
@@ -128,6 +128,10 @@ function ManageStripe({ billing }: { billing: BillingView }): ReactNode {
 function Buy({ billing }: { billing: BillingView }): ReactNode {
   const { user } = useAuth();
   const { checkout } = useBillingActions();
+  const navigate = useNavigate();
+  // The payment form in the app (/checkout); Stripe's own page when it is not configured.
+  const buy = (planKey: string) =>
+    billing.publishableKey ? navigate(`/checkout?plan=${encodeURIComponent(planKey)}`) : checkout.mutate({ planKey });
   const trial = billing.trialEligible ? billing.trial : null;
   return (
     <Section title={trial ? tx('Начните пробный период') : tx('Оформить подписку')}>
@@ -145,7 +149,8 @@ function Buy({ billing }: { billing: BillingView }): ReactNode {
           <Button
             className="w-full"
             disabled={!!user?.impersonatedBy || checkout.isPending}
-            onClick={() => checkout.mutate({ planKey: plan.key })}
+            onClick={() => buy(plan.key)}
+            data-track="subscription.buy"
           >
             {trial
               ? tx('Начать за {{v0}}', { v0: price(trial.priceMinor, trial.currency) })
@@ -154,7 +159,9 @@ function Buy({ billing }: { billing: BillingView }): ReactNode {
         )}
       />
       <p className="text-caption text-muted-foreground">
-        {tx('Оплата на защищённой странице Stripe. Оформляя подписку, вы принимаете')}{' '}
+        {billing.publishableKey
+          ? tx('Платёж проводит Stripe — данные карты к нам не попадают. Оформляя подписку, вы принимаете')
+          : tx('Оплата на защищённой странице Stripe. Оформляя подписку, вы принимаете')}{' '}
         <Link to="/terms#subscription" className="text-cta hover:underline">
           {tx('условия использования')}
         </Link>{' '}

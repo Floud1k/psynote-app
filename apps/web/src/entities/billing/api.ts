@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { BillingView, CheckoutReturn, PricingView, RedirectResponse } from '@psynote/contracts';
+import type { BillingView, CheckoutResponse, CheckoutReturn, PricingView, RedirectResponse } from '@psynote/contracts';
 import { api } from '@/shared/api/client';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { currentLang } from '@/shared/i18n';
@@ -32,10 +32,13 @@ export function useBillingActions() {
     await qc.invalidateQueries({ queryKey: ['me', 'subscription'] });
   };
   return {
+    /** Stripe's own checkout page (used when the embedded form is not configured). */
     checkout: useMutation({
       mutationFn: ({ planKey, returnTo }: { planKey: string; returnTo?: CheckoutReturn }) =>
-        api.post<RedirectResponse>('/billing/checkout', { planKey, locale: currentLang(), returnTo }),
-      onSuccess: go,
+        api.post<CheckoutResponse>('/billing/checkout', { planKey, locale: currentLang(), returnTo }),
+      onSuccess: (r) => {
+        if (r.url) go({ url: r.url });
+      },
     }),
     confirm: useMutation({
       mutationFn: (sessionId: string) => api.post<BillingView>('/billing/checkout/confirm', { sessionId }),
@@ -48,4 +51,23 @@ export function useBillingActions() {
       onSuccess: go,
     }),
   };
+}
+
+/**
+ * A Checkout Session for the embedded payment form. Created once per plan and destination (the
+ * query cache also absorbs React's double mount); a server that cannot embed answers with a page
+ * URL instead, and the caller redirects.
+ */
+export function useEmbeddedCheckout(planKey: string | undefined, returnTo: CheckoutReturn) {
+  return useQuery({
+    queryKey: ['billing', 'checkout', planKey, returnTo],
+    queryFn: () =>
+      api.post<CheckoutResponse>('/billing/checkout', { planKey, locale: currentLang(), returnTo, embedded: true }),
+    enabled: !!planKey,
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    placeholderData: undefined,
+  });
 }

@@ -16,6 +16,8 @@ export interface BillingConfig {
   /** With online payments sign-up gives no free trial: the trial is bought at checkout. */
   paymentsEnabled: boolean;
   appOrigin: string;
+  /** Embedded payment form (Stripe Elements) when set; otherwise the hosted Checkout page. */
+  publishableKey: string | null;
 }
 
 export const DEFAULT_PLANS: PlanProps[] = [

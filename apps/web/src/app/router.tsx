@@ -16,6 +16,7 @@ const RegisterPage = lazy(() =>
 const PlaceholderPage = lazy(() => import('@/pages/placeholder/PlaceholderPage'));
 const PrivacyPage = lazy(() => import('@/pages/legal/LegalPage').then((m) => ({ default: m.PrivacyPage })));
 const WelcomePage = lazy(() => import('@/pages/onboarding/WelcomePage'));
+const CheckoutPage = lazy(() => import('@/pages/checkout/CheckoutPage'));
 const TermsPage = lazy(() => import('@/pages/legal/LegalPage').then((m) => ({ default: m.TermsPage })));
 const RefundPage = lazy(() => import('@/pages/legal/LegalPage').then((m) => ({ default: m.RefundPage })));
 const StartPage = lazy(() => import('@/pages/auth/StartPage').then((m) => ({ default: m.StartPage })));
@@ -101,6 +102,14 @@ export const routes: RouteObject[] = [
   {
     element: <RequireAuth />,
     children: [
+      {
+        path: '/checkout',
+        element: (
+          <Suspense fallback={null}>
+            <CheckoutPage />
+          </Suspense>
+        ),
+      },
       {
         path: '/welcome',
         element: (

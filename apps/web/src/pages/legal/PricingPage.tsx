@@ -3,38 +3,17 @@ import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, Check } from 'lucide-react';
 import { WITHDRAWAL_DAYS, type OfferPlan, type PricingView } from '@psynote/contracts';
 import { usePricing } from '@/entities/billing/api';
+import { periodLabel, planName, price } from '@/entities/billing/format';
 import { Logo } from '@/widgets/app-layout/Logo';
 import { LanguageSelect } from '@/widgets/app-layout/LanguageSelect';
 import { useAuth } from '@/shared/auth/AuthContext';
-import { currentLocale, tx } from '@/shared/i18n';
+import { tx } from '@/shared/i18n';
 import { plural } from '@/shared/lib/plural';
 import { Skeleton, cn } from '@/shared/ui';
 import { legalTexts } from './content';
 import { Copyright } from './Copyright';
 
-/** 1500 EUR → "15 €" / "€15", 250 → "2,50 €", by the UI language. */
-export function price(minor: number, currency: string): string {
-  return new Intl.NumberFormat(currentLocale(), {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: minor % 100 ? 2 : 0,
-    maximumFractionDigits: 2,
-  }).format(minor / 100);
-}
-
-/** Shown name of a plan, in the UI language (admin titles are internal and Russian). */
-export function planName(months: number): string {
-  if (months === 1) return tx('Помесячно');
-  if (months === 12) return tx('На год');
-  return tx('На {{v0}}', { v0: `${months} ${plural(months, ['месяц', 'месяца', 'месяцев'])}` });
-}
-
-/** "в месяц" / "за 6 месяцев" / "в год". */
-export function periodLabel(months: number): string {
-  if (months === 1) return tx('в месяц');
-  if (months === 12) return tx('в год');
-  return tx('за {{v0}}', { v0: `${months} ${plural(months, ['месяц', 'месяца', 'месяцев'])}` });
-}
+export { periodLabel, planName, price } from '@/entities/billing/format';
 
 /** Everything is included in both plans: the list is the same for the trial and the subscription. */
 const features = () => [

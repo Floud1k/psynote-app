@@ -75,6 +75,7 @@ describe('trialOffer', () => {
     trial: { days: 7, priceMinor: 250, currency: 'EUR' },
     plans: [{ key: 'month', title: '1 месяц', months: 1, priceMinor: 1500, currency: 'EUR' }],
     taxExclusive: true,
+    publishableKey: null,
     ...over,
   });
   it('says the trial is paid and what follows when payments are on', () => {

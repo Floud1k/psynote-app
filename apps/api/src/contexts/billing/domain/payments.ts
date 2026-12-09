@@ -50,8 +50,18 @@ export interface CheckoutInput {
   /** Paid introductory period: its one-time Price goes on the first invoice; null when not offered. */
   trial: { days: number; priceId: string | null } | null;
   locale: string;
-  successUrl: string;
+  /** Back to the app after paying; `{CHECKOUT_SESSION_ID}` is filled in by the provider. */
+  returnUrl: string;
+  /** Leaving the hosted page without paying (hosted mode only). */
   cancelUrl: string;
+  /** The app shows the payment form itself (Stripe Elements) instead of the hosted page. */
+  embedded: boolean;
+}
+
+/** Where the payment happens: the hosted page, or the embedded form with this session secret. */
+export interface StartedCheckout {
+  url: string | null;
+  clientSecret: string | null;
 }
 
 export interface CompletedCheckout {
@@ -109,7 +119,7 @@ export interface PaymentGateway {
   syncPlan(plan: CatalogPlan): Promise<{ productId: string; priceId: string }>;
   /** Same for the one-time trial fee. */
   syncTrial(input: { days: number; priceMinor: number; currency: string }): Promise<{ priceId: string }>;
-  createCheckout(input: CheckoutInput): Promise<{ url: string }>;
+  createCheckout(input: CheckoutInput): Promise<StartedCheckout>;
   getCheckout(sessionId: string): Promise<CompletedCheckout>;
   getSubscription(id: string): Promise<ProviderSubscription>;
   setCancelAtPeriodEnd(subscriptionId: string, cancel: boolean): Promise<ProviderSubscription>;

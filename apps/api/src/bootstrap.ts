@@ -43,11 +43,13 @@ export async function createApp(env: Env, opts: CreateAppOptions = {}): Promise<
         useDefaults: true,
         directives: {
           'default-src': ["'self'"],
-          'script-src': ["'self'"],
+          // Stripe.js and its frames: the payment form (Elements) and 3-D Secure.
+          'script-src': ["'self'", 'https://js.stripe.com', 'https://*.js.stripe.com'],
+          'frame-src': ['https://js.stripe.com', 'https://*.js.stripe.com', 'https://hooks.stripe.com'],
           'style-src': ["'self'", "'unsafe-inline'"],
-          'img-src': ["'self'", 'data:', 'blob:'],
+          'img-src': ["'self'", 'data:', 'blob:', 'https://*.stripe.com'],
           'font-src': ["'self'", 'data:'],
-          'connect-src': ["'self'"],
+          'connect-src': ["'self'", 'https://api.stripe.com'],
           'worker-src': ["'self'", 'blob:'],
           'manifest-src': ["'self'"],
           'frame-ancestors': ["'none'"],
@@ -92,6 +94,11 @@ function mountSpa(app: NestExpressApplication, env: Env): void {
           res.setHeader('Cache-Control', 'no-cache');
         else if (file.includes(`${path.sep}assets${path.sep}`))
           res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        // The payment form lives in Stripe's frames (another origin) and loads our font from here.
+        if (file.includes(`${path.sep}fonts${path.sep}`)) {
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+        }
       },
     }),
   );

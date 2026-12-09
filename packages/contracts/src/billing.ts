@@ -19,6 +19,8 @@ export const PricingView = z.object({
   plans: z.array(OfferPlan),
   /** VAT is added on top of the prices, by the buyer's country. */
   taxExclusive: z.boolean(),
+  /** Stripe publishable key: the payment form is embedded in the app; null = Stripe's own page. */
+  publishableKey: z.string().nullable(),
 });
 export type PricingView = z.infer<typeof PricingView>;
 
@@ -66,8 +68,17 @@ export const CheckoutRequest = z.object({
   planKey: z.string().min(1).max(40),
   locale: Locale,
   returnTo: CheckoutReturn.optional(),
+  /** The client can show the payment form itself (Stripe Elements); older clients redirect. */
+  embedded: z.boolean().optional(),
 });
 export type CheckoutRequest = z.infer<typeof CheckoutRequest>;
+
+/** Either a Stripe page to go to, or the session secret for the embedded payment form. */
+export const CheckoutResponse = z.object({
+  url: z.string().nullable(),
+  clientSecret: z.string().nullable(),
+});
+export type CheckoutResponse = z.infer<typeof CheckoutResponse>;
 
 export const ConfirmCheckoutRequest = z.object({ sessionId: z.string().min(1).max(255) });
 export type ConfirmCheckoutRequest = z.infer<typeof ConfirmCheckoutRequest>;

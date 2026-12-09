@@ -6,6 +6,7 @@ import {
   ConfirmCheckoutRequest,
   PortalRequest,
   type BillingView,
+  type CheckoutResponse,
   type PricingView,
   type RedirectResponse,
 } from '@psynote/contracts';
@@ -39,9 +40,9 @@ export class BillingController {
   @AllowExpired()
   @HttpCode(200)
   @Post('checkout')
-  checkout(@CurrentUser() user: AuthUser, @ZBody(CheckoutRequest) body: CheckoutRequest): Promise<RedirectResponse> {
+  checkout(@CurrentUser() user: AuthUser, @ZBody(CheckoutRequest) body: CheckoutRequest): Promise<CheckoutResponse> {
     assertOwnSession(user);
-    return this.payments.checkout(user, body.planKey, body.locale, body.returnTo);
+    return this.payments.checkout(user, body.planKey, body.locale, body.returnTo, body.embedded);
   }
 
   @AllowExpired()

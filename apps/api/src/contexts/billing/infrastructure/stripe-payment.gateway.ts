@@ -9,6 +9,7 @@ import type {
   PaymentEvent,
   PaymentGateway,
   ProviderStatus,
+  StartedCheckout,
   ProviderSubscription,
 } from '../domain/payments.js';
 
@@ -132,7 +133,7 @@ export class StripePaymentGateway implements PaymentGateway {
     });
   }
 
-  async createCheckout(input: CheckoutInput): Promise<{ url: string }> {
+  async createCheckout(input: CheckoutInput): Promise<StartedCheckout> {
     const { plan, trial } = input;
     const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [{ price: plan.priceId, quantity: 1 }];
     // One-time price on the first invoice: charged right away, while the subscription is trialing.
@@ -152,17 +153,32 @@ export class StripePaymentGateway implements PaymentGateway {
         },
         metadata: { userId: input.userId, planKey: plan.key },
         automatic_tax: { enabled: this.automaticTax },
-        // VAT needs the buyer's country; businesses can enter a VAT id (reverse charge).
-        billing_address_collection: this.automaticTax ? 'required' : 'auto',
+        // Businesses can enter a VAT id (reverse charge).
         tax_id_collection: { enabled: this.automaticTax },
         allow_promotion_codes: true,
-        locale: (CHECKOUT_LOCALES.has(input.locale) ? input.locale : 'auto') as Stripe.Checkout.SessionCreateParams.Locale,
-        success_url: input.successUrl,
-        cancel_url: input.cancelUrl,
+        ...(input.embedded
+          ? {
+              // Stripe Elements in the app: the Payment Element asks for the country/postcode VAT needs;
+              // the language comes from Stripe.js on the page.
+              ui_mode: 'elements' as const,
+              billing_address_collection: 'auto' as const,
+              return_url: input.returnUrl,
+            }
+          : {
+              // VAT needs the buyer's country.
+              billing_address_collection: this.automaticTax ? ('required' as const) : ('auto' as const),
+              locale: (CHECKOUT_LOCALES.has(input.locale) ? input.locale : 'auto') as Stripe.Checkout.SessionCreateParams.Locale,
+              success_url: input.returnUrl,
+              cancel_url: input.cancelUrl,
+            }),
       }),
     );
+    if (input.embedded) {
+      if (!session.client_secret) throw new DomainError('PAYMENT_PROVIDER_ERROR', 'Не удалось открыть оплату');
+      return { url: null, clientSecret: session.client_secret };
+    }
     if (!session.url) throw new DomainError('PAYMENT_PROVIDER_ERROR', 'Не удалось открыть страницу оплаты');
-    return { url: session.url };
+    return { url: session.url, clientSecret: null };
   }
 
   async getCheckout(sessionId: string): Promise<CompletedCheckout> {

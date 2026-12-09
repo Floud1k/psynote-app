@@ -82,6 +82,8 @@ const FEATURES: Record<string, string> = {
   'post /billing/resume': tx('Возобновление подписки'),
   'post /billing/portal': tx('Платёжный кабинет'),
   'nav.swipe': tx('Навигация свайпом'),
+  'billing.pay': tx('Нажали «Оплатить»'),
+  'billing.promo': tx('Применили промокод'),
 };
 
 /** Product areas: the first path segment of a feature. */
@@ -134,6 +136,7 @@ const SCREENS: [RegExp, string][] = [
   [/^\/home/, tx('Дом')],
   [/^\/settings/, tx('Настройки')],
   [/^\/welcome/, tx('Онбординг')],
+  [/^\/checkout/, tx('Оплата')],
   [/^\/login/, tx('Вход')],
   [/^\/register/, tx('Регистрация')],
   [/^\/start/, tx('Регистрация с оплатой')],

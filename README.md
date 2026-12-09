@@ -126,7 +126,7 @@ pnpm dev                           # API на :3000 и веб на :5173 (про
    | `APP_ORIGIN` | публичный URL сервиса (тот же, что `APP_URL`) |
    | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | первый администратор |
    | `COOKIE_SECURE` | `true` (по умолчанию) |
-   | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | онлайн-оплата, см. ниже (необязательно) |
+   | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PUBLISHABLE_KEY` | онлайн-оплата, см. ниже (необязательно) |
    | `TRIAL_DAYS`, `TRIAL_PRICE_MINOR` | пробный период: 7 дней за 250 центов по умолчанию |
 
    Остальные переменные описаны в `.env.example`. Healthcheck `/api/health` настроен в `railway.json`.
@@ -135,14 +135,15 @@ pnpm dev                           # API на :3000 и веб на :5173 (про
 
 Без `STRIPE_SECRET_KEY` оплата выключена: при регистрации даётся бесплатный пробный период (`TRIAL_DAYS`), подписку продлевает администратор. С ключом:
 - после регистрации доступа нет (только чтение), пока пользователь не оформит подписку в **Настройки → Подписка**;
-- оформление идёт через Stripe Checkout по каталогу: каждый тариф из админки — Product `psynote_plan_<ключ>` и Price с lookup_key, пробный период — Product `psynote_trial`. Каталог синхронизируется при старте, при сохранении тарифа и кнопкой «Синхронизировать со Stripe»; смена цены создаёт новую Price, старая архивируется. Тарифы берутся из админки (**Тарифы**: цена без НДС, период 1–36 месяцев, активные показываются покупателям). Первый раз добавляется платный пробный период: `TRIAL_DAYS` дней за `TRIAL_PRICE_MINOR` (в центах). Пробный период даётся один раз на аккаунт;
+- оплата встроена в приложение: страница `/start` (регистрация с оплатой) и `/checkout?plan=…` (из **Настройки → Подписка**) показывают форму Stripe Elements в стиле приложения, рядом — что входит в подписку и за что деньги. Под капотом это Checkout Session с `ui_mode: elements`, поэтому пробный период, НДС (Stripe Tax), VAT ID и промокоды работают как раньше. Без `STRIPE_PUBLISHABLE_KEY` покупатель уходит на страницу Stripe Checkout;
+- каталог: каждый тариф из админки — Product `psynote_plan_<ключ>` и Price с lookup_key, пробный период — Product `psynote_trial`. Каталог синхронизируется при старте, при сохранении тарифа и кнопкой «Синхронизировать со Stripe»; смена цены создаёт новую Price, старая архивируется. Тарифы берутся из админки (**Тарифы**: цена без НДС, период 1–36 месяцев, активные показываются покупателям). Первый раз добавляется платный пробный период: `TRIAL_DAYS` дней за `TRIAL_PRICE_MINOR` (в центах). Пробный период даётся один раз на аккаунт;
 - НДС начисляется сверху Stripe Tax по стране покупателя (`STRIPE_AUTOMATIC_TAX=true`). Компании могут указать VAT ID;
 - отмена в конце периода и возобновление — кнопками в настройках; карта и счета — в Stripe Billing Portal;
 - состояние подписки синхронизируется вебхуками, а также сразу после возврата с оплаты.
 
 Настройка:
-1. Stripe → **Developers → API keys**: секретный ключ → `STRIPE_SECRET_KEY`.
-2. **Developers → Webhooks → Add endpoint**: `https://<домен>/api/billing/stripe/webhook`, события `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`, `customer.subscription.resumed`, `invoice.paid`, `invoice.payment_failed`. Signing secret → `STRIPE_WEBHOOK_SECRET`.
+1. Stripe → **Developers → API keys**: секретный ключ → `STRIPE_SECRET_KEY`, публикуемый (`pk_…`) → `STRIPE_PUBLISHABLE_KEY`.
+2. **Developers → Webhooks → Add endpoint**: `https://<домен>/api/billing/stripe/webhook`, события `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`, `customer.subscription.resumed`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded` (возвраты для отчёта о выручке). Signing secret → `STRIPE_WEBHOOK_SECRET`.
 3. **Settings → Tax**: адрес компании и регистрации (OSS) — без этого Checkout с `automatic_tax` не создаётся. Если Stripe Tax не нужен, задайте `STRIPE_AUTOMATIC_TAX=false`.
 4. **Settings → Billing → Customer portal**: включите портал (отмена, смена карты, счета).
 5. Проверьте на тестовых ключах (`sk_test_…`, карта `4242 4242 4242 4242`), затем замените на боевые.
