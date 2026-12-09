@@ -163,7 +163,10 @@ describe('admin: impersonation and audit', () => {
     expect(entry.actorEmail).toBe('admin@psynote.test');
     const byTarget = await t.http.get(`/api/admin/audit?targetType=user&targetId=${entry.targetId}`).set(admin.auth).expect(200);
     expect(byTarget.body.total).toBeGreaterThan(0);
-    const dated = await t.http.get('/api/admin/audit?from=2026-12-08&to=2026-12-08').set(admin.auth).expect(200);
+    // The day the entry was written (UTC, as the filter reads it), not a fixed date: audit rows are
+    // stamped by the database, so a hard-coded day stops matching once the calendar moves on.
+    const day = new Date(entry.at).toISOString().slice(0, 10);
+    const dated = await t.http.get(`/api/admin/audit?from=${day}&to=${day}`).set(admin.auth).expect(200);
     expect(dated.body.total).toBeGreaterThan(0);
   });
 });
