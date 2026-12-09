@@ -273,7 +273,10 @@ function Supervision(): ReactNode {
               ))}
             </ul>
           ) : (
-            <p className="text-meta text-muted-foreground">{tx('Записей пока нет.')}</p>
+            <EmptyState
+              title={tx('Записей пока нет.')}
+              description={tx('Отмечайте супервизии и личную терапию — здесь будут часы и расходы за год.')}
+            />
           )}
         </Section>
       </div>

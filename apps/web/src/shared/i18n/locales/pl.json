@@ -1389,5 +1389,15 @@
   "Что входит в подписку": "Co obejmuje subskrypcja",
   "Шифрование, сервер и резервные копии стоят денег каждый месяц — подписка их оплачивает.": "Szyfrowanie, serwer i kopie zapasowe kosztują co miesiąc — subskrypcja je opłaca.",
   "за {{v0}} {{v1}}": "za {{v0}} {{v1}}",
-  "после ввода страны": "po podaniu kraju"
+  "после ввода страны": "po podaniu kraju",
+  "Выгода {{v0}}%": "Oszczędzasz {{v0}}%",
+  "≈ {{v0}} в месяц": "≈ {{v0}} miesięcznie",
+  "Запишите клиента на первую встречу — здесь появится история, оплаты и заметки.": "Zapisz klienta na pierwsze spotkanie — pojawi się tu historia, płatności i notatki.",
+  "Записывайте то, что важно помнить о клиенте: история, договорённости, наблюдения.": "Zapisuj to, co ważne o kliencie: historia, ustalenia, obserwacje.",
+  "Дневник — только для вас: что осталось после сессий, чувства, мысли к супервизии.": "Dziennik jest tylko dla ciebie: co zostało po sesjach, uczucia, myśli na superwizję.",
+  "День свободен.": "Dzień jest wolny.",
+  "Добавьте первую трату — здесь появятся категории и сколько ушло за месяц.": "Dodaj pierwszy wydatek — pojawią się tu kategorie i suma za miesiąc.",
+  "Отмечайте супервизии и личную терапию — здесь будут часы и расходы за год.": "Zapisuj superwizje i własną terapię — tu będą godziny i koszty za rok.",
+  "Подробный список": "Lista szczegółowa",
+  "Компактный список": "Lista kompaktowa"
 }

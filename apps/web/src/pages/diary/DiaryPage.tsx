@@ -45,7 +45,11 @@ export function DiaryPage(): ReactNode {
           ))}
         </ul>
       ) : (
-        <EmptyState title={tx('В этом месяце записей нет')} />
+        <EmptyState
+          icon={<Pencil className="size-6" />}
+          title={tx('В этом месяце записей нет')}
+          description={tx('Дневник — только для вас: что осталось после сессий, чувства, мысли к супервизии.')}
+        />
       )}
     </Page>
   );

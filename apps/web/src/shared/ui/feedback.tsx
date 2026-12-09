@@ -29,8 +29,13 @@ interface EmptyStateProps {
 export function EmptyState({ icon, title, description, action }: EmptyStateProps): ReactNode {
   return (
     <div className="border-border flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-12 text-center">
-      {icon ? <div className="text-muted-foreground">{icon}</div> : null}
-      <div className="space-y-1">
+      {/* The icon sits in a soft disc of the theme's accent: friendlier than a grey glyph. */}
+      {icon ? (
+        <div className="bg-cta/10 text-cta grid size-12 place-items-center rounded-full" aria-hidden>
+          {icon}
+        </div>
+      ) : null}
+      <div className="max-w-sm space-y-1">
         <p className="text-sm font-medium">{title}</p>
         {description ? <p className="text-muted-foreground text-sm">{description}</p> : null}
       </div>

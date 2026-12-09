@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Plus, StickyNote, Trash2 } from 'lucide-react';
+import { CalendarPlus, Plus, StickyNote, Trash2 } from 'lucide-react';
 import { useCalendar, useSessions } from '@/entities/practice/api';
 import { useDayNotes, useJournalMutations } from '@/entities/journal/api';
 import { PageHeader } from '@/shared/data-ui/PageHeader';
@@ -181,7 +181,18 @@ function DayPanel({
             ))}
           </ul>
         ) : (
-          <EmptyState title={tx('Записей нет')} />
+          <EmptyState
+            icon={<CalendarPlus className="size-6" />}
+            title={tx('Записей нет')}
+            description={tx('День свободен.')}
+            action={
+              <Button asChild size="sm" variant="secondary">
+                <Link to={`/sessions/new?date=${date}`}>
+                  <Plus className="size-4" /> {tx('Записать')}
+                </Link>
+              </Button>
+            }
+          />
         )}
       </Section>
       <Section

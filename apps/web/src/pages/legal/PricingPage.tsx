@@ -12,6 +12,7 @@ import { plural } from '@/shared/lib/plural';
 import { Skeleton, cn } from '@/shared/ui';
 import { legalTexts } from './content';
 import { Copyright } from './Copyright';
+import { monthlyMinor, planSaving } from './saving';
 
 export { periodLabel, planName, price } from '@/entities/billing/format';
 
@@ -172,6 +173,8 @@ export function PlanCards({
       note: tx('Продлевается автоматически. Отменить можно в любой момент.'),
       highlight: plans.length > 1 ? p === best : true,
       plan: p,
+      saving: planSaving(p, plans),
+      monthly: p.months > 1 ? price(monthlyMinor(p), p.currency) : null,
     })),
   ];
   return (
@@ -184,13 +187,25 @@ export function PlanCards({
             c.highlight && 'outline-cta outline-2 -outline-offset-2',
           )}
         >
-          <h2 className="text-title font-semibold">{c.name}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-title font-semibold">{c.name}</h2>
+            {'saving' in c && c.saving ? (
+              <span className="bg-good-wash text-good text-label rounded-full px-2.5 py-1 font-semibold">
+                {tx('Выгода {{v0}}%', { v0: c.saving })}
+              </span>
+            ) : null}
+          </div>
           <p className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-[2.75rem] leading-none font-bold tracking-tight tabular-nums">{c.price}</span>
             <span className="text-meta text-muted-foreground">
               {c.per} · {tx('+ НДС')}
             </span>
           </p>
+          {'monthly' in c && c.monthly ? (
+            <p className="text-meta text-muted-foreground -mt-2">
+              {tx('≈ {{v0}} в месяц', { v0: c.monthly })}
+            </p>
+          ) : null}
           <p className="text-meta text-muted-foreground">{c.note}</p>
           <ul className="text-control flex flex-col gap-2">
             {features().map((f) => (

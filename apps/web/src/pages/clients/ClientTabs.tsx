@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Check, Package, Pencil, Trash2 } from 'lucide-react';
+import { Link } from 'react-router';
+import { CalendarPlus, Check, Package, Pencil, StickyNote, Trash2 } from 'lucide-react';
 import type { ClientDetail } from '@psynote/contracts';
 import {
   useClientHistory,
@@ -47,7 +48,18 @@ export function HistoryTab({ clientId }: { clientId: string }): ReactNode {
           ))}
         </ul>
       ) : (
-        <EmptyState title={tx('Встреч пока не было')} />
+        <EmptyState
+          icon={<CalendarPlus className="size-6" />}
+          title={tx('Встреч пока не было')}
+          description={tx('Запишите клиента на первую встречу — здесь появится история, оплаты и заметки.')}
+          action={
+            <Button asChild size="sm">
+              <Link to={`/sessions/new?clientId=${clientId}`}>
+                <CalendarPlus className="size-4" /> {tx('Записать')}
+              </Link>
+            </Button>
+          }
+        />
       )}
     </Section>
   );
@@ -200,7 +212,11 @@ export function NotesTab({ clientId }: { clientId: string }): ReactNode {
           ))}
         </ul>
       ) : (
-        <EmptyState title={tx('Заметок пока нет')} />
+        <EmptyState
+          icon={<StickyNote className="size-6" />}
+          title={tx('Заметок пока нет')}
+          description={tx('Записывайте то, что важно помнить о клиенте: история, договорённости, наблюдения.')}
+        />
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 import { ConsentHint } from '@/widgets/practice/client-time';
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Plus, UserRound, Users } from 'lucide-react';
+import { LayoutList, Plus, Rows3, UserRound, Users } from 'lucide-react';
 import { type ClientSummary, type SessionMode } from '@psynote/contracts';
 import { SESSION_MODE_LABEL } from '@/shared/lib/labels';
 import { useClients, useCreateClient } from '@/entities/practice/api';
@@ -37,10 +37,34 @@ export function filterClients(list: ClientSummary[], filter: Filter): ClientSumm
   return list;
 }
 
+const COMPACT_KEY = 'psynote.clients.compact';
+
+/** One-line rows for long client lists; the choice is kept on this device. */
+function useCompactList(): [boolean, () => void] {
+  const [compact, setCompact] = useState(() => {
+    try {
+      return localStorage.getItem(COMPACT_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggle = () =>
+    setCompact((v) => {
+      try {
+        localStorage.setItem(COMPACT_KEY, v ? '0' : '1');
+      } catch {
+        // private mode: not remembered
+      }
+      return !v;
+    });
+  return [compact, toggle];
+}
+
 export default function ClientsPage(): ReactNode {
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [creating, setCreating] = useState(false);
+  const [compact, toggleCompact] = useCompactList();
   const query = q.trim();
   const { data, isLoading } = useClients({
     ...(query ? { q: query } : {}),
@@ -82,6 +106,17 @@ export default function ClientsPage(): ReactNode {
             {tx('Архив')}
           </ToggleChip>
         </div>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="sm:ml-auto"
+          aria-pressed={compact}
+          aria-label={compact ? tx('Подробный список') : tx('Компактный список')}
+          title={compact ? tx('Подробный список') : tx('Компактный список')}
+          onClick={toggleCompact}
+        >
+          {compact ? <LayoutList className="size-4" /> : <Rows3 className="size-4" />}
+        </Button>
       </div>
 
       <section className="bg-paper rounded-card shadow-paper p-2 sm:p-3">
@@ -89,44 +124,63 @@ export default function ClientsPage(): ReactNode {
           <Skeleton className="h-64" />
         ) : list.length ? (
           <ul className="divide-line flex flex-col divide-y">
-            {list.map((c) => (
-              <li key={c.id}>
-                <Link
-                  to={`/clients/${c.id}`}
-                  className="hover:bg-paper-sunk rounded-well flex items-center gap-3 px-3 py-3 transition-colors"
-                >
-                  <span className="bg-cta/12 text-cta grid size-10 shrink-0 place-items-center rounded-full font-semibold">
-                    {c.name.slice(0, 1).toUpperCase()}
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-item truncate font-semibold">{c.name}</span>
-                    <span className="text-caption text-muted-foreground truncate">
-                      {c.match
-                        ? c.match
-                        : [
-                            SESSION_MODE_LABEL[c.mode],
-                            `${c.sessionsDone} ${plural(c.sessionsDone, ['встреча', 'встречи', 'встреч'])}`,
-                            c.sessionsPlanned ? tx('запланировано {{v0}}', { v0: c.sessionsPlanned }) : null,
-                            c.nextSession
-                              ? tx('следующая {{v0}} в {{v1}}', {
-                                  v0: dayMonth(c.nextSession.date),
-                                  v1: c.nextSession.time,
-                                })
-                              : null,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
+            {list.map((c) =>
+              compact ? (
+                // Compact: one line per client — name, next meeting, unpaid — for long lists.
+                <li key={c.id}>
+                  <Link
+                    to={`/clients/${c.id}`}
+                    className="hover:bg-paper-sunk rounded-well flex items-center gap-3 px-3 py-1.5 transition-colors"
+                  >
+                    <span className="text-control min-w-0 flex-1 truncate font-semibold">{c.name}</span>
+                    <span className="text-caption text-muted-foreground hidden shrink-0 sm:inline">
+                      {c.nextSession ? `${dayMonth(c.nextSession.date)}, ${c.nextSession.time}` : '—'}
                     </span>
-                  </span>
-                  {c.archived ? <Pill>{tx('Архив')}</Pill> : null}
-                  {c.debtMinor > 0 ? (
-                    <Pill tone="warning">
-                      {tx('Не оплачено')} {formatMoney(c.debtMinor)}
-                    </Pill>
-                  ) : null}
-                </Link>
-              </li>
-            ))}
+                    {c.archived ? <Pill>{tx('Архив')}</Pill> : null}
+                    {c.debtMinor > 0 ? <Pill tone="warning">{formatMoney(c.debtMinor)}</Pill> : null}
+                  </Link>
+                </li>
+              ) : (
+                <li key={c.id}>
+                  <Link
+                    to={`/clients/${c.id}`}
+                    className="hover:bg-paper-sunk rounded-well flex items-center gap-3 px-3 py-3 transition-colors"
+                  >
+                    <span className="bg-cta/12 text-cta grid size-10 shrink-0 place-items-center rounded-full font-semibold">
+                      {c.name.slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-item truncate font-semibold">{c.name}</span>
+                      <span className="text-caption text-muted-foreground truncate">
+                        {c.match
+                          ? c.match
+                          : [
+                              SESSION_MODE_LABEL[c.mode],
+                              `${c.sessionsDone} ${plural(c.sessionsDone, ['встреча', 'встречи', 'встреч'])}`,
+                              c.sessionsPlanned
+                                ? tx('запланировано {{v0}}', { v0: c.sessionsPlanned })
+                                : null,
+                              c.nextSession
+                                ? tx('следующая {{v0}} в {{v1}}', {
+                                    v0: dayMonth(c.nextSession.date),
+                                    v1: c.nextSession.time,
+                                  })
+                                : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                      </span>
+                    </span>
+                    {c.archived ? <Pill>{tx('Архив')}</Pill> : null}
+                    {c.debtMinor > 0 ? (
+                      <Pill tone="warning">
+                        {tx('Не оплачено')} {formatMoney(c.debtMinor)}
+                      </Pill>
+                    ) : null}
+                  </Link>
+                </li>
+              ),
+            )}
           </ul>
         ) : (
           <EmptyState

@@ -88,7 +88,11 @@ export function HomePage(): ReactNode {
             ))}
           </ul>
         ) : (
-          <EmptyState title={tx('Трат пока нет')} />
+          <EmptyState
+            icon={<ChartPie className="size-6" />}
+            title={tx('Трат пока нет')}
+            description={tx('Добавьте первую трату — здесь появятся категории и сколько ушло за месяц.')}
+          />
         )}
       </Section>
     </Page>
