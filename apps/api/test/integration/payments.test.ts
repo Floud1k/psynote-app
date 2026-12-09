@@ -142,7 +142,7 @@ describe('catalog sync', () => {
   it('a price change in the admin panel gets a new Stripe price; other edits keep it', async () => {
     const admin = await loginAdmin(t);
     const before = gateway.prices.get('psynote_plan_year')!.id;
-    const plan = { key: 'year', title: '1 год', months: 12, priceMinor: 18000, currency: 'EUR', active: false, sort: 3 };
+    const plan = { key: 'year', title: '1 год', months: 12, priceMinor: 15300, currency: 'EUR', active: true, sort: 3 };
     await t.http.patch('/api/admin/plans/year').set(admin.auth).send({ ...plan, title: 'Год' }).expect(200);
     expect(gateway.prices.get('psynote_plan_year')!.id).toBe(before);
     await t.http.patch('/api/admin/plans/year').set(admin.auth).send({ ...plan, priceMinor: 15000 }).expect(200);
@@ -160,7 +160,10 @@ describe('pricing', () => {
     expect(res.body).toEqual({
       paymentsEnabled: true,
       trial: { days: 7, priceMinor: 250, currency: 'EUR' },
-      plans: [{ key: 'month', title: '1 месяц', months: 1, priceMinor: 1500, currency: 'EUR' }],
+      plans: [
+        { key: 'month', title: '1 месяц', months: 1, priceMinor: 1500, currency: 'EUR' },
+        { key: 'year', title: '1 год', months: 12, priceMinor: 15300, currency: 'EUR' },
+      ],
       taxExclusive: true,
       publishableKey: 'pk_test_psynote',
     });

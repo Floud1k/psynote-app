@@ -95,7 +95,7 @@ describe('admin: subscriptions and plans', () => {
     expect(ext.body).toMatchObject({ kind: 'paid', planKey: 'month', state: 'active' });
     // 7-day trial + 1 month from its end
     expect(ext.body.expiresAt.slice(0, 10)).toBe('2027-01-15');
-    // Inactive plans (the 6- and 12-month ones are off by default) cannot be sold.
+    // Inactive plans (the 6-month one is off by default) cannot be sold.
     await t.http.post(`/api/admin/users/${u.id}/subscription/extend`).set(admin.auth).send({ planKey: 'half' }).expect(422);
 
     const set = await t.http

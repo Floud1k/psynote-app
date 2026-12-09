@@ -23,7 +23,8 @@ export interface BillingConfig {
 export const DEFAULT_PLANS: PlanProps[] = [
   { key: 'month', title: '1 месяц', months: 1, priceMinor: 1500, currency: 'EUR', active: true, sort: 1 },
   { key: 'half', title: '6 месяцев', months: 6, priceMinor: 9000, currency: 'EUR', active: false, sort: 2 },
-  { key: 'year', title: '1 год', months: 12, priceMinor: 18000, currency: 'EUR', active: false, sort: 3 },
+  // A year is 15% cheaper than twelve months (migration 0007 does the same for an existing database).
+  { key: 'year', title: '1 год', months: 12, priceMinor: 15300, currency: 'EUR', active: true, sort: 3 },
 ];
 
 interface UserRegisteredEvent {
