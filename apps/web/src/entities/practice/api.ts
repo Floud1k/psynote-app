@@ -35,6 +35,7 @@ import type {
 } from '@psynote/contracts';
 import { useApiMutation } from '@/shared/api/mutation';
 import { api } from '@/shared/api/client';
+import { suggestInstall } from '@/shared/pwa/hint';
 
 export const pk = {
   all: ['practice'] as const,
@@ -197,7 +198,11 @@ export function useBookSession() {
   const inv = useInvalidate();
   return useMutation({
     mutationFn: (b: BookSessionRequest) => api.post<SessionDetail>('/sessions', b),
-    onSuccess: inv,
+    onSuccess: () => {
+      inv();
+      // A good moment to offer the home-screen app (once per device).
+      suggestInstall();
+    },
   });
 }
 

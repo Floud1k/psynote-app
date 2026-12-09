@@ -11,6 +11,7 @@ import { NewYearSnow } from '@/shared/fx/newYearEgg';
 
 installRipple();
 import { ImpersonationBanner, SubscriptionBanner } from './Banners';
+import { InstallBanner, InstallHelpHost } from '@/widgets/install/Install';
 import { MobileNav } from './MobileNav';
 import { Railbar } from './Railbar';
 import { activeItem, visibleMenu } from './menu';
@@ -75,6 +76,7 @@ export function AppLayout(): ReactNode {
         </div>
       )}
 
+      <InstallHelpHost />
       <main ref={mainRef} className="min-w-0 flex-1 md:min-h-0">
         <ScrollArea
           className="h-full"
@@ -83,6 +85,7 @@ export function AppLayout(): ReactNode {
           <div className="flex w-full max-w-6xl flex-col gap-3">
             <ImpersonationBanner />
             <SubscriptionBanner />
+            {sectionKey === 'today' ? <InstallBanner /> : null}
             {/* Material "fade through" when the section changes; tabs inside a page don't re-animate. */}
             <div key={sectionKey} className={cn(pageAnim, 'flex flex-col gap-3')}>
               <Outlet />

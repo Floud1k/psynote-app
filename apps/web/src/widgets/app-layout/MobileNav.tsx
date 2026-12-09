@@ -7,6 +7,7 @@ import { ThemeSwitch } from './AccountMenu';
 import { LanguageSelect } from './LanguageSelect';
 import type { MenuItem } from './menu';
 import { sectionVar } from './railStyles';
+import { InstallMenuItem } from '@/widgets/install/Install';
 import { tx } from '@/shared/i18n';
 
 /**
@@ -88,6 +89,7 @@ export function MobileNav({
             </li>
           ))}
         </ul>
+        <InstallMenuItem className={cn(row, 'mt-1')} />
         <div className="mt-3 flex items-center gap-2 px-1">
           <ThemeSwitch compact />
           <LanguageSelect compact />

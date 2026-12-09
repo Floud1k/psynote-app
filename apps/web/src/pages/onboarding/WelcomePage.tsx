@@ -26,6 +26,7 @@ import {
 } from '@/shared/ui';
 import { Logo } from '@/widgets/app-layout/Logo';
 import { LanguageSelect } from '@/widgets/app-layout/LanguageSelect';
+import { InstallCard } from '@/widgets/install/Install';
 
 const DURATIONS = [30, 45, 50, 60, 90];
 /** Monday-first order of getDay() numbers. */
@@ -285,6 +286,7 @@ function Welcome(): ReactNode {
                 disabled={busy}
                 primary
               />
+              <InstallCard />
               <CommunityLink />
             </>
           ) : (
@@ -306,6 +308,7 @@ function Welcome(): ReactNode {
                   disabled={busy}
                 />
               </div>
+              <InstallCard />
               <CommunityLink />
             </>
           )}

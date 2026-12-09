@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { DataTab } from './DataTab';
 import { SubscriptionTab } from './SubscriptionTab';
+import { InstallCard } from '@/widgets/install/Install';
 import { useResettableState } from '@/shared/lib/useSyncedState';
 import { useNavigate, useParams } from 'react-router';
 import { Plus, Trash2, X } from 'lucide-react';
@@ -403,6 +404,7 @@ function Appearance(): ReactNode {
   };
   return (
     <div className="flex flex-col gap-4">
+      <InstallCard />
       <Section title={tx('Язык')}>
         <div className="max-w-xs">
           <LanguageSelect />
