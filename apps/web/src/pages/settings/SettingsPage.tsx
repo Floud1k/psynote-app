@@ -423,7 +423,7 @@ function Appearance(): ReactNode {
       <Section title={tx('Работа')}>
         <LabeledSwitch
           label={tx('Домашний режим')}
-          hint={tx('Раздел «Дом» для личных трат')}
+          hint={tx('Раздел «Дом» для личных расходов')}
           checked={s.homeMode}
           onCheckedChange={(v) => save({ homeMode: v })}
         />

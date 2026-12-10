@@ -67,14 +67,14 @@ export class FinanceService {
 
   async updateExpense(owner: OwnerId, id: string, patch: { name?: string; amountMinor?: number }): Promise<ExpenseData> {
     const e = await this.expenses.find(owner, id);
-    if (!e) throw DomainError.notFound('Трата');
+    if (!e) throw DomainError.notFound('Запись о расходе');
     const next = { ...e, ...patch };
     await this.expenses.save(next);
     return next;
   }
 
   async deleteExpense(owner: OwnerId, id: string): Promise<void> {
-    if (!(await this.expenses.find(owner, id))) throw DomainError.notFound('Трата');
+    if (!(await this.expenses.find(owner, id))) throw DomainError.notFound('Запись о расходе');
     await this.expenses.delete(owner, id);
   }
 
@@ -190,8 +190,8 @@ export class FinanceService {
   taxReportCsv(r: TaxReport, currency = 'BYN'): string {
     const head =
       `PsyNote — отчёт о доходах: ${r.name}\n` +
-      `Ставка налога: ${String(r.rate).replace('.', ',')}%, база: ${r.base === 'income' ? 'доход' : 'доход минус траты'}\n\n`;
-    const lines = [`Месяц;Сессий;Доход, ${currency};Траты, ${currency};Налог, ${currency}`];
+      `Ставка налога: ${String(r.rate).replace('.', ',')}%, база: ${r.base === 'income' ? 'доход' : 'доход минус расходы'}\n\n`;
+    const lines = [`Месяц;Сессий;Доход, ${currency};Расходы, ${currency};Налог, ${currency}`];
     for (const row of r.rows)
       lines.push([row.name, row.sessions, minorToCsv(row.incomeMinor), minorToCsv(row.expensesMinor), minorToCsv(row.taxMinor)].join(';'));
     lines.push(['Итого', r.total.sessions, minorToCsv(r.total.incomeMinor), minorToCsv(r.total.expensesMinor), minorToCsv(r.total.taxMinor)].join(';'));
@@ -285,14 +285,14 @@ export class FinanceService {
 
   async updateHousehold(owner: OwnerId, id: string, req: HouseholdExpenseRequest): Promise<HouseholdExpenseData> {
     const e = await this.household.find(owner, id);
-    if (!e) throw DomainError.notFound('Трата');
+    if (!e) throw DomainError.notFound('Запись о расходе');
     const next = { ...e, ...req };
     await this.household.save(next);
     return next;
   }
 
   async deleteHousehold(owner: OwnerId, id: string): Promise<void> {
-    if (!(await this.household.find(owner, id))) throw DomainError.notFound('Трата');
+    if (!(await this.household.find(owner, id))) throw DomainError.notFound('Запись о расходе');
     await this.household.delete(owner, id);
   }
 

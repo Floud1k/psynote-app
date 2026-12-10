@@ -238,7 +238,7 @@ function Supervision(): ReactNode {
               aria-label={tx('Заметка')}
             />
             <Checkbox
-              label={tx('Добавить стоимость в траты месяца')}
+              label={tx('Добавить стоимость в расходы месяца')}
               checked={addExpense}
               onCheckedChange={setAddExpense}
             />

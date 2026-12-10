@@ -37,7 +37,7 @@ export function HomePage(): ReactNode {
     <Page>
       <PageHeader
         title={tx('Дом')}
-        description={tx('Личный учёт трат — отдельно от рабочих денег.')}
+        description={tx('Личный учёт расходов — отдельно от рабочих денег.')}
         actions={
           <>
             <MonthNav month={month} onChange={setMonth} max={today.slice(0, 7)} />
@@ -78,7 +78,7 @@ export function HomePage(): ReactNode {
           </div>
         ) : null}
       </Section>
-      <Section title={tx('Траты')}>
+      <Section title={tx('Расходы')}>
         {isLoading ? (
           <Skeleton className="h-40" />
         ) : list?.length ? (
@@ -90,8 +90,8 @@ export function HomePage(): ReactNode {
         ) : (
           <EmptyState
             icon={<ChartPie className="size-6" />}
-            title={tx('Трат пока нет')}
-            description={tx('Добавьте первую трату — здесь появятся категории и сколько ушло за месяц.')}
+            title={tx('Расходов пока нет')}
+            description={tx('Добавьте первый расход — здесь появятся категории и сколько ушло за месяц.')}
           />
         )}
       </Section>
@@ -121,7 +121,7 @@ function QuickAdd(): ReactNode {
     );
   };
   return (
-    <Section title={tx('Добавить трату')}>
+    <Section title={tx('Добавить расход')}>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <div
           className="grid grid-cols-5 gap-1.5 sm:grid-cols-10"
@@ -235,7 +235,7 @@ export function HomeStatsPage(): ReactNode {
   return (
     <Page>
       <PageHeader
-        title={tx('Статистика трат')}
+        title={tx('Статистика расходов')}
         back={{ to: '/home', label: tx('Дом') }}
         actions={<MonthNav month={month} onChange={setMonth} max={today.slice(0, 7)} />}
       />
@@ -257,12 +257,12 @@ export function HomeStatsPage(): ReactNode {
                 }))}
               />
             ) : (
-              <p className="text-meta text-muted-foreground">{tx('Нет трат за месяц.')}</p>
+              <p className="text-meta text-muted-foreground">{tx('Нет расходов за месяц.')}</p>
             )}
           </Section>
           <Section title={tx('Последние 6 месяцев')}>
             <BarChart
-              ariaLabel={tx('Траты по месяцам')}
+              ariaLabel={tx('Расходы по месяцам')}
               bars={s.months.map((m) => ({
                 label: (MONTHS_NOM[+m.month.slice(5, 7) - 1] ?? '').slice(0, 3),
                 value: m.amountMinor / 100,
@@ -274,7 +274,7 @@ export function HomeStatsPage(): ReactNode {
           <Section title={tx('По дням')} className="lg:col-span-2">
             <BarChart
               height={90}
-              ariaLabel={tx('Траты по дням')}
+              ariaLabel={tx('Расходы по дням')}
               bars={s.byDay.map((d) => ({
                 label: String(+d.date.slice(8, 10)),
                 value: d.amountMinor / 100,

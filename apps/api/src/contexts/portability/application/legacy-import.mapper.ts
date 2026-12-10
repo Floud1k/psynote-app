@@ -358,7 +358,7 @@ export function mapLegacyBackup(payload: LegacyBackupPayload, ctx: MapperContext
   const expenses: ExpenseData[] = [];
   for (const [period, list] of Object.entries(data.exp ?? {})) {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) {
-      warn(`Пропущены траты с неизвестным месяцем «${period}»`);
+      warn(`Пропущены расходы с неизвестным месяцем «${period}»`);
       continue;
     }
     (list ?? []).forEach((e, i) => {
@@ -375,7 +375,7 @@ export function mapLegacyBackup(payload: LegacyBackupPayload, ctx: MapperContext
     const amount = toMinor(h.amount);
     if (!DATE.test(str(h.date)) || amount <= 0) continue;
     const cat = HCATS.has(str(h.cat)) ? (str(h.cat) as HouseholdExpenseData['category']) : 'other';
-    if (!HCATS.has(str(h.cat))) warn('Личные траты с неизвестной категорией отнесены к «Другое»');
+    if (!HCATS.has(str(h.cat))) warn('Личные расходы с неизвестной категорией отнесены к «Другое»');
     household.push({ id: ctx.newId(), ownerId: owner, date: str(h.date), amountMinor: amount, category: cat, note: str(h.note).slice(0, 500) });
   }
 

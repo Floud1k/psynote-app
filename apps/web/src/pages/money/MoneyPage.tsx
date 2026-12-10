@@ -43,7 +43,7 @@ export default function MoneyPage(): ReactNode {
         tabs={[
           { value: 'overview', label: tx('Обзор') },
           { value: 'tax', label: tx('Налог') },
-          { value: 'expenses', label: tx('Траты') },
+          { value: 'expenses', label: tx('Расходы') },
         ]}
         value={tab}
         onChange={(v) => setParams({ tab: v }, { replace: true })}
@@ -76,7 +76,7 @@ function Overview({ month }: { month: string }): ReactNode {
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <StatTile label={tx('Ждём оплаты')} value={formatMoney(o.waitingMinor)} />
-          <StatTile label={tx('Траты')} value={formatMoney(o.expensesMinor)} />
+          <StatTile label={tx('Расходы')} value={formatMoney(o.expensesMinor)} />
           <StatTile label={tx('Налог')} value={formatMoney(o.taxMinor)} />
           <StatTile label={tx('Чистыми')} value={formatMoney(o.netMinor)} tone="win" />
           <StatTile label={tx('За час работы')} value={formatMoney(o.perHourMinor)} />
@@ -108,7 +108,7 @@ export function ExpensesEditor({
   const add = (e: FormEvent) => {
     e.preventDefault();
     const a = parseMoney(amount);
-    if (!name.trim()) return setErr(tx('Что за трата?'));
+    if (!name.trim()) return setErr(tx('Что за расход?'));
     if (a == null) return setErr(tx('Сумма — число'));
     setErr(undefined);
     mut.addExpense.mutate(
@@ -125,7 +125,7 @@ export function ExpensesEditor({
 
   return (
     <Section
-      title={tx('Траты · {{v0}}', { v0: monthTitle(month) })}
+      title={tx('Расходы · {{v0}}', { v0: monthTitle(month) })}
       actions={<b className="tabular-nums">{formatMoney(list.reduce((s, x) => s + x.amountMinor, 0))}</b>}
     >
       {list.length ? (
@@ -136,7 +136,7 @@ export function ExpensesEditor({
         </ul>
       ) : (
         <p className="text-meta text-muted-foreground">
-          {tx('Трат за месяц нет — аренда, реклама, супервизия, обучение.')}
+          {tx('Расходов за месяц нет — аренда, реклама, супервизия, обучение.')}
         </p>
       )}
       {!list.length && sources.length ? (
@@ -164,7 +164,7 @@ export function ExpensesEditor({
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={tx('Название')}
-          aria-label={tx('Название траты')}
+          aria-label={tx('Название расхода')}
           className="min-w-40 flex-1"
         />
         <Input
@@ -243,7 +243,7 @@ export function TaxSettingsForm(): ReactNode {
             {tx('Доход')}
           </ToggleChip>
           <ToggleChip on={base === 'profit'} onClick={() => setBase('profit')}>
-            {tx('Доход минус траты')}
+            {tx('Доход минус расходы')}
           </ToggleChip>
         </div>
       </div>
@@ -302,7 +302,7 @@ function TaxTab(): ReactNode {
             <table className="text-meta w-full border-separate border-spacing-0">
               <thead>
                 <tr className="text-muted-foreground text-label">
-                  {[tx('Месяц'), tx('Сессий'), tx('Доход'), tx('Траты'), tx('Налог')].map((h, i) => (
+                  {[tx('Месяц'), tx('Сессий'), tx('Доход'), tx('Расходы'), tx('Налог')].map((h, i) => (
                     <th
                       key={h}
                       className={cn(
@@ -348,7 +348,7 @@ function TaxTab(): ReactNode {
         )}
         <p className="text-caption text-muted-foreground">
           {tx('Ставка')} {r ? String(r.rate).replace('.', ',') : '…'}
-          {tx('%, база:')} {r?.base === 'profit' ? tx('доход минус траты') : tx('доход')}
+          {tx('%, база:')} {r?.base === 'profit' ? tx('доход минус расходы') : tx('доход')}
           {tx('. Проверьте суммы перед подачей декларации.')}
         </p>
       </Section>
