@@ -79,7 +79,8 @@ export function AppLayout(): ReactNode {
       )}
 
       <InstallHelpHost />
-      <main ref={mainRef} className="min-w-0 flex-1 md:min-h-0">
+      {/* overflow-x-clip: a page being swiped away must not make the screen scroll sideways. */}
+      <main ref={mainRef} className="min-w-0 flex-1 overflow-x-clip md:min-h-0">
         <ScrollArea
           className="h-full"
           viewportClassName={cn('pt-3 md:px-1 [&>div>*]:mx-auto', narrow ? 'pb-32' : 'pb-6')}
@@ -89,7 +90,7 @@ export function AppLayout(): ReactNode {
             <SubscriptionBanner />
             {sectionKey === 'today' ? <InstallBanner /> : null}
             {/* Material "fade through" when the section changes; tabs inside a page don't re-animate. */}
-            <div key={sectionKey} className={cn(pageAnim, 'flex flex-col gap-3')}>
+            <div key={sectionKey} data-swipe-page className={cn(pageAnim, 'flex flex-col gap-3')}>
               <Outlet />
             </div>
           </div>

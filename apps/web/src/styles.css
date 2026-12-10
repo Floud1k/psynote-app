@@ -682,23 +682,31 @@ svg.animate-spin {
 }
 
 /* Swipe between sections (phones): the page comes in from the side the finger moved to. */
+/* The old page has already slid out under the finger (useSwipeNav); the new one glides in from the
+   other side, a little further and longer than before, so the motion reads as one continuous move. */
 @keyframes md-slide-next {
   from {
     opacity: 0;
-    transform: translateX(28px);
+    transform: translate3d(32%, 0, 0);
+  }
+  60% {
+    opacity: 1;
   }
 }
 @keyframes md-slide-prev {
   from {
     opacity: 0;
-    transform: translateX(-28px);
+    transform: translate3d(-32%, 0, 0);
+  }
+  60% {
+    opacity: 1;
   }
 }
 .md-slide-next {
-  animation: md-slide-next 260ms var(--md-ease-emphasized-decel) both;
+  animation: md-slide-next 320ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 .md-slide-prev {
-  animation: md-slide-prev 260ms var(--md-ease-emphasized-decel) both;
+  animation: md-slide-prev 320ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .md-slide-next,
