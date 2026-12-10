@@ -64,6 +64,13 @@
       "when": 1796931157359,
       "tag": "0008_year_plan_discount",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796931200040,
+      "tag": "0009_referrals",
+      "breakpoints": true
     }
   ]
 }

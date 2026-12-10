@@ -22,6 +22,7 @@ import {
 import { PLAN_REPOSITORY, SUBSCRIPTION_REPOSITORY, type PlanRepository, type SubscriptionRepository } from '../domain/ports.js';
 import { Subscription, type PlanProps } from '../domain/subscription.js';
 import { BILLING_CONFIG, type BillingConfig } from './billing.service.js';
+import { ReferralsService } from './referrals.service.js';
 
 /** Statuses of a subscription that is still running (a new checkout would create a second one). */
 const LIVE: ReadonlySet<ProviderStatus> = new Set(['trialing', 'active', 'past_due', 'incomplete']);
@@ -68,6 +69,7 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
     @Inject(TRANSACTION) private readonly tx: TransactionRunner,
     @Inject(AUDIT) private readonly audit: AuditPort,
     @Inject(BILLING_CONFIG) private readonly config: BillingConfig,
+    private readonly referrals: ReferralsService,
   ) {}
 
   onModuleInit(): void {
@@ -299,6 +301,9 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
         });
       }
     });
+    // Referral program: the invitee's first real payment (not the trial) gives both a free month.
+    // After the commit, so money moves only for a state that is saved; paid once per invitee.
+    if (sub.status === 'active') await this.referrals.rewardIfDue(userId);
   }
 
   private async cancelForDeletedUser(userId: string): Promise<void> {

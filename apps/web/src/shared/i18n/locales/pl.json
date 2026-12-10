@@ -1399,5 +1399,15 @@
   "Добавьте первую трату — здесь появятся категории и сколько ушло за месяц.": "Dodaj pierwszy wydatek — pojawią się tu kategorie i suma za miesiąc.",
   "Отмечайте супервизии и личную терапию — здесь будут часы и расходы за год.": "Zapisuj superwizje i własną terapię — tu będą godziny i koszty za rok.",
   "Подробный список": "Lista szczegółowa",
-  "Компактный список": "Lista kompaktowa"
+  "Компактный список": "Lista kompaktowa",
+  "Пригласите коллегу": "Zaproś koleżankę lub kolegę",
+  "Когда коллега зарегистрируется по вашей ссылке и оплатит подписку, вы оба получите {{v0}} бесплатно — он вычтется из следующего счёта.": "Gdy ktoś zarejestruje się z twojego linku i opłaci subskrypcję, oboje dostaniecie {{v0}} za darmo — odliczymy to od następnej faktury.",
+  "Вы пришли по приглашению: после первой оплаты подписки вам тоже начислится {{v0}}.": "Przyszłaś/przyszedłeś z zaproszenia: po pierwszej opłacie subskrypcji też dostaniesz {{v0}}.",
+  "Ваша ссылка-приглашение": "Twój link z zaproszeniem",
+  "Ссылка скопирована": "Link skopiowany",
+  "Отправить": "Wyślij",
+  "Пригласить коллегу": "Zaproś",
+  "Пришли по ссылке": "Zarejestrowali się z linku",
+  "Оплатили — месяц ваш": "Opłacili — miesiąc twój",
+  "Веду практику в PsyNote — клиенты, сессии, оплаты и техники в одном месте. Попробуй: {{v0}}": "Prowadzę praktykę w PsyNote — klienci, sesje, płatności i techniki w jednym miejscu. Spróbuj: {{v0}}"
 }

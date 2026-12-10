@@ -5,6 +5,7 @@ import { setDisplayCurrency } from '@/shared/lib/money';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { useSection } from '@/shared/theme/section';
 import { useThemeSync } from '@/shared/theme/useThemeSync';
+import { useClaimPendingReferral } from '@/entities/billing/referral';
 import { ScrollArea, cn, useMediaQuery } from '@/shared/ui';
 import { installRipple } from '@/shared/fx/motion';
 import { NewYearSnow } from '@/shared/fx/newYearEgg';
@@ -30,6 +31,7 @@ export function AppLayout(): ReactNode {
   setDisplayCurrency(settings?.currency);
   const narrow = useMediaQuery('(max-width: 767.98px)');
   useThemeSync();
+  useClaimPendingReferral();
 
   const { app, admin } = useMemo(
     () =>

@@ -209,6 +209,17 @@ export class StripePaymentGateway implements PaymentGateway {
     return { url: s.url };
   }
 
+  async creditCustomer(customerId: string, amountMinor: number, currency: string, description: string): Promise<void> {
+    // A negative balance transaction is a credit: Stripe applies it to the customer's next invoices.
+    await this.call('customer.credit', () =>
+      this.stripe.customers.createBalanceTransaction(customerId, {
+        amount: -Math.abs(amountMinor),
+        currency: currency.toLowerCase(),
+        description,
+      }),
+    );
+  }
+
   parseEvent(rawBody: Buffer, signature: string): PaymentEvent {
     let event: Stripe.Event;
     try {

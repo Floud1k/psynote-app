@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { ENV, type Env } from '../../config/env.js';
 import { BILLING_CONFIG, BillingService, type BillingConfig } from './application/billing.service.js';
 import { PaymentsService } from './application/payments.service.js';
+import { ReferralsService } from './application/referrals.service.js';
+import { REFERRAL_REPOSITORY } from './domain/referrals.js';
+import { DrizzleReferralRepository } from './infrastructure/drizzle-referral.repository.js';
 import { BILLING_ACCOUNT_REPOSITORY, PAYMENT_GATEWAY, PAYMENT_LEDGER, PAYMENT_GATEWAY_OVERRIDE, type PaymentGateway } from './domain/payments.js';
 import { PLAN_REPOSITORY, SUBSCRIPTION_REPOSITORY } from './domain/ports.js';
 import { DrizzleBillingAccountRepository } from './infrastructure/drizzle-billing-account.repository.js';
@@ -24,7 +27,9 @@ function paymentGateway(env: Env, override: PaymentGateway | undefined): Payment
   providers: [
     BillingService,
     PaymentsService,
+    ReferralsService,
     SubscriptionGuard,
+    { provide: REFERRAL_REPOSITORY, useClass: DrizzleReferralRepository },
     { provide: SUBSCRIPTION_REPOSITORY, useClass: DrizzleSubscriptionRepository },
     { provide: PLAN_REPOSITORY, useClass: DrizzlePlanRepository },
     { provide: BILLING_ACCOUNT_REPOSITORY, useClass: DrizzleBillingAccountRepository },

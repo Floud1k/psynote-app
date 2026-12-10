@@ -125,6 +125,8 @@ export interface PaymentGateway {
   setCancelAtPeriodEnd(subscriptionId: string, cancel: boolean): Promise<ProviderSubscription>;
   cancelNow(subscriptionId: string): Promise<void>;
   createPortal(customerId: string, returnUrl: string, locale: string): Promise<{ url: string }>;
+  /** Credits the customer's balance (in minor units): it is taken off their next invoices. */
+  creditCustomer(customerId: string, amountMinor: number, currency: string, description: string): Promise<void>;
   /** Verifies the signature; throws on a forged or stale payload. */
   parseEvent(rawBody: Buffer, signature: string): PaymentEvent;
   /** Every paid invoice, newest first (one-time backfill of the payments ledger). */

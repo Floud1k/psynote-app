@@ -12,6 +12,7 @@ import { plural } from '@/shared/lib/plural';
 import { Button, Notice, Skeleton, StatTile, toast } from '@/shared/ui';
 import { ConfirmButton, Pill, Section } from '@/shared/ui-ext';
 import { PlanCards, planName, price } from '@/pages/legal/PricingPage';
+import { ReferralCard } from './ReferralCard';
 
 const longDate = (iso: string) =>
   new Date(iso).toLocaleDateString(currentLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
@@ -71,6 +72,7 @@ export function SubscriptionTab(): ReactNode {
 
       {billing.paymentsEnabled && !live ? <Buy billing={billing} /> : null}
       {!billing.paymentsEnabled ? <ManualPlans billing={billing} /> : null}
+      {billing.paymentsEnabled ? <ReferralCard /> : null}
     </div>
   );
 }

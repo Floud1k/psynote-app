@@ -20,6 +20,8 @@ class FakeGateway implements PaymentGateway {
   sessions = new Map<string, CompletedCheckout>();
   subs = new Map<string, ProviderSubscription>();
   cancelledNow: string[] = [];
+  /** Balance credits (referral rewards). */
+  credits: { customerId: string; amount: number; currency: string }[] = [];
   /** Catalog: one product per plan, a new price version whenever the amount or period changes. */
   prices = new Map<string, { id: string; amount: number; months: number | null }>();
   private seq = 0;
@@ -37,6 +39,9 @@ class FakeGateway implements PaymentGateway {
   }
   async syncTrial(input: { days: number; priceMinor: number; currency: string }) {
     return { priceId: this.price('psynote_trial', input.priceMinor, null) };
+  }
+  async creditCustomer(customerId: string, amount: number, currency: string) {
+    this.credits.push({ customerId, amount, currency });
   }
 
   async createCheckout(input: CheckoutInput) {
@@ -332,5 +337,71 @@ describe('webhook', () => {
     await t.http.delete(`/api/admin/users/${u.id}`).set(admin.auth).send({ confirmEmail: u.email }).expect(200);
     expect(gateway.cancelledNow).toContain(subId);
     await webhook({ type: 'customer.subscription.deleted', subscriptionId: subId }).expect(200);
+  });
+});
+
+describe('referral program', () => {
+  /** Buys the paid trial and then the first real month (as Stripe would after the trial). */
+  async function subscribe(u: { id: string; auth: Record<string, string> }, firstMonthPaid: boolean): Promise<string> {
+    await t.http.post('/api/billing/checkout').set(u.auth).send({ planKey: 'month' }).expect(200);
+    const session = gateway.complete(gateway.checkouts.at(-1)!, t.clock.now());
+    await t.http.post('/api/billing/checkout/confirm').set(u.auth).send({ sessionId: session }).expect(200);
+    const subId = [...gateway.subs.values()].find((s) => s.userId === u.id)!.id;
+    if (firstMonthPaid) {
+      gateway.update(subId, {
+        status: 'active',
+        trialEnd: null,
+        currentPeriodStart: new Date('2026-12-15T09:00:00Z'),
+        currentPeriodEnd: new Date('2027-01-15T09:00:00Z'),
+      });
+      await webhook({ type: 'invoice.paid', subscriptionId: subId }).expect(200);
+    }
+    return subId;
+  }
+
+  it('gives both a free month only when the invited colleague pays, and only once', async () => {
+    const a = await registerUser(t, 'Пригласившая');
+    await subscribe(a, true);
+    const mine = await t.http.get('/api/billing/referral').set(a.auth).expect(200);
+    expect(mine.body).toMatchObject({ invited: 0, rewarded: 0, rewardMonths: 1, invitedBy: false });
+    expect(mine.body.link).toBe(`http://localhost:5173/register?ref=${mine.body.code}`);
+    // The code is stable.
+    expect((await t.http.get('/api/billing/referral').set(a.auth)).body.code).toBe(mine.body.code);
+
+    const b = await registerUser(t, 'Приглашённая');
+    await t.http.post('/api/billing/referral/claim').set(b.auth).send({ code: 'NOSUCH99' }).expect(404);
+    await t.http.post('/api/billing/referral/claim').set(a.auth).send({ code: mine.body.code }).expect(422);
+    const claimed = await t.http
+      .post('/api/billing/referral/claim')
+      .set(b.auth)
+      .send({ code: mine.body.code.toLowerCase() })
+      .expect(200);
+    expect(claimed.body.invitedBy).toBe(true);
+    await t.http.post('/api/billing/referral/claim').set(b.auth).send({ code: mine.body.code }).expect(409);
+    expect((await t.http.get('/api/billing/referral').set(a.auth)).body).toMatchObject({ invited: 1, rewarded: 0 });
+
+    // Signing up and the trial give nothing yet.
+    gateway.credits = [];
+    const subB = await subscribe(b, false);
+    expect(gateway.credits).toEqual([]);
+
+    // The first real payment: a month's worth of credit for both, once.
+    gateway.update(subB, {
+      status: 'active',
+      trialEnd: null,
+      currentPeriodStart: new Date('2026-12-15T09:00:00Z'),
+      currentPeriodEnd: new Date('2027-01-15T09:00:00Z'),
+    });
+    await webhook({ type: 'invoice.paid', subscriptionId: subB }).expect(200);
+    await webhook({ type: 'invoice.paid', subscriptionId: subB }).expect(200); // repeated delivery
+    const customerOf = (id: string) => [...gateway.subs.values()].find((s) => s.userId === id)!.customerId;
+    expect(gateway.credits).toHaveLength(2);
+    expect(gateway.credits).toEqual(
+      expect.arrayContaining([
+        { customerId: customerOf(b.id), amount: 1500, currency: 'EUR' },
+        { customerId: customerOf(a.id), amount: 1500, currency: 'EUR' },
+      ]),
+    );
+    expect((await t.http.get('/api/billing/referral').set(a.auth)).body).toMatchObject({ invited: 1, rewarded: 1 });
   });
 });

@@ -6,6 +6,7 @@ import type { WorkSettings } from '@psynote/contracts';
 import { useScheduleMutations, useWorkSettings } from '@/entities/practice/api';
 import { settingsKey, useSettings, useUpdateSettings } from '@/entities/settings/api';
 import { useUpdateProfile } from '@/entities/me/api';
+import { useClaimPendingReferral } from '@/entities/billing/referral';
 import { useConfirmCheckout } from '@/entities/billing/useConfirmCheckout';
 import { errorMessage } from '@/shared/api/errors';
 import { useAuth } from '@/shared/auth/AuthContext';
@@ -54,6 +55,7 @@ function Welcome(): ReactNode {
   // Back from Stripe after the pay-first sign-up (/start): apply the paid trial right away.
   const { pending: confirming } = useConfirmCheckout();
 
+  useClaimPendingReferral();
   const detected = browserTimeZone();
   const [step, setStep] = useState(0);
   const [name, setName] = useState(user?.name ?? '');

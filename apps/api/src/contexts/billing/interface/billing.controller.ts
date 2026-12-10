@@ -3,17 +3,20 @@ import { SkipThrottle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import {
   CheckoutRequest,
+  ClaimReferralRequest,
   ConfirmCheckoutRequest,
   PortalRequest,
   type BillingView,
   type CheckoutResponse,
   type PricingView,
   type RedirectResponse,
+  type ReferralView,
 } from '@psynote/contracts';
 import { AllowExpired, CurrentUser, Public, type AuthUser } from '../../../infrastructure/http/decorators.js';
 import { ZBody } from '../../../infrastructure/http/zod.js';
 import { DomainError } from '../../../shared-kernel/domain/domain-error.js';
 import { PaymentsService } from '../application/payments.service.js';
+import { ReferralsService } from '../application/referrals.service.js';
 
 /** Viewing an account as an admin must not buy or cancel anything on the user's behalf. */
 function assertOwnSession(user: AuthUser): void {
@@ -22,7 +25,10 @@ function assertOwnSession(user: AuthUser): void {
 
 @Controller('billing')
 export class BillingController {
-  constructor(private readonly payments: PaymentsService) {}
+  constructor(
+    private readonly payments: PaymentsService,
+    private readonly referrals: ReferralsService,
+  ) {}
 
   /** Public prices for the pricing page. */
   @Public()
@@ -34,6 +40,22 @@ export class BillingController {
   @Get('me')
   view(@CurrentUser() user: AuthUser): Promise<BillingView> {
     return this.payments.view(user.id);
+  }
+
+  /** The user's invite link and how many colleagues came and paid. */
+  @AllowExpired()
+  @Get('referral')
+  referral(@CurrentUser() user: AuthUser): Promise<ReferralView> {
+    return this.referrals.view(user.id);
+  }
+
+  /** Applies the code from the invite link a new user signed up with (before their first payment). */
+  @AllowExpired()
+  @HttpCode(200)
+  @Post('referral/claim')
+  claimReferral(@CurrentUser() user: AuthUser, @ZBody(ClaimReferralRequest) body: ClaimReferralRequest): Promise<ReferralView> {
+    assertOwnSession(user);
+    return this.referrals.claim(user.id, body.code);
   }
 
   // Buying and cancelling work with an expired subscription too: that is how access comes back.

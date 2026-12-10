@@ -88,3 +88,29 @@ export type PortalRequest = z.infer<typeof PortalRequest>;
 
 export const RedirectResponse = z.object({ url: z.string() });
 export type RedirectResponse = z.infer<typeof RedirectResponse>;
+
+/** Referral program: the user's invite link and how it went. */
+export const ReferralView = z.object({
+  code: z.string(),
+  /** Sign-up link to share: `<origin>/register?ref=<code>`. */
+  link: z.string(),
+  /** Colleagues who signed up with the link. */
+  invited: z.int(),
+  /** Of them, those who paid — each brought both sides a free month. */
+  rewarded: z.int(),
+  /** Free months for each side per paying invitee. */
+  rewardMonths: z.int(),
+  /** This user came by someone's invitation (their gift comes with the first payment). */
+  invitedBy: z.boolean(),
+});
+export type ReferralView = z.infer<typeof ReferralView>;
+
+export const ClaimReferralRequest = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(4)
+    .max(16)
+    .regex(/^[A-Za-z0-9]+$/),
+});
+export type ClaimReferralRequest = z.infer<typeof ClaimReferralRequest>;

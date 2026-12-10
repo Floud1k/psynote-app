@@ -193,3 +193,32 @@ export const consents = pgTable(
   },
   (t) => [uniqueIndex('consents_user_doc_version_uq').on(t.userId, t.document, t.version)],
 );
+
+/** Referral program: each user's invite code (made on first request). */
+export const referralCodes = pgTable(
+  'referral_codes',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    code: varchar('code', { length: 16 }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('referral_codes_code_uq').on(t.code)],
+);
+
+/** Who invited whom; `rewardedAt` is set once both got their free month (after the invitee's first payment). */
+export const referrals = pgTable(
+  'referrals',
+  {
+    refereeId: uuid('referee_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    referrerId: uuid('referrer_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    rewardedAt: timestamp('rewarded_at', { withTimezone: true }),
+  },
+  (t) => [index('referrals_referrer_idx').on(t.referrerId)],
+);
