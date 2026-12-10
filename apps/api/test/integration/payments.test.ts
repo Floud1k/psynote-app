@@ -156,6 +156,8 @@ describe('catalog sync', () => {
     expect(after.stripePriceId).toBe(gateway.prices.get('psynote_plan_year')!.id);
     await t.http.post('/api/admin/plans/stripe-sync').set(admin.auth).expect(200);
     expect(gateway.prices.get('psynote_plan_year')!.id).toBe(after.stripePriceId);
+    // Back to the seeded plan: the year is on sale, and later tests read the public prices.
+    await t.http.patch('/api/admin/plans/year').set(admin.auth).send(plan).expect(200);
   });
 });
 
