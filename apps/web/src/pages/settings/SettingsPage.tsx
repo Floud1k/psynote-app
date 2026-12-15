@@ -38,11 +38,11 @@ type Tab = 'profile' | 'security' | 'schedule' | 'services' | 'tax' | 'appearanc
 const TABS: { value: Tab; label: string }[] = [
   { value: 'profile', label: tx('Профиль') },
   { value: 'security', label: tx('Безопасность') },
+  { value: 'subscription', label: tx('Подписка') },
   { value: 'schedule', label: tx('Расписание') },
   { value: 'services', label: tx('Услуги') },
   { value: 'tax', label: tx('Налог') },
   { value: 'appearance', label: tx('Оформление') },
-  { value: 'subscription', label: tx('Подписка') },
   { value: 'data', label: tx('Данные') },
 ];
 
