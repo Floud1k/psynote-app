@@ -6,7 +6,7 @@ import { Button, EmptyState, SearchField, Skeleton, ToggleChip } from '@/shared/
 import { Page } from '@/shared/ui-ext';
 import { FilterBar, FilterPill, FilterSummary, PageHeader } from '@/shared/data-ui';
 import { useCatalogMeta, useLibrary, useTechniques } from '@/entities/catalog/api';
-import { activeFilterCount, EXAMPLES, type TechniqueFilters } from '@/entities/catalog/lib';
+import { activeFilterCount, EXAMPLES, techniqueFacets, type TechniqueFilters } from '@/entities/catalog/lib';
 import { TechniqueList, TechniquesNav } from './parts';
 import { usePick } from './usePick';
 import { tx } from '@/shared/i18n';
@@ -35,14 +35,16 @@ export default function TechniquesSearchPage(): ReactNode {
   const library = useLibrary();
   const browsing = !!filters.q || activeFilterCount(filters) > 0;
   const results = useTechniques(filters, browsing);
-  const all = useTechniques({}, !browsing && !!library.data?.recents.length);
+  // Everything the query finds, filters aside: recents come from it, and so do the options worth offering.
+  const found = useTechniques({ q: filters.q ?? '' });
+  const facets = found.data ? techniqueFacets(found.data, filters) : undefined;
   useTrackSearch(
     'techniques',
     { query: filters.q ?? '', filters: activeFilterCount(filters) },
     browsing ? results.data?.length : undefined,
   );
   const recents = (library.data?.recents ?? [])
-    .map((slug) => all.data?.find((t) => t.slug === slug))
+    .map((slug) => found.data?.find((t) => t.slug === slug))
     .filter((t): t is NonNullable<typeof t> => !!t);
 
   return (
@@ -78,7 +80,7 @@ export default function TechniquesSearchPage(): ReactNode {
             label={tx('Направление')}
             value={filters.modality ?? ''}
             options={(meta.data?.modalities ?? [])
-              .filter((m) => m.count > 0)
+              .filter((m) => (facets ? facets.modality(m.key) : m.count > 0))
               .map((m) => ({ value: m.key, label: m.name }))}
             onChange={(v) => setParam('modality', v || null)}
             allLabel={tx('Все направления')}
@@ -86,14 +88,18 @@ export default function TechniquesSearchPage(): ReactNode {
           <FilterPill
             label={tx('Формат')}
             value={filters.format ?? ''}
-            options={(meta.data?.formats ?? []).map((f) => ({ value: f.key, label: f.label }))}
+            options={(meta.data?.formats ?? [])
+              .filter((f) => facets?.format(f.key) ?? true)
+              .map((f) => ({ value: f.key, label: f.label }))}
             onChange={(v) => setParam('format', v || null)}
             allLabel={tx('Любой формат')}
           />
           <FilterPill
             label={tx('Время')}
             value={filters.time ?? ''}
-            options={(meta.data?.timeBuckets ?? []).map((b) => ({ value: b.id, label: b.label }))}
+            options={(meta.data?.timeBuckets ?? [])
+              .filter((b) => facets?.time(b.id) ?? true)
+              .map((b) => ({ value: b.id, label: b.label }))}
             onChange={(v) => setParam('time', v || null)}
             allLabel={tx('Любое время')}
           />

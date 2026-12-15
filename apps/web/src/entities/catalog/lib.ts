@@ -46,6 +46,38 @@ export function activeFilterCount(f: TechniqueFilters): number {
   return [f.modality, f.format, f.time].filter(Boolean).length;
 }
 
+/** Same buckets as the server's inTimeBucket (packages/catalog); an unknown bucket passes everything there too. */
+function inTimeBucket(id: string, minutes: number): boolean {
+  if (id === 't5') return minutes <= 5;
+  if (id === 't15') return minutes <= 15;
+  if (id === 't30') return minutes <= 30;
+  if (id === 't60') return minutes > 30;
+  return true;
+}
+
+/**
+ * Which filter values still lead somewhere: each filter is checked against the query's results
+ * narrowed by the other two, so no option on offer ends in an empty list.
+ */
+export function techniqueFacets(
+  found: readonly Pick<TechniqueListItem, 'modality' | 'formats' | 'durationMin'>[],
+  f: Pick<TechniqueFilters, 'modality' | 'format' | 'time'>,
+) {
+  type Item = (typeof found)[number];
+  const byModality = (t: Item) => !f.modality || t.modality === f.modality;
+  const byFormat = (t: Item) => !f.format || t.formats.includes(f.format);
+  const byTime = (t: Item) => !f.time || inTimeBucket(f.time, t.durationMin);
+  // The picked value always stays, so the pill keeps showing it and can be cleared.
+  return {
+    modality: (key: string) =>
+      key === f.modality || found.some((t) => t.modality === key && byFormat(t) && byTime(t)),
+    format: (key: string) =>
+      key === f.format || found.some((t) => t.formats.includes(key) && byModality(t) && byTime(t)),
+    time: (id: string) =>
+      id === f.time || found.some((t) => inTimeBucket(id, t.durationMin) && byModality(t) && byFormat(t)),
+  };
+}
+
 /** Exercise text for the client: no limits or questions meant for the psychologist (legacy clientText). */
 export function clientText(t: Pick<TechniqueView, 'title' | 'goal' | 'materials' | 'steps'>): string {
   const out = [t.title, '', tx('Зачем: ') + t.goal];
