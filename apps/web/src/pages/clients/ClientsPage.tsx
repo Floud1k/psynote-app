@@ -85,38 +85,41 @@ export default function ClientsPage(): ReactNode {
           </Button>
         }
       />
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      {/* One row from md up; below, the search has its own line and the toggle never runs over the chips. */}
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
         <SearchField
           value={q}
           onChange={setQ}
           placeholder={tx('Имя, запрос или текст заметок (от 3 букв)')}
           label={tx('Поиск клиентов')}
           maxLength={200}
-          className="sm:max-w-md"
+          className="min-w-0 md:max-w-md md:flex-1"
         />
-        <div className="flex gap-1.5">
-          <ToggleChip on={filter === 'all'} onClick={() => setFilter('all')}>
-            {tx('Все')}
-          </ToggleChip>
-          <ToggleChip on={filter === 'debt'} onClick={() => setFilter('debt')}>
-            {tx('Не оплачено')}
-            {debtCount && filter !== 'archived' ? ` · ${debtCount}` : ''}
-          </ToggleChip>
-          <ToggleChip on={filter === 'archived'} onClick={() => setFilter('archived')}>
-            {tx('Архив')}
-          </ToggleChip>
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+          <div className="flex min-w-0 flex-wrap gap-1.5">
+            <ToggleChip on={filter === 'all'} onClick={() => setFilter('all')}>
+              {tx('Все')}
+            </ToggleChip>
+            <ToggleChip on={filter === 'debt'} onClick={() => setFilter('debt')}>
+              {tx('Не оплачено')}
+              {debtCount && filter !== 'archived' ? ` · ${debtCount}` : ''}
+            </ToggleChip>
+            <ToggleChip on={filter === 'archived'} onClick={() => setFilter('archived')}>
+              {tx('Архив')}
+            </ToggleChip>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="ml-auto shrink-0"
+            aria-pressed={compact}
+            aria-label={compact ? tx('Подробный список') : tx('Компактный список')}
+            title={compact ? tx('Подробный список') : tx('Компактный список')}
+            onClick={toggleCompact}
+          >
+            {compact ? <LayoutList className="size-4" /> : <Rows3 className="size-4" />}
+          </Button>
         </div>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="sm:ml-auto"
-          aria-pressed={compact}
-          aria-label={compact ? tx('Подробный список') : tx('Компактный список')}
-          title={compact ? tx('Подробный список') : tx('Компактный список')}
-          onClick={toggleCompact}
-        >
-          {compact ? <LayoutList className="size-4" /> : <Rows3 className="size-4" />}
-        </Button>
       </div>
 
       <section className="bg-paper rounded-card shadow-paper p-2 sm:p-3">
