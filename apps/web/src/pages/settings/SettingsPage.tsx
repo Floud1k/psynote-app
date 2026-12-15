@@ -39,10 +39,10 @@ const TABS: { value: Tab; label: string }[] = [
   { value: 'profile', label: tx('Профиль') },
   { value: 'security', label: tx('Безопасность') },
   { value: 'subscription', label: tx('Подписка') },
+  { value: 'appearance', label: tx('Оформление') },
   { value: 'schedule', label: tx('Расписание') },
   { value: 'services', label: tx('Услуги') },
   { value: 'tax', label: tx('Налог') },
-  { value: 'appearance', label: tx('Оформление') },
   { value: 'data', label: tx('Данные') },
 ];
 
