@@ -114,11 +114,12 @@ export class AuthService {
           user = User.register({ email: normalizeEmail(ext.email), passwordHash, name, now: this.clock.now() });
           created = true;
         }
-        await this.links.link({ userId: user.id, provider: ext.provider, subject: ext.subject, email: ext.email });
       }
       user.assertCanSignIn();
       user.recordLogin(this.clock.now());
       await this.users.save(user);
+      // After the save: a new user's row must exist before the link can point at it.
+      if (!linkedId) await this.links.link({ userId: user.id, provider: ext.provider, subject: ext.subject, email: ext.email });
       if (created) {
         await this.events.publish(user.pullEvents());
         await this.audit.record({ action: 'auth.register', targetType: 'user', targetId: user.id, ownerId: user.id, meta: { provider: ext.provider } });
