@@ -34,6 +34,22 @@ export const LoginRequest = z.object({
 });
 export type LoginRequest = z.infer<typeof LoginRequest>;
 
+export const OAuthProvider = z.enum(['google', 'apple']);
+export type OAuthProvider = z.infer<typeof OAuthProvider>;
+
+/** Sign-in (or sign-up) with an ID token from Google or Apple. */
+export const OAuthLoginRequest = z.object({
+  provider: OAuthProvider,
+  idToken: z.string().min(20).max(8192),
+  /** Apple sends the name only to the page, on the very first sign-in; Google puts it in the token. */
+  name: z.string().trim().max(120).optional(),
+});
+export type OAuthLoginRequest = z.infer<typeof OAuthLoginRequest>;
+
+/** Client ids of the sign-in providers that are set up; null = that button is not shown. */
+export const AuthProvidersView = z.object({ google: z.string().nullable(), apple: z.string().nullable() });
+export type AuthProvidersView = z.infer<typeof AuthProvidersView>;
+
 export const ChangePasswordRequest = z.object({
   currentPassword: z.string().min(1).max(128),
   newPassword: Password,

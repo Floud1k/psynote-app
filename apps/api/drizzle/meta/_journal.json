@@ -78,6 +78,13 @@
       "when": 1796932705840,
       "tag": "0010_year_plan_discount_live",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797877919914,
+      "tag": "0011_oauth_identities",
+      "breakpoints": true
     }
   ]
 }

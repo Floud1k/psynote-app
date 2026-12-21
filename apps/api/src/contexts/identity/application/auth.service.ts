@@ -11,11 +11,16 @@ import { normalizeEmail, User } from '../domain/user.js';
 import {
   ACCESS_TOKENS,
   CONSENT_REPOSITORY,
+  IDENTITY_LINK_REPOSITORY,
+  IDENTITY_TOKEN_VERIFIER,
   PASSWORD_HASHER,
   REFRESH_TOKEN_REPOSITORY,
   USER_REPOSITORY,
   type AccessTokens,
   type ConsentRepository,
+  type IdentityLinkRepository,
+  type IdentityTokenVerifier,
+  type OAuthProviderId,
   type PasswordHasher,
   type RefreshTokenRepository,
   type UserRepository,
@@ -73,7 +78,57 @@ export class AuthService {
     @Inject(AUDIT) private readonly audit: AuditPort,
     @Inject(IDENTITY_CONFIG) private readonly config: IdentityConfig,
     @Inject(CONSENT_REPOSITORY) private readonly consents: ConsentRepository,
+    @Inject(IDENTITY_TOKEN_VERIFIER) private readonly idTokens: IdentityTokenVerifier,
+    @Inject(IDENTITY_LINK_REPOSITORY) private readonly links: IdentityLinkRepository,
   ) {}
+
+  /** Client ids of the sign-in providers that are set up, for the sign-in page. */
+  get oauthClientIds(): Record<OAuthProviderId, string | null> {
+    return this.idTokens.clientIds;
+  }
+
+  /**
+   * Sign-in with Google / Apple. The account is found by the provider's id; else by a verified
+   * email (an existing password account gets linked); else a new one is made, without a password
+   * of its own. A new account accepts the terms on its first screen (the legal gate).
+   */
+  async oauthLogin(input: { provider: OAuthProviderId; idToken: string; name?: string | undefined }, meta: ClientMeta): Promise<IssuedSession> {
+    const ext = await this.idTokens.verify(input.provider, input.idToken);
+    return this.tx.run(async () => {
+      const linkedId = await this.links.userFor(ext.provider, ext.subject);
+      let user = linkedId ? await this.users.findById(linkedId) : null;
+      let created = false;
+      if (!user) {
+        if (!ext.email) throw DomainError.rule('Провайдер не передал email — войдите по email и паролю');
+        const existing = await this.users.findByEmail(ext.email);
+        if (existing) {
+          // Only a mailbox the provider has checked may claim an existing account.
+          if (!ext.emailVerified)
+            throw new DomainError('EMAIL_TAKEN', 'Этот email уже зарегистрирован — войдите по паролю');
+          user = existing;
+        } else {
+          if (!this.config.allowRegistration) throw new DomainError('REGISTRATION_CLOSED', 'Регистрация закрыта');
+          const name = input.name?.trim() || ext.name || ext.email.split('@')[0]!.slice(0, 120) || 'PsyNote';
+          // No password of its own: an unguessable one, so the email + password form never opens it.
+          const passwordHash = await this.hasher.hash(randomBytes(32).toString('base64url'));
+          user = User.register({ email: normalizeEmail(ext.email), passwordHash, name, now: this.clock.now() });
+          created = true;
+        }
+        await this.links.link({ userId: user.id, provider: ext.provider, subject: ext.subject, email: ext.email });
+      }
+      user.assertCanSignIn();
+      user.recordLogin(this.clock.now());
+      await this.users.save(user);
+      if (created) {
+        await this.events.publish(user.pullEvents());
+        await this.audit.record({ action: 'auth.register', targetType: 'user', targetId: user.id, ownerId: user.id, meta: { provider: ext.provider } });
+      } else if (!linkedId) {
+        await this.audit.record({ action: 'auth.oauth_linked', targetType: 'user', targetId: user.id, ownerId: user.id, meta: { provider: ext.provider } });
+      }
+      await this.audit.record({ action: 'auth.login', targetType: 'user', targetId: user.id, ownerId: user.id, meta: { provider: ext.provider } });
+      return this.startSession(user, meta, null);
+    });
+  }
 
   async register(input: { email: string; password: string; name: string }, meta: ClientMeta): Promise<IssuedSession> {
     if (!this.config.allowRegistration) throw new DomainError('REGISTRATION_CLOSED', 'Регистрация закрыта');

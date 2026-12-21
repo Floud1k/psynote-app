@@ -8,6 +8,7 @@ import { errorMessage, fieldError, toApiError } from '@/shared/api/errors';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { Button, FormField, Input, Notice } from '@/shared/ui';
 import { AuthShell } from './AuthShell';
+import { OAuthButtons } from './OAuthButtons';
 import { PasswordInput } from './PasswordInput';
 import { tx } from '@/shared/i18n';
 
@@ -47,6 +48,7 @@ export function LoginPage(): ReactNode {
         </>
       }
     >
+      <OAuthButtons form="login" />
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {error ? (
           <Notice surface="well" tone="error">

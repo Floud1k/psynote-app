@@ -44,6 +44,33 @@ export interface AccessClaims {
   imp?: string;
 }
 
+export type OAuthProviderId = 'google' | 'apple';
+
+/** What a verified Google / Apple ID token says about the person. */
+export interface ExternalIdentity {
+  provider: OAuthProviderId;
+  subject: string;
+  email: string | null;
+  emailVerified: boolean;
+  name: string | null;
+}
+
+export const IDENTITY_TOKEN_VERIFIER = Symbol('IdentityTokenVerifier');
+/** Tests provide a verifier with local keys under this token. */
+export const IDENTITY_TOKEN_VERIFIER_OVERRIDE = Symbol('IdentityTokenVerifierOverride');
+export interface IdentityTokenVerifier {
+  /** Client ids of the providers that are set up (null = not set up). */
+  readonly clientIds: Record<OAuthProviderId, string | null>;
+  /** Checks signature, issuer, audience and expiry; throws on any failure. */
+  verify(provider: OAuthProviderId, idToken: string): Promise<ExternalIdentity>;
+}
+
+export const IDENTITY_LINK_REPOSITORY = Symbol('IdentityLinkRepository');
+export interface IdentityLinkRepository {
+  userFor(provider: OAuthProviderId, subject: string): Promise<string | null>;
+  link(input: { userId: string; provider: OAuthProviderId; subject: string; email: string | null }): Promise<void>;
+}
+
 export interface AccessTokens {
   issue(claims: AccessClaims, ttlSec?: number): Promise<{ token: string; expiresIn: number }>;
   verify(token: string): Promise<AccessClaims>;

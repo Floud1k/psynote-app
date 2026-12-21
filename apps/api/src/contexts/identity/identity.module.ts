@@ -6,7 +6,19 @@ import { AdminUsersService } from './application/admin-users.service.js';
 import { AuthService, IDENTITY_CONFIG, type IdentityConfig } from './application/auth.service.js';
 import { SETTINGS_REPOSITORY, USER_QUERIES } from './application/queries.js';
 import { DEFAULT_TIMEZONE, SettingsService } from './application/settings.service.js';
-import { ACCESS_TOKENS, CONSENT_REPOSITORY, PASSWORD_HASHER, REFRESH_TOKEN_REPOSITORY, USER_REPOSITORY } from './domain/ports.js';
+import {
+  ACCESS_TOKENS,
+  CONSENT_REPOSITORY,
+  IDENTITY_LINK_REPOSITORY,
+  IDENTITY_TOKEN_VERIFIER,
+  IDENTITY_TOKEN_VERIFIER_OVERRIDE,
+  PASSWORD_HASHER,
+  REFRESH_TOKEN_REPOSITORY,
+  USER_REPOSITORY,
+  type IdentityTokenVerifier,
+} from './domain/ports.js';
+import { DrizzleIdentityLinkRepository } from './infrastructure/drizzle-identity-link.repository.js';
+import { JoseIdentityTokenVerifier } from './infrastructure/jose-identity-token.verifier.js';
 import { DrizzleConsentRepository } from './infrastructure/drizzle-consent.repository.js';
 import { Argon2PasswordHasher } from './infrastructure/argon2-password-hasher.js';
 import { DrizzleActivityTracker } from './infrastructure/drizzle-activity.tracker.js';
@@ -36,6 +48,13 @@ import { JwtAuthGuard, RolesGuard } from './interface/guards.js';
     { provide: CONSENT_REPOSITORY, useClass: DrizzleConsentRepository },
     { provide: ACTIVITY_TRACKER, useClass: DrizzleActivityTracker },
     { provide: PASSWORD_HASHER, useValue: new Argon2PasswordHasher() },
+    { provide: IDENTITY_LINK_REPOSITORY, useClass: DrizzleIdentityLinkRepository },
+    {
+      provide: IDENTITY_TOKEN_VERIFIER,
+      inject: [ENV, { token: IDENTITY_TOKEN_VERIFIER_OVERRIDE, optional: true }],
+      useFactory: (env: Env, override?: IdentityTokenVerifier) =>
+        override ?? new JoseIdentityTokenVerifier({ google: env.GOOGLE_CLIENT_ID ?? null, apple: env.APPLE_CLIENT_ID ?? null }),
+    },
     {
       provide: ACCESS_TOKENS,
       inject: [ENV],

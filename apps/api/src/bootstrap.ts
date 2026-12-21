@@ -44,12 +44,25 @@ export async function createApp(env: Env, opts: CreateAppOptions = {}): Promise<
         directives: {
           'default-src': ["'self'"],
           // Stripe.js and its frames: the payment form (Elements) and 3-D Secure.
-          'script-src': ["'self'", 'https://js.stripe.com', 'https://*.js.stripe.com'],
-          'frame-src': ['https://js.stripe.com', 'https://*.js.stripe.com', 'https://hooks.stripe.com'],
-          'style-src': ["'self'", "'unsafe-inline'"],
+          // … and the Google / Apple sign-in buttons and their popups.
+          'script-src': [
+            "'self'",
+            'https://js.stripe.com',
+            'https://*.js.stripe.com',
+            'https://accounts.google.com',
+            'https://appleid.cdn-apple.com',
+          ],
+          'frame-src': [
+            'https://js.stripe.com',
+            'https://*.js.stripe.com',
+            'https://hooks.stripe.com',
+            'https://accounts.google.com',
+            'https://appleid.apple.com',
+          ],
+          'style-src': ["'self'", "'unsafe-inline'", 'https://accounts.google.com'],
           'img-src': ["'self'", 'data:', 'blob:', 'https://*.stripe.com'],
           'font-src': ["'self'", 'data:'],
-          'connect-src': ["'self'", 'https://api.stripe.com'],
+          'connect-src': ["'self'", 'https://api.stripe.com', 'https://accounts.google.com'],
           'worker-src': ["'self'", 'blob:'],
           'manifest-src': ["'self'"],
           'frame-ancestors': ["'none'"],
@@ -58,6 +71,8 @@ export async function createApp(env: Env, opts: CreateAppOptions = {}): Promise<
         },
       },
       crossOriginEmbedderPolicy: false,
+      // The Google / Apple sign-in popups report back to this page through window.opener.
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
     }),
   );
   app.use(compression());

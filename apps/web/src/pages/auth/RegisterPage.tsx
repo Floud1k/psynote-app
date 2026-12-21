@@ -9,6 +9,7 @@ import { errorMessage, fieldError, toApiError } from '@/shared/api/errors';
 import { useAuth } from '@/shared/auth/AuthContext';
 import { Button, Checkbox, FormField, Input, Notice, cn } from '@/shared/ui';
 import { AuthShell } from './AuthShell';
+import { OAuthButtons } from './OAuthButtons';
 import { passwordScore, PasswordInput } from './PasswordInput';
 import { tx } from '@/shared/i18n';
 import { plural } from '@/shared/lib/plural';
@@ -40,6 +41,7 @@ export function RegisterPage(): ReactNode {
   const { data: pricing } = usePricing();
   return (
     <AuthShell title={tx('Создайте блокнот')} description={trialOffer(pricing)} footer={<SignInLink />}>
+      <OAuthButtons form="register" />
       <RegisterForm form="register" />
     </AuthShell>
   );

@@ -1407,5 +1407,8 @@
   "доход минус расходы": "przychód minus wydatki",
   "Раздел «Дом» для личных расходов": "Sekcja „Dom” na wydatki osobiste",
   "Добавить стоимость в расходы месяца": "Dodaj koszt do wydatków miesiąca",
-  "Расходы": "Wydatki"
+  "Расходы": "Wydatki",
+  "или по email": "lub przez e-mail",
+  "Продолжить с Apple": "Kontynuuj z Apple",
+  "Не удалось открыть вход через Apple. Попробуйте ещё раз.": "Nie udało się otworzyć logowania przez Apple. Spróbuj ponownie."
 }

@@ -5,9 +5,11 @@ import {
   AcceptLegalRequest,
   ChangePasswordRequest,
   LoginRequest,
+  OAuthLoginRequest,
   RegisterRequest,
   UpdateProfileRequest,
   UpdateUserSettings,
+  type AuthProvidersView,
   type AuthResponse,
   type MeResponse,
   type UserSettings,
@@ -60,6 +62,25 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<AuthResponse> {
     return this.respond(await this.auth.login(body, meta(req)), res);
+  }
+
+  /** Which "Sign in with …" buttons to show, and the client ids they need. */
+  @Public()
+  @Get('providers')
+  providers(): AuthProvidersView {
+    return this.auth.oauthClientIds;
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @HttpCode(200)
+  @Post('oauth')
+  async oauth(
+    @ZBody(OAuthLoginRequest) body: OAuthLoginRequest,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AuthResponse> {
+    return this.respond(await this.auth.oauthLogin(body, meta(req)), res);
   }
 
   @Public()

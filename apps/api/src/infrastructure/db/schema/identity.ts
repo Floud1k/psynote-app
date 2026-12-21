@@ -177,6 +177,23 @@ export const systemMeta = pgTable('system_meta', {
   value: jsonb('value').notNull(),
 });
 
+/** Accounts at Google / Apple a user signs in with: (provider, subject) → user. */
+export const userIdentities = pgTable(
+  'user_identities',
+  {
+    id: pk(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    provider: varchar('provider', { length: 16 }).notNull(),
+    /** The provider's stable user id (the token's `sub`). */
+    subject: varchar('subject', { length: 255 }).notNull(),
+    email: varchar('email', { length: 254 }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('user_identities_provider_subject_uq').on(t.provider, t.subject), index('user_identities_user_idx').on(t.userId)],
+);
+
 export const consents = pgTable(
   'consents',
   {

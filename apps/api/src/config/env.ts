@@ -59,6 +59,10 @@ export const EnvSchema = z.object({
   STRIPE_PUBLISHABLE_KEY: z.string().regex(/^pk_(test|live)_/, 'Stripe publishable key (pk_test_… / pk_live_…)').optional(),
   /** Stripe Tax adds VAT by the buyer's country (needs Stripe Tax set up in the dashboard). */
   STRIPE_AUTOMATIC_TAX: bool(true),
+  /** Google sign-in: OAuth client id of type "Web application" (…apps.googleusercontent.com). */
+  GOOGLE_CLIENT_ID: z.string().trim().min(1).optional(),
+  /** Sign in with Apple: the Services ID (e.g. org.psynote.web), with psynote.org and /login as its return URL. */
+  APPLE_CLIENT_ID: z.string().trim().min(1).optional(),
   APP_ORIGIN: origin('http://localhost:5173'),
   ALLOW_REGISTRATION: bool(true),
   ALLOW_IMPERSONATION: bool(false),
