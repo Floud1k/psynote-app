@@ -139,7 +139,8 @@ const SCREENS: [RegExp, string][] = [
   [/^\/checkout/, tx('Оплата')],
   [/^\/login/, tx('Вход')],
   [/^\/register/, tx('Регистрация')],
-  [/^\/start/, tx('Регистрация с оплатой')],
+  // Old invitation links: was the pay-first sign-up, now a redirect to /register.
+  [/^\/start/, tx('Регистрация по старой ссылке')],
   [/^\/pricing/, tx('Цены')],
   [/^\/(privacy|terms|refund)/, tx('Документы')],
   [/^\/admin/, tx('Админка')],

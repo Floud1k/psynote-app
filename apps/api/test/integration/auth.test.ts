@@ -26,7 +26,7 @@ describe('registration and login', () => {
     const u = await registerUser(t);
     const me = await t.http.get('/api/auth/me').set(u.auth).expect(200);
     expect(me.body).toMatchObject({ email: u.email, role: 'user', impersonatedBy: null });
-    expect(me.body.subscription).toMatchObject({ kind: 'trial', state: 'trial', daysLeft: 7 });
+    expect(me.body.subscription).toMatchObject({ kind: 'trial', state: 'trial', daysLeft: 14 });
     expect(u.cookie).toMatch(/HttpOnly/i);
     expect(u.cookie).toMatch(/Path=\/api\/auth/);
   });

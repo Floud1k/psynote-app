@@ -26,7 +26,7 @@ const features = () => [
   tx('Шифрование данных клиентов и экспорт в любой момент'),
 ];
 
-/** Public pricing page: the paid trial and the plans, with the billing terms in plain words. */
+/** Public pricing page: the free trial and the plans, with the billing terms in plain words. */
 export function PricingPage(): ReactNode {
   const texts = legalTexts();
   const { status } = useAuth();
@@ -57,7 +57,9 @@ export function PricingPage(): ReactNode {
         <div className="flex flex-col items-center gap-3 text-center">
           <h1 className="text-hero font-bold tracking-tight">{tx('Тарифы')}</h1>
           <p className="text-lead text-muted-foreground max-w-xl">
-            {tx('Все функции в каждом тарифе. Начните с короткого пробного периода за символическую плату.')}
+            {data?.trialDays
+              ? tx('Все функции в каждом тарифе. Начните с бесплатного пробного периода — карта не нужна.')
+              : tx('Все функции в каждом тарифе.')}
           </p>
         </div>
 
@@ -124,10 +126,10 @@ export function PricingPage(): ReactNode {
 
 function facts(p: PricingView | undefined): string[] {
   const list = [tx('Цены указаны без НДС: налог по ставке вашей страны добавится на странице оплаты.')];
-  if (p?.trial)
-    list.push(
-      tx('После пробного периода подписка продлевается автоматически, если вы её не отменили.'),
-    );
+  if (p?.trialDays)
+    list.push(tx('Пробный период не продлевается сам: после него данные доступны для чтения, пока вы не оформите подписку.'));
+  if (p?.intro)
+    list.push(tx('Первый месяц подписки — {{v0}}, дальше цена выбранного тарифа.', { v0: price(p.intro.priceMinor, p.intro.currency) }));
   list.push(
     tx('Отменить можно в любой момент в настройках — доступ сохранится до конца оплаченного периода.'),
     tx('Когда подписка закончится, данные не удаляются: доступен просмотр и экспорт.'),
@@ -146,20 +148,20 @@ export function PlanCards({
   /** Button under a plan card (the subscription screen buys from here). */
   action?: (plan: OfferPlan) => ReactNode;
 }): ReactNode {
-  const { trial, plans } = pricing;
+  const { trialDays, plans } = pricing;
   const best = plans.reduce<OfferPlan | null>(
     (b, p) => (!b || p.priceMinor / p.months < b.priceMinor / b.months ? p : b),
     null,
   );
   const cards = [
-    ...(trial && !action
+    ...(trialDays && !action
       ? [
           {
             key: 'trial',
             name: tx('Пробный период'),
-            price: price(trial.priceMinor, trial.currency),
-            per: tx('за {{v0}}', { v0: `${trial.days} ${plural(trial.days, ['день', 'дня', 'дней'])}` }),
-            note: tx('Полный доступ ко всем функциям. Отмените до конца пробного периода — и больше ничего не спишется.'),
+            price: tx('Бесплатно'),
+            per: `${trialDays} ${plural(trialDays, ['день', 'дня', 'дней'])}`,
+            note: tx('Полный доступ ко всем функциям сразу после регистрации. Карта не нужна.'),
             highlight: false,
             plan: null,
           },

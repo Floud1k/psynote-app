@@ -10,10 +10,10 @@ import { Subscription, type PlanProps } from '../domain/subscription.js';
 
 export const BILLING_CONFIG = Symbol('BillingConfig');
 export interface BillingConfig {
+  /** Free access at sign-up, no card needed. */
   trialDays: number;
-  /** Net price of the introductory trial (online payments). */
-  trialPriceMinor: number;
-  /** With online payments sign-up gives no free trial: the trial is bought at checkout. */
+  /** Online payments: net price of the first month of the first subscription; 0 = none. */
+  introPriceMinor: number;
   paymentsEnabled: boolean;
   appOrigin: string;
   /** Embedded payment form (Stripe Elements) when set; otherwise the hosted Checkout page. */
@@ -50,13 +50,12 @@ export class BillingService implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    // Trial policy: every newly registered user gets a trial.
+    // Trial policy: every newly registered user gets a free trial, with or without online payments.
     this.events.subscribe<UserRegisteredEvent>('identity.user_registered', (e) => this.startTrial(e.userId, e.occurredAt));
   }
 
   async startTrial(userId: string, now: Date): Promise<void> {
-    if (this.config.paymentsEnabled) return;
-    if (await this.subs.find(userId)) return;
+    if (this.config.trialDays <= 0 || (await this.subs.find(userId))) return;
     await this.subs.save(Subscription.startTrial(userId, this.config.trialDays, now), null);
   }
 

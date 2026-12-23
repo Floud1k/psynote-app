@@ -43,7 +43,8 @@ describe('env', () => {
     expect(env.PORT).toBe(3000);
     expect(env.ALLOW_REGISTRATION).toBe(false);
     expect(env.ALLOW_IMPERSONATION).toBe(false);
-    expect(env.TRIAL_DAYS).toBe(7);
+    expect(env.TRIAL_DAYS).toBe(14);
+    expect(env.INTRO_PRICE_MINOR).toBe(100);
   });
   it('fails fast with readable errors', () => {
     expect(() => loadEnv({ ...base, ENCRYPTION_KEY: 'short' })).toThrow(/ENCRYPTION_KEY/);

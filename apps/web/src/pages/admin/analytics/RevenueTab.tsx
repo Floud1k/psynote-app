@@ -19,7 +19,9 @@ export default function RevenueTab(): ReactNode {
     <>
       <Section
         title={tx('Деньги')}
-        hint={tx('Реальные оплаты из Stripe без НДС и за вычетом возвратов.')}
+        hint={tx(
+          'Реальные оплаты из Stripe без НДС и за вычетом возвратов. MRR и платящие — без тех, кто в первом месяце по сниженной цене.',
+        )}
         actions={
           <Button
             variant="ghost"
@@ -48,8 +50,13 @@ export default function RevenueTab(): ReactNode {
           />
           <StatTile label={tx('Выручка за всё время')} value={money(data.ltv.totalRevenue)} />
           <StatTile
-            label={tx('Пробный → платный')}
+            label={tx('Пробный → подписка')}
             value={`${pct(data.trialToPaid.rate)} (${data.trialToPaid.converted}/${data.trialToPaid.trials})`}
+          />
+          <StatTile label={tx('Сейчас в первом месяце')} value={data.introToFull.ongoing} />
+          <StatTile
+            label={tx('Первый месяц → полная цена')}
+            value={`${pct(data.introToFull.rate)} (${data.introToFull.converted}/${data.introToFull.users - data.introToFull.ongoing})`}
           />
         </div>
         {data.otherCurrencies.length ? (

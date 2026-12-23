@@ -71,9 +71,10 @@ export class StripePaymentGateway implements PaymentGateway {
     return { productId, priceId };
   }
 
-  async syncTrial(input: { days: number; priceMinor: number; currency: string }): Promise<{ priceId: string }> {
+  async syncIntro(input: { priceMinor: number; currency: string }): Promise<{ priceId: string }> {
+    // The id of the former paid trial: a price change replaces its Price under the same lookup key.
     const productId = 'psynote_trial';
-    await this.ensureProduct(productId, `PsyNote — trial, ${input.days} days`, true, { kind: 'trial' });
+    await this.ensureProduct(productId, 'PsyNote — first month', true, { kind: 'intro' });
     const priceId = await this.ensurePrice(productId, productId, {
       unit_amount: input.priceMinor,
       currency: input.currency.toLowerCase(),
@@ -134,10 +135,10 @@ export class StripePaymentGateway implements PaymentGateway {
   }
 
   async createCheckout(input: CheckoutInput): Promise<StartedCheckout> {
-    const { plan, trial } = input;
+    const { plan, intro } = input;
     const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [{ price: plan.priceId, quantity: 1 }];
-    // One-time price on the first invoice: charged right away, while the subscription is trialing.
-    if (trial?.priceId) lineItems.push({ price: trial.priceId, quantity: 1 });
+    // The first month: its one-time price is charged right away, the plan only when the trial ends.
+    if (intro) lineItems.push({ price: intro.priceId, quantity: 1 });
 
     const session = await this.call('checkout', () =>
       this.stripe.checkout.sessions.create({
@@ -149,7 +150,7 @@ export class StripePaymentGateway implements PaymentGateway {
           : { customer_email: input.email }),
         subscription_data: {
           metadata: { userId: input.userId, planKey: plan.key },
-          ...(trial ? { trial_period_days: trial.days } : {}),
+          ...(intro ? { trial_end: Math.floor(intro.endsAt.getTime() / 1000) } : {}),
         },
         metadata: { userId: input.userId, planKey: plan.key },
         automatic_tax: { enabled: this.automaticTax },

@@ -313,13 +313,23 @@ export class AdminAnalyticsQuery {
     const mBy = new Map(monthly.map((m) => [String(m.month), m]));
     const npBy = new Map(newPayers.map((m) => [String(m.month), num(m.n)]));
 
+    // Paid access includes the cheap first month (Stripe `trialing`): it is no recurring revenue yet,
+    // so it stays out of MRR and paying users, and leaving after it is the first month's
+    // conversion below, not churn.
     const [subs] = await this.rows(sql`
-      select coalesce(sum(p.price_minor::numeric / greatest(p.months, 1)) filter (where s.expires_at > ${now}), 0) as mrr,
-        count(*) filter (where s.expires_at > ${now}) as paying,
-        count(*) filter (where s.expires_at <= ${now} and s.expires_at > ${new Date(now.getTime() - 30 * 864e5)}) as churned
-      from subscriptions s join users u on u.id = s.user_id and u.role = 'user'
-      left join plans p on p.key = s.plan_key and p.currency = ${currency}
-      where s.kind = 'paid'`);
+      with s as (
+        select s.expires_at, p.price_minor, p.months, coalesce(b.status = 'trialing', false) as intro,
+          exists (select 1 from payments x where x.user_id = s.user_id and x.kind = 'trial')
+            and not exists (select 1 from payments x where x.user_id = s.user_id and x.kind = 'subscription') as intro_only
+        from subscriptions s join users u on u.id = s.user_id and u.role = 'user'
+        left join plans p on p.key = s.plan_key and p.currency = ${currency}
+        left join billing_accounts b on b.user_id = s.user_id
+        where s.kind = 'paid'
+      )
+      select coalesce(sum(price_minor::numeric / greatest(months, 1)) filter (where expires_at > ${now} and not intro), 0) as mrr,
+        count(*) filter (where expires_at > ${now} and not intro) as paying,
+        count(*) filter (where expires_at <= ${now} and expires_at > ${new Date(now.getTime() - 30 * 864e5)} and not intro_only) as churned
+      from s`);
     const [totals] = await this.rows(sql`
       select coalesce(sum(amount_minor - refunded_minor), 0) as revenue, count(distinct user_id) as payers
       from payments where currency = ${currency}`);
@@ -328,6 +338,17 @@ export class AdminAnalyticsQuery {
         count(distinct h.user_id) filter (where exists (
           select 1 from subscription_history x where x.user_id = h.user_id and x.kind = 'paid')) as converted
       from subscription_history h join users u on u.id = h.user_id and u.role = 'user' where h.kind = 'trial'`);
+    // The first month (payment kind 'trial': the one-time fee) and whether a full-price invoice followed.
+    const [intro] = await this.rows(sql`
+      select count(*) as users,
+        count(*) filter (where i.full_at is null and b.status = 'trialing') as ongoing,
+        count(*) filter (where i.full_at is not null) as converted
+      from (
+        select f.user_id, (select min(x.paid_at) from payments x
+          where x.user_id = f.user_id and x.kind = 'subscription' and x.paid_at >= f.first_at) as full_at
+        from (select user_id, min(paid_at) as first_at from payments where kind = 'trial' and user_id is not null group by 1) f
+      ) i join users u on u.id = i.user_id and u.role = 'user'
+      left join billing_accounts b on b.user_id = i.user_id`);
     const others = await this.rows(sql`
       select currency, sum(amount_minor - refunded_minor) as revenue from payments where currency <> ${currency} group by 1`);
     const cohorts = await this.rows(sql`
@@ -348,6 +369,10 @@ export class AdminAnalyticsQuery {
     });
     const trials = num(trial?.trials);
     const converted = num(trial?.converted);
+    const introUsers = num(intro?.users);
+    const introOngoing = num(intro?.ongoing);
+    const introConverted = num(intro?.converted);
+    const introDecided = introUsers - introOngoing;
     return {
       currency,
       otherCurrencies: others.map((o) => ({ currency: String(o.currency), revenue: num(o.revenue) })),
@@ -360,6 +385,12 @@ export class AdminAnalyticsQuery {
       arppu: econ.arppu,
       monthlyChurn: econ.monthlyChurn,
       trialToPaid: { trials, converted, rate: trials ? converted / trials : 0 },
+      introToFull: {
+        users: introUsers,
+        ongoing: introOngoing,
+        converted: introConverted,
+        rate: introDecided > 0 ? introConverted / introDecided : 0,
+      },
       ltv: econ.ltv,
       cohorts: months.map((month) => {
         const c = cBy.get(month);

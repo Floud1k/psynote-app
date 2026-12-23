@@ -39,7 +39,7 @@ export function SubscriptionBanner(): ReactNode {
           {tx('Подписка не оформлена — данные доступны только для чтения.')}
         </span>
         <Button size="sm" variant="outline" asChild>
-          <Link to="/settings/subscription">{tx('Начать пробный период')}</Link>
+          <Link to="/settings/subscription">{tx('Оформить подписку')}</Link>
         </Button>
       </div>
     );
@@ -52,7 +52,7 @@ export function SubscriptionBanner(): ReactNode {
           {tx('. Данные доступны только для чтения.')}
         </span>
         <Button size="sm" variant="outline" asChild>
-          <Link to="/settings/subscription">{tx('Продлить')}</Link>
+          <Link to="/settings/subscription">{sub.kind === 'trial' ? tx('Оформить подписку') : tx('Продлить')}</Link>
         </Button>
       </div>
     );
@@ -64,8 +64,8 @@ export function SubscriptionBanner(): ReactNode {
           {sub.state === 'trial' ? tx('Пробный период') : tx('Подписка')} {tx('закончится через')}{' '}
           {sub.daysLeft} {plural(sub.daysLeft, ['день', 'дня', 'дней'])}.
         </span>
-        <Button size="sm" variant="ghost" asChild>
-          <Link to="/settings/subscription">{tx('Подробнее')}</Link>
+        <Button size="sm" variant={sub.state === 'trial' ? 'outline' : 'ghost'} asChild>
+          <Link to="/settings/subscription">{sub.state === 'trial' ? tx('Оформить подписку') : tx('Подробнее')}</Link>
         </Button>
       </div>
     );

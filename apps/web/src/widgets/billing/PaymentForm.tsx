@@ -5,7 +5,6 @@ import { PaymentElement, TaxIdElement, useCheckoutElements } from '@stripe/react
 import type { OfferPlan } from '@psynote/contracts';
 import { track } from '@/shared/analytics';
 import { currentLocale, tx } from '@/shared/i18n';
-import { plural } from '@/shared/lib/plural';
 import { Button, Checkbox, Input, Notice, Skeleton, cn } from '@/shared/ui';
 import { periodLabel, planName } from '@/entities/billing/format';
 
@@ -88,9 +87,7 @@ function ReadyForm({ checkout, plan }: { checkout: Checkout; plan: OfferPlan }):
         data-track="checkout.pay"
       >
         <LockKeyhole className="size-4" aria-hidden />
-        {trial
-          ? tx('Начать пробный период — {{v0}}', { v0: today.amount })
-          : tx('Оплатить {{v0}}', { v0: today.amount })}
+        {tx('Оплатить {{v0}}', { v0: today.amount })}
       </Button>
 
       <p className="text-caption text-muted-foreground text-center leading-relaxed">
@@ -123,7 +120,7 @@ function OrderSummary({ checkout, plan }: { checkout: Checkout; plan: OfferPlan 
         <span className="text-title font-semibold">{planName(plan.months)}</span>
         {trial ? (
           <span className="bg-cta/12 text-cta text-caption rounded-full px-2.5 py-0.5 font-semibold">
-            {tx('Пробный период')}
+            {tx('Первый месяц')}
           </span>
         ) : null}
       </div>
@@ -131,11 +128,7 @@ function OrderSummary({ checkout, plan }: { checkout: Checkout; plan: OfferPlan 
       <dl className="text-meta flex flex-col gap-1.5">
         <Row
           label={
-            trial
-              ? tx('{{v0}} полного доступа', {
-                  v0: `${trial.trialPeriodDays} ${plural(trial.trialPeriodDays, ['день', 'дня', 'дней'])}`,
-                })
-              : periodLabel(plan.months)
+            trial ? tx('Первый месяц, полный доступ') : periodLabel(plan.months)
           }
           value={total.subtotal.amount}
         />

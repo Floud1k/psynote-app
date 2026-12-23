@@ -20,12 +20,14 @@ import {
   type ProviderSubscription,
 } from '../domain/payments.js';
 import { PLAN_REPOSITORY, SUBSCRIPTION_REPOSITORY, type PlanRepository, type SubscriptionRepository } from '../domain/ports.js';
-import { Subscription, type PlanProps } from '../domain/subscription.js';
+import { addMonths, Subscription, type PlanProps } from '../domain/subscription.js';
 import { BILLING_CONFIG, type BillingConfig } from './billing.service.js';
 import { ReferralsService } from './referrals.service.js';
 
 /** Statuses of a subscription that is still running (a new checkout would create a second one). */
 const LIVE: ReadonlySet<ProviderStatus> = new Set(['trialing', 'active', 'past_due', 'incomplete']);
+/** Length of the introductory period at the cheap price. */
+const INTRO_MONTHS = 1;
 const TERMINAL: ReadonlySet<ProviderStatus> = new Set(['canceled', 'incomplete_expired', 'unpaid']);
 
 /** Provider events that can change a subscription; everything else is acknowledged and ignored. */
@@ -55,8 +57,8 @@ interface UserDeletingEvent {
 @Injectable()
 export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
   private readonly logger = new Logger('Payments');
-  /** One-time trial Price, resolved by the catalog sync. */
-  private trialPriceId: string | null = null;
+  /** One-time Price of the introductory first month, resolved by the catalog sync. */
+  private introPriceId: string | null = null;
 
   constructor(
     @Inject(PAYMENT_GATEWAY) private readonly gateway: PaymentGateway | null,
@@ -77,7 +79,7 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
     this.events.subscribe<UserDeletingEvent>('identity.user_deleting', (e) => this.cancelForDeletedUser(e.userId));
   }
 
-  /** Plans and the trial fee go to the provider's catalog once at start; later on change. */
+  /** Plans and the first-month fee go to the provider's catalog once at start; later on change. */
   async onApplicationBootstrap(): Promise<void> {
     if (!this.gateway) return;
     try {
@@ -88,14 +90,14 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
     }
   }
 
-  /** Creates or updates the Stripe Product/Price of every plan and of the trial fee. */
+  /** Creates or updates the Stripe Product/Price of every plan and of the first-month fee. */
   async syncCatalog(): Promise<PlanProps[]> {
     const gateway = this.requireGateway();
     for (const plan of await this.plans.list(true)) {
       const ids = await gateway.syncPlan(plan);
       await this.plans.setStripeIds(plan.key, ids.productId, ids.priceId);
     }
-    await this.syncTrial();
+    await this.syncIntro();
     return this.plans.list(true);
   }
 
@@ -113,12 +115,12 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
     }
   }
 
-  private async syncTrial(): Promise<string | null> {
-    const { trialDays, trialPriceMinor } = this.config;
+  private async syncIntro(): Promise<string | null> {
+    const { introPriceMinor } = this.config;
     const currency = (await this.plans.list(false))[0]?.currency;
-    if (!this.gateway || trialDays <= 0 || trialPriceMinor <= 0 || !currency) return (this.trialPriceId = null);
-    const { priceId } = await this.gateway.syncTrial({ days: trialDays, priceMinor: trialPriceMinor, currency });
-    return (this.trialPriceId = priceId);
+    if (!this.gateway || introPriceMinor <= 0 || !currency) return (this.introPriceId = null);
+    const { priceId } = await this.gateway.syncIntro({ priceMinor: introPriceMinor, currency });
+    return (this.introPriceId = priceId);
   }
 
   get enabled(): boolean {
@@ -127,10 +129,14 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
 
   async pricing(): Promise<PricingView> {
     const plans = await this.plans.list(false);
-    const { trialDays, trialPriceMinor } = this.config;
+    const { trialDays, introPriceMinor } = this.config;
     return {
       paymentsEnabled: this.enabled,
-      trial: trialDays > 0 && plans[0] ? { days: trialDays, priceMinor: trialPriceMinor, currency: plans[0].currency } : null,
+      trialDays,
+      intro:
+        this.enabled && introPriceMinor > 0 && plans[0]
+          ? { months: INTRO_MONTHS, priceMinor: introPriceMinor, currency: plans[0].currency }
+          : null,
       plans: plans.map(({ key, title, months, priceMinor, currency }) => ({ key, title, months, priceMinor, currency })),
       taxExclusive: true,
       publishableKey: this.config.publishableKey,
@@ -141,7 +147,7 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
     const [pricing, account] = await Promise.all([this.pricing(), this.accounts.find(userId)]);
     return {
       ...pricing,
-      trialEligible: !!pricing.trial && !account?.trialUsed,
+      introEligible: !!pricing.intro && !account?.trialUsed,
       hasCustomer: !!account?.customerId,
       subscription:
         account?.subscriptionId && account.status
@@ -168,7 +174,8 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
     const account = await this.accounts.find(user.id);
     if (account?.subscriptionId && account.status && LIVE.has(account.status))
       throw DomainError.conflict('Подписка уже оформлена');
-    const offerTrial = this.config.trialDays > 0 && !account?.trialUsed;
+    // The first subscription of an account starts with the cheap first month.
+    const offerIntro = this.config.introPriceMinor > 0 && !account?.trialUsed;
     // The stored Price; a plan that is not synced yet (sync failed earlier) is synced now.
     let priceId = plan.stripePriceId ?? null;
     if (!priceId) {
@@ -176,14 +183,18 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
       await this.plans.setStripeIds(plan.key, ids.productId, ids.priceId);
       priceId = ids.priceId;
     }
-    const trialPriceId = offerTrial ? (this.trialPriceId ?? (await this.syncTrial())) : null;
+    const introPriceId = offerIntro ? (this.introPriceId ?? (await this.syncIntro())) : null;
+    // The first month counts from the end of the free trial, so buying early loses no free days.
+    const now = this.clock.now();
+    const current = await this.subs.find(user.id);
+    const introFrom = current && current.expiresAt > now ? current.expiresAt : now;
     const back = `${this.config.appOrigin}${returnTo === 'welcome' ? '/welcome' : '/settings/subscription'}`;
     const res = await gateway.createCheckout({
       userId: user.id,
       email: user.email,
       customerId: account?.customerId ?? null,
       plan: { key: plan.key, priceId },
-      trial: offerTrial ? { days: this.config.trialDays, priceId: trialPriceId } : null,
+      intro: introPriceId ? { priceId: introPriceId, endsAt: addMonths(introFrom, INTRO_MONTHS) } : null,
       locale,
       returnUrl: `${back}?checkout={CHECKOUT_SESSION_ID}`,
       cancelUrl: back,
@@ -195,7 +206,7 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
       targetType: 'user',
       targetId: user.id,
       ownerId: user.id,
-      meta: { planKey, trial: offerTrial, embedded: !!res.clientSecret },
+      meta: { planKey, intro: !!introPriceId, embedded: !!res.clientSecret },
     });
     return res;
   }
@@ -283,6 +294,7 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
         planKey: plan?.key ?? null,
         cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
         periodEnd: sub.status === 'trialing' ? (sub.trialEnd ?? sub.currentPeriodEnd) : sub.currentPeriodEnd,
+        // Any started subscription uses up the introductory first month.
         trialUsed: (prev?.trialUsed ?? false) || sub.status !== 'incomplete',
       };
       await this.accounts.save(account);
@@ -301,7 +313,7 @@ export class PaymentsService implements OnModuleInit, OnApplicationBootstrap {
         });
       }
     });
-    // Referral program: the invitee's first real payment (not the trial) gives both a free month.
+    // Referral program: the invitee's first full payment (not the cheap first month) gives both a free month.
     // After the commit, so money moves only for a state that is saved; paid once per invitee.
     if (sub.status === 'active') await this.referrals.rewardIfDue(userId);
   }

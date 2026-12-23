@@ -63,7 +63,7 @@ export function SubscriptionTab(): ReactNode {
         ) : (
           <Notice surface="well">
             {billing.paymentsEnabled
-              ? tx('Подписка не оформлена. Чтобы вести записи, начните пробный период.')
+              ? tx('Подписка не оформлена. Чтобы вести записи, оформите подписку.')
               : tx('Подписка не оформлена.')}
           </Notice>
         )}
@@ -96,7 +96,7 @@ function ManageStripe({ billing }: { billing: BillingView }): ReactNode {
       ) : (
         <p className="text-meta text-muted-foreground">
           {s.status === 'trialing'
-            ? tx('Пробный период до {{v0}}. Затем подписка продлится автоматически.', { v0: end })
+            ? tx('Первый месяц до {{v0}}. Затем подписка продлится по тарифу автоматически.', { v0: end })
             : tx('Следующее списание — {{v0}}.', { v0: end })}
         </p>
       )}
@@ -134,14 +134,13 @@ function Buy({ billing }: { billing: BillingView }): ReactNode {
   // The payment form in the app (/checkout); Stripe's own page when it is not configured.
   const buy = (planKey: string) =>
     billing.publishableKey ? navigate(`/checkout?plan=${encodeURIComponent(planKey)}`) : checkout.mutate({ planKey });
-  const trial = billing.trialEligible ? billing.trial : null;
+  const intro = billing.introEligible ? billing.intro : null;
   return (
-    <Section title={trial ? tx('Начните пробный период') : tx('Оформить подписку')}>
-      {trial ? (
+    <Section title={tx('Оформить подписку')}>
+      {intro ? (
         <p className="text-meta text-muted-foreground">
-          {tx('{{v0}} дней полного доступа за {{v1}} + НДС. Затем — выбранный тариф, если не отмените.', {
-            v0: trial.days,
-            v1: price(trial.priceMinor, trial.currency),
+          {tx('Первый месяц — {{v0}} + НДС, затем выбранный тариф. Отменить можно в любой момент.', {
+            v0: price(intro.priceMinor, intro.currency),
           })}
         </p>
       ) : null}
@@ -154,9 +153,9 @@ function Buy({ billing }: { billing: BillingView }): ReactNode {
             onClick={() => buy(plan.key)}
             data-track="subscription.buy"
           >
-            {trial
-              ? tx('Начать за {{v0}}', { v0: price(trial.priceMinor, trial.currency) })
-              : tx('Оформить за {{v0}}', { v0: price(plan.priceMinor, plan.currency) })}
+            {tx('Оформить за {{v0}}', {
+              v0: intro ? price(intro.priceMinor, intro.currency) : price(plan.priceMinor, plan.currency),
+            })}
           </Button>
         )}
       />

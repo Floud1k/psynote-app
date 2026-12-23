@@ -49,10 +49,15 @@ export const EnvSchema = z.object({
   ADMIN_EMAIL: z.string().optional(),
   ADMIN_PASSWORD: z.string().optional(),
   ADMIN_FORCE_RESET: bool(false),
-  TRIAL_DAYS: z.coerce.number().int().min(0).max(365).default(7),
-  /** Price of the introductory trial in minor units (net, VAT is added at checkout). 0 = free trial. */
-  TRIAL_PRICE_MINOR: z.coerce.number().int().min(0).default(250),
-  /** Online payments: with a key, sign-up gives no free trial and plans are bought through Stripe Checkout. */
+  /** Free access every new account gets at sign-up, no card needed. 0 = none. */
+  TRIAL_DAYS: z.coerce.number().int().min(0).max(365).default(14),
+  /**
+   * Online payments: price of the first month of the first subscription, in minor units of the plans'
+   * currency (net, VAT is added at checkout); the plan's own price is charged from the second month.
+   * 0 = no introductory price, the plan is charged at checkout.
+   */
+  INTRO_PRICE_MINOR: z.coerce.number().int().min(0).default(100),
+  /** Online payments: with a key, plans are bought through Stripe Checkout. */
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   /** Publishable key (pk_…): the payment form is embedded in the app; without it Stripe's own page is used. */

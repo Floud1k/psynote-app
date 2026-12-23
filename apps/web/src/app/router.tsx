@@ -70,7 +70,7 @@ export const routes: RouteObject[] = [
     ),
   },
   {
-    // Pay-first sign-up from invitations; handles signed-in visitors itself (they may still owe the trial).
+    // Old invitation links: the ordinary sign-up (signed-in visitors go on to the app from there).
     path: '/start',
     element: (
       <Suspense fallback={null}>

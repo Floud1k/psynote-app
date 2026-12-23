@@ -18,23 +18,20 @@ import { price } from '@/pages/legal/PricingPage';
 type Values = { name: string; email: string; password: string; acceptLegal: boolean };
 
 /**
- * What the trial costs, said honestly: with online payments it is paid and needs a card; without
- * them (admins extend subscriptions by hand) it is free.
+ * What sign-up gives, said honestly: free days with no card; with online payments also what the
+ * subscription costs after them (the cheap first month, then the plan).
  */
 export function trialOffer(pricing: PricingView | undefined): string {
-  const trial = pricing?.trial;
-  if (!trial) return tx('Займёт минуту.');
-  const days = `${trial.days} ${plural(trial.days, ['день', 'дня', 'дней'])}`;
-  if (!pricing.paymentsEnabled || trial.priceMinor === 0)
-    return tx('{{v0}} бесплатно, без карты. Займёт минуту.', { v0: days });
+  if (!pricing?.trialDays) return tx('Займёт минуту.');
+  const days = `${pricing.trialDays} ${plural(pricing.trialDays, ['день', 'дня', 'дней'])}`;
   const plan = pricing.plans.find((p) => p.months === 1) ?? pricing.plans[0];
-  return plan
-    ? tx('{{v0}} за {{v1}}, затем {{v2}} в месяц + НДС. Отменить можно в любой момент.', {
-        v0: days,
-        v1: price(trial.priceMinor, trial.currency),
-        v2: price(plan.priceMinor, plan.currency),
-      })
-    : tx('{{v0}} за {{v1}} + НДС.', { v0: days, v1: price(trial.priceMinor, trial.currency) });
+  if (pricing.paymentsEnabled && pricing.intro && plan)
+    return tx('{{v0}} бесплатно, без карты. Затем первый месяц за {{v1}}, дальше {{v2}} в месяц + НДС.', {
+      v0: days,
+      v1: price(pricing.intro.priceMinor, pricing.intro.currency),
+      v2: price(plan.priceMinor, plan.currency),
+    });
+  return tx('{{v0}} бесплатно, без карты. Займёт минуту.', { v0: days });
 }
 
 export function RegisterPage(): ReactNode {
@@ -59,8 +56,8 @@ export function SignInLink(): ReactNode {
 }
 
 /**
- * Name, email, password and consent. `onRegistered` runs once the account exists (the pay-first
- * sign-up goes on to checkout from there); errors of the sign-up itself are shown in the form.
+ * Name, email, password and consent. `onRegistered` runs once the account exists; errors of the
+ * sign-up itself are shown in the form.
  */
 export function RegisterForm({
   form,

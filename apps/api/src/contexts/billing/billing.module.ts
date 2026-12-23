@@ -44,7 +44,7 @@ function paymentGateway(env: Env, override: PaymentGateway | undefined): Payment
       inject: [ENV, PAYMENT_GATEWAY],
       useFactory: (env: Env, gateway: PaymentGateway | null): BillingConfig => ({
         trialDays: env.TRIAL_DAYS,
-        trialPriceMinor: env.TRIAL_PRICE_MINOR,
+        introPriceMinor: env.INTRO_PRICE_MINOR,
         paymentsEnabled: gateway !== null,
         appOrigin: env.APP_ORIGIN.replace(/\/+$/, ''),
         publishableKey: gateway && env.STRIPE_PUBLISHABLE_KEY ? env.STRIPE_PUBLISHABLE_KEY : null,

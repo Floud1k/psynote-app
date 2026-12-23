@@ -47,8 +47,11 @@ export interface CheckoutInput {
   customerId: string | null;
   /** The plan's synced recurring Price. */
   plan: { key: string; priceId: string };
-  /** Paid introductory period: its one-time Price goes on the first invoice; null when not offered. */
-  trial: { days: number; priceId: string | null } | null;
+  /**
+   * Cheap first month: its one-time Price is charged at checkout and the plan's price only from
+   * `endsAt` (a provider trial until then); null when not offered.
+   */
+  intro: { priceId: string; endsAt: Date } | null;
   locale: string;
   /** Back to the app after paying; `{CHECKOUT_SESSION_ID}` is filled in by the provider. */
   returnUrl: string;
@@ -117,8 +120,8 @@ export interface PaymentGateway {
    * (a changed amount gets a new Price; the old one is archived). Idempotent.
    */
   syncPlan(plan: CatalogPlan): Promise<{ productId: string; priceId: string }>;
-  /** Same for the one-time trial fee. */
-  syncTrial(input: { days: number; priceMinor: number; currency: string }): Promise<{ priceId: string }>;
+  /** Same for the one-time fee of the introductory first month. */
+  syncIntro(input: { priceMinor: number; currency: string }): Promise<{ priceId: string }>;
   createCheckout(input: CheckoutInput): Promise<StartedCheckout>;
   getCheckout(sessionId: string): Promise<CompletedCheckout>;
   getSubscription(id: string): Promise<ProviderSubscription>;
@@ -164,7 +167,8 @@ const DAY = 864e5;
 export function accessFromProvider(sub: ProviderSubscription, now: Date): { kind: SubscriptionKind; expiresAt: Date } | null {
   switch (sub.status) {
     case 'trialing':
-      return { kind: 'trial', expiresAt: sub.trialEnd ?? sub.currentPeriodEnd };
+      // The introductory first month: already paid for (at the cheap price).
+      return { kind: 'paid', expiresAt: sub.trialEnd ?? sub.currentPeriodEnd };
     case 'active':
       return { kind: 'paid', expiresAt: sub.currentPeriodEnd };
     case 'past_due':

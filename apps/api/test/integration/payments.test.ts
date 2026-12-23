@@ -37,7 +37,7 @@ class FakeGateway implements PaymentGateway {
     const productId = `psynote_plan_${plan.key}`;
     return { productId, priceId: this.price(productId, plan.priceMinor, plan.months) };
   }
-  async syncTrial(input: { days: number; priceMinor: number; currency: string }) {
+  async syncIntro(input: { priceMinor: number; currency: string }) {
     return { priceId: this.price('psynote_trial', input.priceMinor, null) };
   }
   async creditCustomer(customerId: string, amount: number, currency: string) {
@@ -52,11 +52,11 @@ class FakeGateway implements PaymentGateway {
       : { url: `https://checkout.test/${n}`, clientSecret: null };
   }
 
-  /** The customer pays: a subscription appears (trialing when the trial was offered). */
+  /** The customer pays: a subscription appears (trialing through the cheap first month, when offered). */
   complete(input: CheckoutInput, now: Date): string {
     const id = `sub_${++this.seq}`;
     const sessionId = `cs_${this.seq}`;
-    const trialEnd = input.trial ? new Date(now.getTime() + input.trial.days * DAY) : null;
+    const trialEnd = input.intro?.endsAt ?? null;
     expect(input.plan.priceId).toMatch(/^price_psynote_plan_/);
     this.subs.set(id, {
       id,
@@ -116,7 +116,7 @@ let gateway: FakeGateway;
 
 beforeAll(async () => {
   gateway = new FakeGateway();
-  t = await startApp({ TRIAL_DAYS: '7', TRIAL_PRICE_MINOR: '250', STRIPE_PUBLISHABLE_KEY: 'pk_test_psynote' }, '2026-12-08T09:00:00Z', [
+  t = await startApp({ TRIAL_DAYS: '14', INTRO_PRICE_MINOR: '100', STRIPE_PUBLISHABLE_KEY: 'pk_test_psynote' }, '2026-12-08T09:00:00Z', [
     { provide: PAYMENT_GATEWAY_OVERRIDE, useValue: gateway },
   ]);
 });
@@ -135,13 +135,13 @@ const webhook = (body: PaymentEvent, signature = 'valid') =>
     .send(JSON.stringify(body));
 
 describe('catalog sync', () => {
-  it('syncs every plan and the trial fee at start and stores the Stripe ids', async () => {
+  it('syncs every plan and the first-month fee at start and stores the Stripe ids', async () => {
     const admin = await loginAdmin(t);
     const plans = await t.http.get('/api/admin/plans').set(admin.auth).expect(200);
     const month = plans.body.find((p: { key: string }) => p.key === 'month');
     expect(month).toMatchObject({ stripeProductId: 'psynote_plan_month', stripePriceId: gateway.prices.get('psynote_plan_month')!.id });
     expect(plans.body.every((p: { stripePriceId: string | null }) => p.stripePriceId)).toBe(true);
-    expect(gateway.prices.get('psynote_trial')).toMatchObject({ amount: 250 });
+    expect(gateway.prices.get('psynote_trial')).toMatchObject({ amount: 100 });
   });
 
   it('a price change in the admin panel gets a new Stripe price; other edits keep it', async () => {
@@ -162,11 +162,12 @@ describe('catalog sync', () => {
 });
 
 describe('pricing', () => {
-  it('is public and lists the trial and the active plans (net prices)', async () => {
+  it('is public and lists the free trial, the first-month price and the active plans (net prices)', async () => {
     const res = await t.http.get('/api/billing/pricing').expect(200);
     expect(res.body).toEqual({
       paymentsEnabled: true,
-      trial: { days: 7, priceMinor: 250, currency: 'EUR' },
+      trialDays: 14,
+      intro: { months: 1, priceMinor: 100, currency: 'EUR' },
       plans: [
         { key: 'month', title: '1 месяц', months: 1, priceMinor: 1500, currency: 'EUR' },
         { key: 'year', title: '1 год', months: 12, priceMinor: 15300, currency: 'EUR' },
@@ -178,17 +179,13 @@ describe('pricing', () => {
 });
 
 describe('checkout', () => {
-  it('sign-up gives no free access: the app is read-only until the trial is bought', async () => {
+  it('sign-up gives a free trial with no card; the cheap first month is still ahead', async () => {
     const u = await registerUser(t);
     const me = await t.http.get('/api/auth/me').set(u.auth).expect(200);
-    expect(me.body.subscription).toBeNull();
-    await t.http.post('/api/clients').set(u.auth).send({ name: 'Рано' }).expect(402);
-    // Onboarding (settings and the work schedule) still works before paying.
-    await t.http.patch('/api/me/settings').set(u.auth).send({ onboarded: true }).expect(200);
-    const work = await t.http.get('/api/settings/work').set(u.auth).expect(200);
-    await t.http.put('/api/settings/work').set(u.auth).send(work.body).expect(200);
+    expect(me.body.subscription).toMatchObject({ kind: 'trial', state: 'trial', expiresAt: '2026-12-22T09:00:00.000Z', daysLeft: 14 });
+    await t.http.post('/api/clients').set(u.auth).send({ name: 'Сразу' }).expect(201);
     const billing = await t.http.get('/api/billing/me').set(u.auth).expect(200);
-    expect(billing.body).toMatchObject({ trialEligible: true, hasCustomer: false, subscription: null });
+    expect(billing.body).toMatchObject({ introEligible: true, hasCustomer: false, subscription: null });
   });
 
   it('pay-first sign-up (/start) returns from Stripe to the onboarding, not to the settings', async () => {
@@ -216,23 +213,24 @@ describe('checkout', () => {
     expect(gateway.checkouts.at(-1)).toMatchObject({
       embedded: true,
       returnUrl: 'http://localhost:5173/welcome?checkout={CHECKOUT_SESSION_ID}',
-      trial: { days: 7 },
+      intro: { priceId: expect.stringMatching(/^price_psynote_trial_/) },
     });
   });
 
-  it('buys the paid trial, then the plan renews; cancel and resume; webhooks keep access in sync', async () => {
+  it('buys the first month for the intro price after the free trial, then the plan renews; cancel and resume; webhooks keep access in sync', async () => {
     const u = await registerUser(t);
     const res = await t.http.post('/api/billing/checkout').set(u.auth).send({ planKey: 'month', locale: 'pl' }).expect(200);
     expect(res.body.url).toMatch(/^https:\/\/checkout\.test\//);
     const input = gateway.checkouts.at(-1)!;
     const monthPrice = gateway.prices.get('psynote_plan_month')!.id;
-    const trialPrice = gateway.prices.get('psynote_trial')!.id;
+    const introPrice = gateway.prices.get('psynote_trial')!.id;
     expect(input).toMatchObject({
       userId: u.id,
       email: u.email,
       customerId: null,
       plan: { key: 'month', priceId: monthPrice },
-      trial: { days: 7, priceId: trialPrice },
+      // The first month starts when the free trial ends: buying early loses no free days.
+      intro: { priceId: introPrice, endsAt: new Date('2027-01-22T09:00:00Z') },
       locale: 'pl',
       cancelUrl: 'http://localhost:5173/settings/subscription',
     });
@@ -243,12 +241,12 @@ describe('checkout', () => {
     const session = gateway.complete(input, t.clock.now());
     const confirmed = await t.http.post('/api/billing/checkout/confirm').set(u.auth).send({ sessionId: session }).expect(200);
     expect(confirmed.body).toMatchObject({
-      trialEligible: false,
+      introEligible: false,
       hasCustomer: true,
-      subscription: { status: 'trialing', planKey: 'month', cancelAtPeriodEnd: false, periodEnd: '2026-12-15T09:00:00.000Z' },
+      subscription: { status: 'trialing', planKey: 'month', cancelAtPeriodEnd: false, periodEnd: '2027-01-22T09:00:00.000Z' },
     });
     const me = await t.http.get('/api/auth/me').set(u.auth).expect(200);
-    expect(me.body.subscription).toMatchObject({ kind: 'trial', state: 'trial', expiresAt: '2026-12-15T09:00:00.000Z' });
+    expect(me.body.subscription).toMatchObject({ kind: 'paid', state: 'active', planKey: 'month', expiresAt: '2027-01-22T09:00:00.000Z' });
     await t.http.post('/api/clients').set(u.auth).send({ name: 'Можно' }).expect(201);
 
     // A second subscription cannot be started while one is running.
@@ -260,41 +258,41 @@ describe('checkout', () => {
     const resumed = await t.http.post('/api/billing/resume').set(u.auth).expect(200);
     expect(resumed.body.subscription.cancelAtPeriodEnd).toBe(false);
 
-    // The trial ends and the first month is paid (webhook).
+    // The first month ends and the plan's full price is paid (webhook).
     const subId = [...gateway.subs.values()].find((s) => s.userId === u.id)!.id;
     gateway.update(subId, {
       status: 'active',
       trialEnd: null,
-      currentPeriodStart: new Date('2026-12-15T09:00:00Z'),
-      currentPeriodEnd: new Date('2027-01-15T09:00:00Z'),
+      currentPeriodStart: new Date('2027-01-22T09:00:00Z'),
+      currentPeriodEnd: new Date('2027-02-22T09:00:00Z'),
     });
     await webhook({ type: 'invoice.paid', subscriptionId: subId }).expect(200);
     await webhook({ type: 'invoice.paid', subscriptionId: subId }).expect(200); // repeated delivery
     const paid = await t.http.get('/api/auth/me').set(u.auth).expect(200);
-    expect(paid.body.subscription).toMatchObject({ kind: 'paid', planKey: 'month', expiresAt: '2027-01-15T09:00:00.000Z' });
+    expect(paid.body.subscription).toMatchObject({ kind: 'paid', planKey: 'month', expiresAt: '2027-02-22T09:00:00.000Z' });
     const history = await t.http.get(`/api/admin/users/${u.id}/subscription/history`).set((await loginAdmin(t)).auth).expect(200);
-    expect(history.body).toHaveLength(2); // trial + paid; the duplicate webhook wrote nothing
+    expect(history.body).toHaveLength(3); // free trial + first month + full month; the duplicate webhook wrote nothing
 
     // A renewal fails: a short grace while Stripe retries the card.
-    t.clock.set(new Date('2027-01-15T10:00:00Z'));
+    t.clock.set(new Date('2027-02-22T10:00:00Z'));
     gateway.update(subId, {
       status: 'past_due',
-      currentPeriodStart: new Date('2027-01-15T09:00:00Z'),
-      currentPeriodEnd: new Date('2027-02-15T09:00:00Z'),
+      currentPeriodStart: new Date('2027-02-22T09:00:00Z'),
+      currentPeriodEnd: new Date('2027-03-22T09:00:00Z'),
     });
     await webhook({ type: 'invoice.payment_failed', subscriptionId: subId }).expect(200);
     const pastDue = await t.http.get('/api/auth/me').set(u.auth).expect(200);
-    expect(pastDue.body.subscription.expiresAt).toBe('2027-01-18T09:00:00.000Z');
+    expect(pastDue.body.subscription.expiresAt).toBe('2027-02-25T09:00:00.000Z');
 
-    // Stripe gives up and cancels: read-only, and the next purchase has no trial.
-    gateway.update(subId, { status: 'canceled', endedAt: new Date('2027-01-20T09:00:00Z') });
-    t.clock.set(new Date('2027-01-20T10:00:00Z'));
+    // Stripe gives up and cancels: read-only, and the next purchase has no cheap first month.
+    gateway.update(subId, { status: 'canceled', endedAt: new Date('2027-02-27T09:00:00Z') });
+    t.clock.set(new Date('2027-02-27T10:00:00Z'));
     await webhook({ type: 'customer.subscription.deleted', subscriptionId: subId }).expect(200);
     const ended = await t.http.get('/api/auth/me').set(u.auth).expect(200);
     expect(ended.body.subscription.state).toBe('expired');
     await t.http.post('/api/clients').set(u.auth).send({ name: 'Нельзя' }).expect(402);
     await t.http.post('/api/billing/checkout').set(u.auth).send({ planKey: 'month' }).expect(200);
-    expect(gateway.checkouts.at(-1)).toMatchObject({ trial: null, customerId: expect.stringMatching(/^cus_/) });
+    expect(gateway.checkouts.at(-1)).toMatchObject({ intro: null, customerId: expect.stringMatching(/^cus_/) });
     t.clock.set(new Date('2026-12-08T09:00:00Z'));
   });
 
@@ -343,7 +341,7 @@ describe('webhook', () => {
 });
 
 describe('referral program', () => {
-  /** Buys the paid trial and then the first real month (as Stripe would after the trial). */
+  /** Buys the cheap first month and then the first full month (as Stripe would after it). */
   async function subscribe(u: { id: string; auth: Record<string, string> }, firstMonthPaid: boolean): Promise<string> {
     await t.http.post('/api/billing/checkout').set(u.auth).send({ planKey: 'month' }).expect(200);
     const session = gateway.complete(gateway.checkouts.at(-1)!, t.clock.now());
@@ -382,12 +380,12 @@ describe('referral program', () => {
     await t.http.post('/api/billing/referral/claim').set(b.auth).send({ code: mine.body.code }).expect(409);
     expect((await t.http.get('/api/billing/referral').set(a.auth)).body).toMatchObject({ invited: 1, rewarded: 0 });
 
-    // Signing up and the trial give nothing yet.
+    // Signing up and the cheap first month give nothing yet.
     gateway.credits = [];
     const subB = await subscribe(b, false);
     expect(gateway.credits).toEqual([]);
 
-    // The first real payment: a month's worth of credit for both, once.
+    // The first full payment: a month's worth of credit for both, once.
     gateway.update(subB, {
       status: 'active',
       trialEnd: null,

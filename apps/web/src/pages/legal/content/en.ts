@@ -236,9 +236,9 @@ export const en: LegalTexts = {
         blocks: [
           {
             list: [
-              'access is provided by subscription; the plans and the length and price of the trial period are published on the “Pricing” page and shown before payment;',
-              'the trial period is paid when you subscribe and gives full access to all features;',
-              'unless you cancel the subscription before the end of the trial period, it renews automatically on the plan you chose; after that you are charged at the start of each billing period until the subscription is cancelled;',
+              'access is provided by subscription; the plans, the length of the trial period and the price of the first month are published on the “Pricing” page and shown before payment;',
+              'on registration you get a free trial period with full access to all features, no card needed; after it, until you subscribe, your data is read-only;',
+              'the first month of your first subscription is paid at a reduced price when you subscribe; after that the subscription renews automatically on the plan you chose, and you are charged at the start of each billing period until the subscription is cancelled;',
               'prices are shown excluding VAT; VAT and other applicable taxes are added on top at the rate of the buyer’s country and are shown on the checkout page before you confirm the payment; VAT-registered businesses in the EU can enter their VAT number;',
               'payment is accepted by bank card and other methods through the payment provider Stripe; the Operator does not receive or store card details;',
               'you can cancel the subscription at any time in the settings or by writing to the Operator; access remains until the end of the paid period and there will be no further charges;',
@@ -302,7 +302,7 @@ export const en: LegalTexts = {
         blocks: [
           {
             list: [
-              'trial period — a few days of full access for a small fee, once per account;',
+              'the first month of the subscription — at a reduced price, once per account (the trial period before it is free);',
               'subscription on the plan you chose — renewed automatically until you cancel it;',
               'current prices are on the “Pricing” page. Prices exclude VAT: tax is charged according to the buyer’s country and is shown on the checkout page. The seller is the Operator named in the Terms of Use.',
             ],
@@ -316,7 +316,7 @@ export const en: LegalTexts = {
           {
             list: [
               'you can cancel the subscription at any time: in Settings → Subscription or by writing to ' + EMAIL + ' from the email address your account is registered with;',
-              'to avoid paying for the first month, cancel the subscription before the trial period ends;',
+              'to avoid paying the full price of the plan, cancel the subscription before the first month ends;',
               'after cancellation, access remains until the end of the period already paid for, and no new charges are made;',
               'when access ends, data is not deleted: the account works in read-only mode and all data can be exported. The account can be deleted separately.',
             ],
@@ -328,7 +328,7 @@ export const en: LegalTexts = {
         title: '3. Right of withdrawal (14 days)',
         blocks: [
           `If you are a consumer (including a sole trader for whom the contract is not of a professional nature, in the cases provided for by Polish law), you may withdraw from the contract within ${WITHDRAWAL_DAYS} days of its conclusion without giving any reason. To do so, simply write to ${EMAIL}.`,
-          'By registering and paying for the trial period, you ask us to start providing the service immediately, before the withdrawal period expires. Therefore, if you withdraw, we refund the amount paid minus a part proportional to the time during which the Service was available (Art. 35 of the Polish Consumer Rights Act, Art. 14 of Directive 2011/83/EU).',
+          'By subscribing, you ask us to start providing the service immediately, before the withdrawal period expires. Therefore, if you withdraw, we refund the amount paid minus a part proportional to the time during which the Service was available (Art. 35 of the Polish Consumer Rights Act, Art. 14 of Directive 2011/83/EU).',
           'Withdrawing from the contract does not deprive you of the right to export your data.',
         ],
       },

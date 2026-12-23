@@ -236,9 +236,9 @@ export const pl: LegalTexts = {
         blocks: [
           {
             list: [
-              'dostęp jest udzielany w ramach subskrypcji; plany oraz czas trwania i cena okresu próbnego są opublikowane na stronie „Cennik” i wyświetlane przed dokonaniem płatności;',
-              'okres próbny jest płatny przy zakupie subskrypcji i zapewnia pełny dostęp do wszystkich funkcji;',
-              'jeśli nie anulujesz subskrypcji przed końcem okresu próbnego, zostanie ona automatycznie przedłużona w wybranym planie; następnie opłata jest pobierana na początku każdego okresu rozliczeniowego, dopóki subskrypcja nie zostanie anulowana;',
+              'dostęp jest udzielany w ramach subskrypcji; plany, czas trwania okresu próbnego oraz cena pierwszego miesiąca są opublikowane na stronie „Cennik” i wyświetlane przed dokonaniem płatności;',
+              'przy rejestracji otrzymujesz bezpłatny okres próbny z pełnym dostępem do wszystkich funkcji, karta nie jest potrzebna; po nim, dopóki nie wykupisz subskrypcji, dane są dostępne tylko do odczytu;',
+              'pierwszy miesiąc pierwszej subskrypcji jest opłacany przy jej zakupie po obniżonej cenie; następnie subskrypcja jest automatycznie przedłużana w wybranym planie, a opłata jest pobierana na początku każdego okresu rozliczeniowego, dopóki subskrypcja nie zostanie anulowana;',
               'ceny są podane jako ceny netto (bez VAT); podatek VAT i inne mające zastosowanie podatki są doliczane według stawki właściwej dla kraju nabywcy i wyświetlane na stronie płatności przed jej potwierdzeniem; czynni podatnicy VAT z UE mogą podać swój numer VAT;',
               'płatności są przyjmowane kartami płatniczymi i innymi metodami za pośrednictwem dostawcy usług płatniczych Stripe; Operator nie otrzymuje ani nie przechowuje danych kart;',
               'subskrypcję można anulować w każdej chwili w ustawieniach lub wiadomością do Operatora; dostęp zostaje zachowany do końca opłaconego okresu, kolejne opłaty nie będą pobierane;',
@@ -302,7 +302,7 @@ export const pl: LegalTexts = {
         blocks: [
           {
             list: [
-              'okres próbny — kilka dni pełnego dostępu za niewielką opłatą, jednorazowo dla każdego konta;',
+              'pierwszy miesiąc subskrypcji — po obniżonej cenie, jednorazowo dla każdego konta (okres próbny przed nim jest bezpłatny);',
               'subskrypcja w wybranym planie — przedłużana automatycznie, dopóki jej nie anulujesz;',
               'aktualne ceny są podane na stronie „Cennik”. Ceny są cenami netto (bez VAT): podatek VAT naliczany jest według stawki kraju nabywcy i widoczny na stronie płatności. Sprzedawcą jest Operator wskazany w Regulaminie.',
             ],
@@ -316,7 +316,7 @@ export const pl: LegalTexts = {
           {
             list: [
               'subskrypcję można anulować w każdej chwili: w sekcji Ustawienia → Subskrypcja lub wiadomością na adres ' + EMAIL + ' wysłaną z adresu, na który zarejestrowane jest konto;',
-              'aby nie płacić za pierwszy miesiąc, anuluj subskrypcję przed końcem okresu próbnego;',
+              'aby nie płacić pełnej ceny planu, anuluj subskrypcję przed końcem pierwszego miesiąca;',
               'po anulowaniu dostęp zostaje zachowany do końca już opłaconego okresu, kolejne opłaty nie są pobierane;',
               'po wygaśnięciu dostępu dane nie są usuwane: konto działa w trybie „tylko do odczytu” i można pobrać wszystkie dane. Konto można usunąć osobno.',
             ],
@@ -328,7 +328,7 @@ export const pl: LegalTexts = {
         title: '3. Prawo odstąpienia od umowy (14 dni)',
         blocks: [
           `Jeśli jesteś konsumentem (w tym przedsiębiorcą na prawach konsumenta, tj. osobą fizyczną prowadzącą działalność gospodarczą, dla której umowa nie ma charakteru zawodowego, w przypadkach przewidzianych prawem polskim), możesz odstąpić od umowy w terminie ${WITHDRAWAL_DAYS} dni od dnia jej zawarcia bez podawania przyczyny. Wystarczy w tym celu napisać na adres ${EMAIL}.`,
-          'Rejestrując się i opłacając okres próbny, żądasz rozpoczęcia świadczenia usługi od razu, przed upływem terminu do odstąpienia od umowy. Dlatego w przypadku odstąpienia zwracamy zapłaconą kwotę pomniejszoną o część proporcjonalną do okresu, w którym Serwis był dostępny (art. 35 ustawy z dnia 30 maja 2014 r. o prawach konsumenta, art. 14 dyrektywy 2011/83/UE).',
+          'Wykupując subskrypcję, żądasz rozpoczęcia świadczenia usługi od razu, przed upływem terminu do odstąpienia od umowy. Dlatego w przypadku odstąpienia zwracamy zapłaconą kwotę pomniejszoną o część proporcjonalną do okresu, w którym Serwis był dostępny (art. 35 ustawy z dnia 30 maja 2014 r. o prawach konsumenta, art. 14 dyrektywy 2011/83/UE).',
           'Odstąpienie od umowy nie pozbawia Cię prawa do pobrania swoich danych.',
         ],
       },

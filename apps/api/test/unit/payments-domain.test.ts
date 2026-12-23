@@ -22,7 +22,7 @@ const sub = (patch: Partial<ProviderSubscription>): ProviderSubscription => ({
 describe('access from the provider subscription', () => {
   it('maps every status', () => {
     expect(accessFromProvider(sub({ status: 'trialing', trialEnd: new Date('2026-12-15T00:00:00Z') }), now)).toEqual({
-      kind: 'trial',
+      kind: 'paid',
       expiresAt: new Date('2026-12-15T00:00:00Z'),
     });
     expect(accessFromProvider(sub({}), now)).toEqual({ kind: 'paid', expiresAt: new Date('2027-01-01T00:00:00Z') });

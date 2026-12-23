@@ -52,7 +52,7 @@ function Welcome(): ReactNode {
   const updateSettings = useUpdateSettings();
   const updateProfile = useUpdateProfile();
   const { saveWork } = useScheduleMutations();
-  // Back from Stripe after the pay-first sign-up (/start): apply the paid trial right away.
+  // Back from Stripe after paying from the onboarding: apply the subscription right away.
   const { pending: confirming } = useConfirmCheckout();
 
   useClaimPendingReferral();
@@ -72,7 +72,7 @@ function Welcome(): ReactNode {
   const [busy, setBusy] = useState(false);
 
   const steps = [tx('Где вы работаете'), tx('Расписание'), tx('Готово')];
-  // With online payments a new account starts without access: the trial is bought first.
+  // An account without access (no trial given, e.g. trials switched off): the subscription comes first.
   const needsPlan = !!user && user.role !== 'admin' && !user.subscription && !confirming;
   const priceMinor = parseMoney(price);
 
@@ -285,8 +285,8 @@ function Welcome(): ReactNode {
             <>
               <Choice
                 icon={<CreditCard className="size-5" />}
-                title={tx('Начать пробный период')}
-                text={tx('Несколько дней полного доступа за символическую плату. Потом можно перенести данные из старой версии.')}
+                title={tx('Оформить подписку')}
+                text={tx('Чтобы вести записи, оформите подписку. Потом можно перенести данные из старой версии.')}
                 onClick={() => void finish('/settings/subscription')}
                 disabled={busy}
                 primary

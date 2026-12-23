@@ -8,7 +8,6 @@ import { periodLabel, price } from '@/entities/billing/format';
 import { errorMessage, toApiError } from '@/shared/api/errors';
 import { track } from '@/shared/analytics';
 import { tx } from '@/shared/i18n';
-import { plural } from '@/shared/lib/plural';
 import { Notice } from '@/shared/ui';
 import { Logo } from '@/widgets/app-layout/Logo';
 import { LanguageSelect } from '@/widgets/app-layout/LanguageSelect';
@@ -24,14 +23,14 @@ import { ValueSection } from './ValueSection';
 export function CheckoutView({
   pricing,
   plan,
-  trial,
+  intro,
   returnTo,
   top,
 }: {
   pricing: PricingView;
   plan: OfferPlan;
-  /** The introductory trial, when this account still gets it (the session decides the price). */
-  trial: PricingView['trial'];
+  /** The cheap first month, when this account still gets it (the session decides the price). */
+  intro: PricingView['intro'];
   returnTo: CheckoutReturn;
   /** A back link or similar above the title. */
   top?: ReactNode;
@@ -58,12 +57,13 @@ export function CheckoutView({
             </span>
           </h1>
           <p className="text-lead text-muted-foreground max-w-xl">
-            {trial
+            {intro
               ? tx(
-                  'Начните с пробного периода: {{v0}} полного доступа за {{v1}}. Понравится — подписка продлится сама, нет — отмените в настройках.',
+                  'Первый месяц — за {{v0}}, затем {{v1}} {{v2}}. Подписка продлевается сама, отменить можно в любой момент в настройках.',
                   {
-                    v0: `${trial.days} ${plural(trial.days, ['день', 'дня', 'дней'])}`,
-                    v1: price(trial.priceMinor, trial.currency),
+                    v0: price(intro.priceMinor, intro.currency),
+                    v1: price(plan.priceMinor, plan.currency),
+                    v2: periodLabel(plan.months),
                   },
                 )
               : tx(

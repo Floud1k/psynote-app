@@ -186,13 +186,22 @@ export interface AnalyticsRevenue {
   /** Last 12 calendar months, net of tax and refunds. */
   months: { month: string; revenue: number; refunds: number; payments: number; payers: number; newPayers: number }[];
   mrr: number;
-  /** Users whose paid access is active now. */
+  /** Users whose paid access is active now, without those in the cheap first month. */
   payingUsers: number;
   /** Average monthly revenue per paying user (MRR / paying users). */
   arppu: number;
-  /** Share of paid users whose access lapsed in the last 30 days without renewal (0..1). */
+  /**
+   * Share of paid users whose access lapsed in the last 30 days without renewal (0..1); those who
+   * leave after the cheap first month only are counted in `introToFull`.
+   */
   monthlyChurn: number;
+  /** Users who had the free sign-up trial (or a manual one) and of them those who ever had paid access. */
   trialToPaid: { trials: number; converted: number; rate: number };
+  /**
+   * The cheap first month of the first subscription: users who paid its fee, those still in it,
+   * those who then paid the full price; rate = converted / (users - ongoing).
+   */
+  introToFull: { users: number; ongoing: number; converted: number; rate: number };
   ltv: {
     /** Net revenue so far / users who ever paid. */
     actual: number;

@@ -14,8 +14,10 @@ export type OfferPlan = z.infer<typeof OfferPlan>;
 export const PricingView = z.object({
   /** Online payments are configured (Stripe). */
   paymentsEnabled: z.boolean(),
-  /** Paid introductory period; null when there is none. */
-  trial: z.object({ days: z.int(), priceMinor: z.int(), currency: z.string() }).nullable(),
+  /** Free access every new account gets at sign-up, no card needed; 0 = none. */
+  trialDays: z.int(),
+  /** Online payments: the first months of the first subscription at this price; null = none. */
+  intro: z.object({ months: z.int(), priceMinor: z.int(), currency: z.string() }).nullable(),
   plans: z.array(OfferPlan),
   /** VAT is added on top of the prices, by the buyer's country. */
   taxExclusive: z.boolean(),
@@ -38,8 +40,8 @@ export type ProviderStatus = z.infer<typeof ProviderStatus>;
 
 /** The signed-in user's online billing: what can be bought and the current Stripe subscription. */
 export const BillingView = PricingView.extend({
-  /** The user has not had a paid subscription yet, so the trial is offered. */
-  trialEligible: z.boolean(),
+  /** The user has not had a subscription yet, so the cheap first month is offered. */
+  introEligible: z.boolean(),
   /** A Stripe customer exists (invoices and payment methods in the billing portal). */
   hasCustomer: z.boolean(),
   subscription: z

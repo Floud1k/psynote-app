@@ -25,14 +25,14 @@ function session(over: Record<string, unknown> = {}) {
     canConfirm: true,
     tax: { status: 'ready' },
     total: {
-      subtotal: amount(250),
+      subtotal: amount(100),
       discount: amount(0),
-      taxExclusive: amount(53),
-      total: amount(303),
+      taxExclusive: amount(21),
+      total: amount(121),
     },
     recurring: {
       dueNext: { total: amount(1815) },
-      trial: { trialEnd: Date.UTC(2026, 11, 15) / 1000, trialPeriodDays: 7 },
+      trial: { trialEnd: Date.UTC(2027, 0, 22) / 1000, trialPeriodDays: 31 },
     },
     discountAmounts: null,
     lastPaymentError: null,
@@ -55,18 +55,18 @@ describe('PaymentForm', () => {
     stripe.state = { type: 'success', checkout: session() };
   });
 
-  it('shows what is paid today with VAT, and what follows after the trial', () => {
+  it('shows the cheap first month paid today with VAT, and the plan that follows', () => {
     renderForm();
-    expect(screen.getByText('7 дней полного доступа')).toBeInTheDocument();
-    expect(screen.getByText('2,50 €')).toBeInTheDocument();
-    expect(screen.getByText('0,53 €')).toBeInTheDocument();
-    expect(screen.getByText('3,03 €')).toBeInTheDocument();
-    expect(screen.getByText(/С 15 декабря — 18,15 € в месяц, если не отмените/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Начать пробный период — 3,03 €/ })).toBeEnabled();
+    expect(screen.getByText('Первый месяц, полный доступ')).toBeInTheDocument();
+    expect(screen.getByText('1,00 €')).toBeInTheDocument();
+    expect(screen.getByText('0,21 €')).toBeInTheDocument();
+    expect(screen.getByText('1,21 €')).toBeInTheDocument();
+    expect(screen.getByText(/С 22 января — 18,15 € в месяц, если не отмените/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Оплатить 1,21 €/ })).toBeEnabled();
     expect(screen.getByText('card fields')).toBeInTheDocument();
   });
 
-  it('without a trial it is a plain payment; VAT waits for the country', () => {
+  it('without the first-month price it is a plain payment; VAT waits for the country', () => {
     stripe.state = {
       type: 'success',
       checkout: session({
@@ -89,10 +89,10 @@ describe('PaymentForm', () => {
     });
     stripe.state = { type: 'success', checkout };
     renderForm();
-    await userEvent.click(screen.getByRole('button', { name: /Начать пробный период/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Оплатить/ }));
     expect(checkout.confirm).toHaveBeenCalled();
     expect(await screen.findByText('Карта отклонена')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Начать пробный период/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Оплатить/ })).toBeEnabled();
   });
 
   it('applies a promotion code and explains a wrong one', async () => {

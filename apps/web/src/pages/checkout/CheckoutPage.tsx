@@ -27,7 +27,7 @@ export default function CheckoutPage(): ReactNode {
     <CheckoutView
       pricing={billing}
       plan={plan}
-      trial={billing.trialEligible ? billing.trial : null}
+      intro={billing.introEligible ? billing.intro : null}
       returnTo="settings"
       top={
         <Link

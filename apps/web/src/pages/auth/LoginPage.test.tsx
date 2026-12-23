@@ -72,24 +72,24 @@ describe('RegisterPage', () => {
 describe('trialOffer', () => {
   const pricing = (over: Partial<PricingView> = {}): PricingView => ({
     paymentsEnabled: true,
-    trial: { days: 7, priceMinor: 250, currency: 'EUR' },
+    trialDays: 14,
+    intro: { months: 1, priceMinor: 100, currency: 'EUR' },
     plans: [{ key: 'month', title: '1 месяц', months: 1, priceMinor: 1500, currency: 'EUR' }],
     taxExclusive: true,
     publishableKey: null,
     ...over,
   });
-  it('says the trial is paid and what follows when payments are on', () => {
-    const text = trialOffer(pricing());
-    expect(text).toMatch(/^7 дней за 2,50\s€, затем 15\s€ в месяц \+ НДС/);
-    expect(text).not.toMatch(/бесплатно|без карты/);
-  });
-  it('promises a free trial only without online payments', () => {
-    expect(trialOffer(pricing({ paymentsEnabled: false }))).toBe(
-      '7 дней бесплатно, без карты. Займёт минуту.',
+  it('promises free days with no card and says what the subscription costs after them', () => {
+    expect(trialOffer(pricing())).toMatch(
+      /^14 дней бесплатно, без карты\. Затем первый месяц за 1\s€, дальше 15\s€ в месяц \+ НДС\.$/,
     );
   });
+  it('without online payments only the free days', () => {
+    expect(trialOffer(pricing({ paymentsEnabled: false }))).toBe('14 дней бесплатно, без карты. Займёт минуту.');
+    expect(trialOffer(pricing({ intro: null }))).toBe('14 дней бесплатно, без карты. Займёт минуту.');
+  });
   it('makes no promise when there is no trial or prices are not loaded', () => {
-    expect(trialOffer(pricing({ trial: null }))).toBe('Займёт минуту.');
+    expect(trialOffer(pricing({ trialDays: 0 }))).toBe('Займёт минуту.');
     expect(trialOffer(undefined)).toBe('Займёт минуту.');
   });
 });
