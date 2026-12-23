@@ -80,7 +80,10 @@ export interface PaidInvoice {
   userId: string | null;
   customerId: string | null;
   planKey: string | null;
-  /** 'trial' when only the one-time introductory fee was charged. */
+  /**
+   * 'trial' when only the one-time introductory fee was charged: the cheap first month (before, the
+   * paid trial; the stored value stays for old rows); 'subscription' for full-price invoices.
+   */
   kind: 'trial' | 'subscription';
   /** Paid amount net of tax, minor units. */
   amountMinor: number;

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PAYMENT_GATEWAY_OVERRIDE, type PaidInvoice, type PaymentEvent, type PaymentGateway } from '../../src/contexts/billing/domain/payments.js';
 import { DomainError } from '../../src/shared-kernel/domain/domain-error.js';
@@ -13,8 +14,8 @@ const gateway = {
   async syncPlan(p: { key: string }) {
     return { productId: `prod_${p.key}`, priceId: `price_${p.key}` };
   },
-  async syncTrial() {
-    return { priceId: 'price_trial' };
+  async syncIntro() {
+    return { priceId: 'price_intro' };
   },
   async getSubscription(id: string) {
     return { id, customerId: 'cus_x', userId: null, planKey: null, status: 'active', cancelAtPeriodEnd: false, currentPeriodStart: new Date(), currentPeriodEnd: new Date(), trialEnd: null, endedAt: null };
@@ -231,6 +232,41 @@ describe('analytics: money', () => {
     expect(res.body).toEqual({ invoices: 2 });
     const after = await t.http.get('/api/admin/analytics/revenue').set(admin.auth).expect(200);
     expect(after.body.ltv.totalRevenue).toBe(1750);
+  });
+
+  it('keeps the cheap first month out of MRR and churn and reports its conversion', async () => {
+    const before = (await t.http.get('/api/admin/analytics/revenue').set(admin.auth).expect(200)).body;
+    const month = (await t.http.get('/api/admin/plans').set(admin.auth).expect(200)).body.find(
+      (p: { key: string }) => p.key === 'month',
+    ) as { priceMinor: number; months: number };
+    const day = 864e5;
+    const intro = async (status: string, expiresInDays: number, full: boolean) => {
+      const u = await registerUser(t);
+      const expires = new Date(Date.parse(NOW) + expiresInDays * day);
+      await t.db.root.execute(
+        sql`update subscriptions set kind = 'paid', plan_key = 'month', expires_at = ${expires} where user_id = ${u.id}`,
+      );
+      await t.db.root.execute(sql`insert into billing_accounts (user_id, status, plan_key, trial_used) values (${u.id}, ${status}, 'month', true)`);
+      const pay = (kind: 'trial' | 'subscription', amountMinor: number, daysAgo: number) =>
+        webhook({
+          type: 'invoice.paid',
+          subscriptionId: null,
+          invoice: { invoiceId: `in_${randomUUID()}`, userId: u.id, customerId: null, planKey: 'month', kind, amountMinor, taxMinor: 0, currency: 'EUR', paidAt: new Date(Date.parse(NOW) - daysAgo * day).toISOString() },
+        }).expect(200);
+      await pay('trial', 100, 40);
+      if (full) await pay('subscription', month.priceMinor, 5);
+    };
+    await intro('trialing', 20, false); // in the first month now
+    await intro('active', 25, true); // paid the full price after it
+    await intro('canceled', -3, false); // left after the first month
+
+    const after = (await t.http.get('/api/admin/analytics/revenue').set(admin.auth).expect(200)).body;
+    expect(after.payingUsers - before.payingUsers).toBe(1);
+    expect(after.mrr - before.mrr).toBe(Math.round(month.priceMinor / month.months));
+    expect(after.monthlyChurn).toBe(before.monthlyChurn);
+    expect(after.introToFull.users - before.introToFull.users).toBe(3);
+    expect(after.introToFull.ongoing - before.introToFull.ongoing).toBe(1);
+    expect(after.introToFull.converted - before.introToFull.converted).toBe(1);
   });
 
   it('manages ad spend and turns it into CAC and ROAS', async () => {

@@ -1230,7 +1230,6 @@
   "Посетителей": "Odwiedzających",
   "Правка техники каталога": "Edycja techniki z katalogu",
   "Принятие условий": "Akceptacja warunków",
-  "Пробный → платный": "Próbny → płatny",
   "Прогресс по целям": "Postęp celów",
   "Просмотров": "Wyświetleń",
   "Прошли онбординг": "Ukończyli wdrożenie",
@@ -1244,7 +1243,6 @@
   "Расход сохранён": "Wydatek zapisany",
   "Расходов пока нет": "Brak wydatków",
   "Расходы на рекламу": "Wydatki na reklamę",
-  "Реальные оплаты из Stripe без НДС и за вычетом возвратов.": "Rzeczywiste płatności ze Stripe bez VAT i po odjęciu zwrotów.",
   "Регистраций": "Rejestracji",
   "Реже всего используют": "Najrzadziej używane",
   "Сброс правки техники": "Reset edycji techniki",
@@ -1313,7 +1311,6 @@
   "{{v0}} бесплатно, без карты. Займёт минуту.": "{{v0}} za darmo, bez karty. Zajmie minutę.",
   "Осталось оформить пробный период": "Został jeden krok: rozpocznij okres próbny",
   "Перейти к оплате": "Przejdź do płatności",
-  "Регистрация с оплатой": "Rejestracja z płatnością",
   "Без рекламы и продажи данных": "Bez reklam i sprzedaży danych",
   "Блокнот живёт только на подписку: мы не показываем рекламу и не продаём данные — ни ваши, ни клиентов.": "Notatnik utrzymuje się wyłącznie z subskrypcji: nie pokazujemy reklam i nie sprzedajemy danych — ani Twoich, ani klientów.",
   "Ваш заказ": "Twoje zamówienie",
@@ -1404,5 +1401,10 @@
   "Полный доступ ко всем функциям сразу после регистрации. Карта не нужна.": "Pełny dostęp do wszystkich funkcji zaraz po rejestracji. Karta nie jest potrzebna.",
   "Чтобы вести записи, оформите подписку. Потом можно перенести данные из старой версии.": "Aby prowadzić notatki, wykup subskrypcję. Potem możesz przenieść dane ze starej wersji.",
   "Первый месяц": "Pierwszy miesiąc",
-  "Первый месяц, полный доступ": "Pierwszy miesiąc, pełny dostęp"
+  "Первый месяц, полный доступ": "Pierwszy miesiąc, pełny dostęp",
+  "Пробный → подписка": "Próbny → subskrypcja",
+  "Сейчас в первом месяце": "Teraz w pierwszym miesiącu",
+  "Первый месяц → полная цена": "Pierwszy miesiąc → pełna cena",
+  "Регистрация по старой ссылке": "Rejestracja przez stary link",
+  "Реальные оплаты из Stripe без НДС и за вычетом возвратов. MRR и платящие — без тех, кто в первом месяце по сниженной цене.": "Rzeczywiste płatności ze Stripe bez VAT i po odjęciu zwrotów. MRR i płacący — bez osób w pierwszym miesiącu po obniżonej cenie."
 }

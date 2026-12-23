@@ -21,7 +21,7 @@ const idOf = (v: string | { id: string } | null | undefined): string | null => (
 
 /**
  * The money an invoice brought, net of tax. An invoice whose only charged lines are one-time items
- * (the introductory fee added at checkout) is the trial; any charged subscription line makes it a
+ * (the first-month fee added at checkout, while the subscription is trialing) is kind 'trial'; any charged subscription line makes it a
  * subscription payment. Free invoices are skipped.
  */
 export function paidInvoice(inv: Stripe.Invoice): PaidInvoice | null {

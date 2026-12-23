@@ -82,14 +82,14 @@ describe('Stripe invoice → payment', () => {
     });
   });
 
-  it('the first invoice of a trial charges only the one-time fee', () => {
+  it('the first invoice of the cheap first month charges only the one-time fee', () => {
     const p = paidInvoice(
       inv([
         { amount: 0, type: 'subscription_item_details' },
-        { amount: 250, type: 'invoice_item_details' },
-      ], { amount_paid: 300, total_taxes: [{ amount: 50 }] } as Partial<Stripe.Invoice>),
+        { amount: 100, type: 'invoice_item_details' },
+      ], { amount_paid: 120, total_taxes: [{ amount: 20 }] } as Partial<Stripe.Invoice>),
     );
-    expect(p).toMatchObject({ kind: 'trial', amountMinor: 250, taxMinor: 50 });
+    expect(p).toMatchObject({ kind: 'trial', amountMinor: 100, taxMinor: 20 });
   });
 
   it('skips free invoices', () => {
