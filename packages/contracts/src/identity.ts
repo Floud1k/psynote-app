@@ -98,8 +98,14 @@ export const CURRENCIES = [
   { code: 'USD', label: 'Доллар США', symbol: '$' },
 ] as const;
 
+/** Languages of the app's interface. */
+export const UiLanguage = z.enum(['ru', 'en', 'pl', 'uk', 'kk']);
+export type UiLanguage = z.infer<typeof UiLanguage>;
+
 export const UserSettings = z.object({
   theme: Theme,
+  /** Interface language, so every device opens in it; null until the first device reports its own. */
+  language: UiLanguage.nullable(),
   timezone: z.string().min(1).max(64),
   currency: z
     .string()

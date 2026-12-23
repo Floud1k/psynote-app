@@ -170,6 +170,12 @@ describe('settings and profile', () => {
     const upd = await t.http.patch('/api/me/settings').set(u.auth).send({ theme: 'dark', homeMode: true }).expect(200);
     expect(upd.body).toMatchObject({ theme: 'dark', homeMode: true });
     await t.http.patch('/api/me/settings').set(u.auth).send({ timezone: 'Mars/Olympus' }).expect(422);
+    // The interface language: unknown until a device reports it, then the same for every device.
+    expect(s.body.language).toBeNull();
+    const lang = await t.http.patch('/api/me/settings').set(u.auth).send({ language: 'uk' }).expect(200);
+    expect(lang.body).toMatchObject({ language: 'uk', theme: 'dark' });
+    expect((await t.http.get('/api/me/settings').set(u.auth).expect(200)).body.language).toBe('uk');
+    await t.http.patch('/api/me/settings').set(u.auth).send({ language: 'de' }).expect(400);
     const p = await t.http.patch('/api/me/profile').set(u.auth).send({ name: 'Новое имя' }).expect(200);
     expect(p.body.name).toBe('Новое имя');
     const plans = await t.http.get('/api/me/plans').set(u.auth).expect(200);

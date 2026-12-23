@@ -66,6 +66,8 @@ export const userSettings = pgTable('user_settings', {
     .primaryKey()
     .references(() => users.id, { onDelete: 'cascade' }),
   theme: themeEnum('theme').notNull().default('system'),
+  /** Interface language (ru | en | pl | uk | kk); null until the first device reports its own. */
+  language: varchar('language', { length: 8 }),
   timezone: varchar('timezone', { length: 64 }).notNull().default('Europe/Minsk'),
   currency: varchar('currency', { length: 3 }).notNull().default('BYN'),
   homeMode: boolean('home_mode').notNull().default(false),

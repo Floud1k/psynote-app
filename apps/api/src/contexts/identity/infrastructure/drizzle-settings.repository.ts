@@ -13,6 +13,7 @@ export class DrizzleSettingsRepository implements SettingsRepository {
     return r
       ? {
           theme: r.theme,
+          language: (r.language as UserSettingsData['language']) ?? null,
           timezone: r.timezone,
           currency: r.currency,
           homeMode: r.homeMode,
