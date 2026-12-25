@@ -32,6 +32,16 @@ export interface ClientPackage {
   purchasedOn: string;
 }
 
+/** Identity data for the records Polish law requires; stored encrypted, every field optional. */
+export interface ClientIdentity {
+  fullName: string;
+  birthDate: string | null;
+  address: string;
+  pesel: string;
+  idDocument: string;
+  representatives: string;
+}
+
 export interface ClientProps {
   id: string;
   ownerId: OwnerId;
@@ -42,6 +52,7 @@ export interface ClientProps {
   timezone: string | null;
   request: string;
   priorHistory: PriorHistory;
+  identity: ClientIdentity | null;
   archive: Archive | null;
   goals: Goal[];
   packages: ClientPackage[];
@@ -88,6 +99,7 @@ export class Client extends AggregateRoot {
       timezone: Client.checkTz(input.timezone ?? null),
       request: (input.request ?? '').trim(),
       priorHistory: { ...EMPTY_HISTORY },
+      identity: null,
       archive: null,
       goals: [],
       packages: [],
@@ -139,7 +151,9 @@ export class Client extends AggregateRoot {
     return this.props.timezone;
   }
 
-  update(patch: Partial<Pick<ClientProps, 'name' | 'contact' | 'mode' | 'timezone' | 'request' | 'priorHistory'>>): void {
+  update(
+    patch: Partial<Pick<ClientProps, 'name' | 'contact' | 'mode' | 'timezone' | 'request' | 'priorHistory' | 'identity'>>,
+  ): void {
     if (patch.name !== undefined) {
       const n = patch.name.trim();
       invariant(n.length > 0, 'Укажите имя клиента');
@@ -154,6 +168,21 @@ export class Client extends AggregateRoot {
       invariant(h.count >= 0 && h.receivedMinor >= 0 && h.debtMinor >= 0, 'Значения не могут быть отрицательными');
       this.props.priorHistory = { ...h, last: [...h.last] };
     }
+    if (patch.identity !== undefined) this.props.identity = Client.cleanIdentity(patch.identity);
+  }
+
+  /** Trimmed; an identity with nothing filled in is stored as none. */
+  private static cleanIdentity(i: ClientIdentity | null): ClientIdentity | null {
+    if (!i) return null;
+    const v: ClientIdentity = {
+      fullName: i.fullName.trim(),
+      birthDate: i.birthDate || null,
+      address: i.address.trim(),
+      pesel: i.pesel.trim(),
+      idDocument: i.idDocument.trim(),
+      representatives: i.representatives.trim(),
+    };
+    return Object.values(v).some((x) => x) ? v : null;
   }
 
   /** The session format is remembered as the client's main one (legacy behaviour). */

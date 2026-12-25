@@ -21,6 +21,23 @@ export const PriorHistory = z.object({
 });
 export type PriorHistory = z.infer<typeof PriorHistory>;
 
+/**
+ * How the client is identified in the records Polish law requires (Art. 28 sec. 2 item 1 of the
+ * Act of 23 January 2026 on the profession of psychologist). Kept apart from the working name,
+ * which may stay a code or initials. Every field is optional: the psychologist fills what applies.
+ */
+export const ClientIdentity = z.object({
+  fullName: Text(200).default(''),
+  birthDate: LocalDate.nullable().default(null),
+  address: Text(500).default(''),
+  /** PESEL, or when there is none: the identity document's name, number and issuing country. */
+  pesel: Text(20).default(''),
+  idDocument: Text(300).default(''),
+  /** For a minor or an incapacitated person: legal representatives' names and addresses. */
+  representatives: Text(1000).default(''),
+});
+export type ClientIdentity = z.infer<typeof ClientIdentity>;
+
 /** IANA time zone, e.g. "Europe/Moscow". */
 export const TimeZone = z.string().min(1).max(64);
 
@@ -41,6 +58,7 @@ export const UpdateClientRequest = z
     timezone: TimeZone.nullable(),
     request: Text(5000),
     priorHistory: PriorHistory,
+    identity: ClientIdentity.nullable(),
   })
   .partial();
 export type UpdateClientRequest = z.infer<typeof UpdateClientRequest>;
@@ -89,6 +107,7 @@ export const ClientDetail = z.object({
   timezone: z.string().nullable(),
   request: z.string(),
   priorHistory: PriorHistory,
+  identity: ClientIdentity.nullable(),
   archive: z.object({ date: LocalDate, reason: ArchiveReason, summary: z.string() }).nullable(),
   goals: z.array(ClientGoal),
   packages: z.array(ClientPackage),
@@ -221,6 +240,25 @@ export const SessionDetail = SessionView.extend({
   goals: z.array(z.object({ id: Id, text: z.string() })),
 });
 export type SessionDetail = z.infer<typeof SessionDetail>;
+
+/** Everything recorded about a client's sessions, for the printable documentation. */
+export const ClientDocumentation = z.object({
+  sessions: z.array(
+    z.object({
+      id: Id,
+      date: LocalDate,
+      time: TimeOfDay,
+      durationMin: z.int(),
+      mode: SessionMode,
+      status: SessionStatus,
+      serviceName: z.string().nullable(),
+      note: SessionNote,
+      techniques: z.array(z.string()),
+    }),
+  ),
+  notes: z.array(ClientNote),
+});
+export type ClientDocumentation = z.infer<typeof ClientDocumentation>;
 
 export const BookSessionRequest = z
   .object({

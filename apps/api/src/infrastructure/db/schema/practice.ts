@@ -56,6 +56,8 @@ export const clients = pgTable(
     timezone: varchar('timezone', { length: 64 }),
     requestEnc: bytea('request_enc'),
     priorHistory: jsonb('prior_history').$type<PriorHistoryJson>(),
+    /** Encrypted JSON: identity data for the records Polish law requires (see ClientIdentity). */
+    identityEnc: bytea('identity_enc'),
     archivedOn: date('archived_on'),
     archiveReason: archiveReasonEnum('archive_reason'),
     archiveSummaryEnc: bytea('archive_summary_enc'),

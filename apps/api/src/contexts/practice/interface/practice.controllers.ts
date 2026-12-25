@@ -162,6 +162,11 @@ export class ClientsController {
   techniques(@Owner() owner: OwnerId, @IdParam() id: string) {
     return this.clients.techniques(owner, id);
   }
+
+  @Get(':id/documentation')
+  documentation(@Owner() owner: OwnerId, @IdParam() id: string) {
+    return this.clients.documentation(owner, id);
+  }
 }
 
 @Controller()

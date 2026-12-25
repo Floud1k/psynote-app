@@ -114,6 +114,7 @@ export function clientDetail(client: Client, stats: ClientStats, used: ReadonlyM
     timezone: p.timezone,
     request: p.request,
     priorHistory: p.priorHistory,
+    identity: p.identity,
     archive: p.archive,
     goals: [...p.goals].sort((a, b) => a.sort - b.sort),
     packages,

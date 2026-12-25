@@ -20,6 +20,7 @@ const CheckoutPage = lazy(() => import('@/pages/checkout/CheckoutPage'));
 const TermsPage = lazy(() => import('@/pages/legal/LegalPage').then((m) => ({ default: m.TermsPage })));
 const RefundPage = lazy(() => import('@/pages/legal/LegalPage').then((m) => ({ default: m.RefundPage })));
 const StartPage = lazy(() => import('@/pages/auth/StartPage').then((m) => ({ default: m.StartPage })));
+const GuidePage = lazy(() => import('@/pages/guide/GuidePage').then((m) => ({ default: m.GuidePage })));
 const PricingPage = lazy(() =>
   import('@/pages/legal/PricingPage').then((m) => ({ default: m.PricingPage })),
 );
@@ -66,6 +67,15 @@ export const routes: RouteObject[] = [
     element: (
       <Suspense fallback={null}>
         <PricingPage />
+      </Suspense>
+    ),
+  },
+  {
+    // Public guide to the records the 2026 Polish act requires (search traffic, links in groups).
+    path: '/dokumentacja-psychologiczna',
+    element: (
+      <Suspense fallback={null}>
+        <GuidePage />
       </Suspense>
     ),
   },

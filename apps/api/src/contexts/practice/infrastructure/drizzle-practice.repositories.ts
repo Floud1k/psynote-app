@@ -18,7 +18,7 @@ import {
 } from '../../../infrastructure/db/schema/index.js';
 import { newId, type OwnerId } from '../../../shared-kernel/domain/ids.js';
 import { hhmm } from '../../../shared-kernel/domain/local-date.js';
-import { Client, EMPTY_HISTORY } from '../domain/client.js';
+import { Client, EMPTY_HISTORY, type ClientIdentity } from '../domain/client.js';
 import type {
   ClientNoteData,
   ClientNoteRepository,
@@ -82,6 +82,7 @@ export class DrizzleClientRepository extends Repo implements ClientRepository {
         timezone: r.timezone,
         request: c.dec('clients', 'request', r.id, r.requestEnc),
         priorHistory: r.priorHistory ?? { ...EMPTY_HISTORY },
+        identity: c.decJson<ClientIdentity>('clients', 'identity', r.id, r.identityEnc),
         archive:
           r.archivedOn && r.archiveReason
             ? { date: r.archivedOn, reason: r.archiveReason, summary: c.dec('clients', 'archive_summary', r.id, r.archiveSummaryEnc) }
@@ -111,6 +112,7 @@ export class DrizzleClientRepository extends Repo implements ClientRepository {
       timezone: s.timezone,
       requestEnc: c.enc('clients', 'request', s.id, s.request),
       priorHistory: s.priorHistory,
+      identityEnc: c.encJson('clients', 'identity', s.id, s.identity),
       archivedOn: s.archive?.date ?? null,
       archiveReason: s.archive?.reason ?? null,
       archiveSummaryEnc: c.enc('clients', 'archive_summary', s.id, s.archive?.summary),

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Id } from './common.js';
+import { Id, Text } from './common.js';
 import { Role, SubscriptionKind, SubscriptionState, Theme, UserStatus } from './enums.js';
 
 export const Email = z.string().trim().toLowerCase().max(254).pipe(z.email('Неверный email'));
@@ -102,6 +102,19 @@ export const CURRENCIES = [
 export const UiLanguage = z.enum(['ru', 'en', 'pl', 'uk', 'kk']);
 export type UiLanguage = z.infer<typeof UiLanguage>;
 
+/**
+ * The psychologist's own details for the records Polish law requires (Art. 28 sec. 2 items 2-3 of
+ * the Act of 23 January 2026 on the profession of psychologist): name, register number, the
+ * practice's name and address. Printed on the client documentation.
+ */
+export const DocProfile = z.object({
+  fullName: Text(200).default(''),
+  registerNumber: Text(60).default(''),
+  practiceName: Text(200).default(''),
+  practiceAddress: Text(500).default(''),
+});
+export type DocProfile = z.infer<typeof DocProfile>;
+
 export const UserSettings = z.object({
   theme: Theme,
   /** Interface language, so every device opens in it; null until the first device reports its own. */
@@ -115,6 +128,8 @@ export const UserSettings = z.object({
   defaultPriceMinor: z.int().min(0),
   /** The first-run setup (time zone, currency, schedule) was completed. */
   onboarded: z.boolean(),
+  /** Details printed on client documentation; null until filled in. */
+  docProfile: DocProfile.nullable(),
 });
 export type UserSettings = z.infer<typeof UserSettings>;
 export const UpdateUserSettings = UserSettings.partial();

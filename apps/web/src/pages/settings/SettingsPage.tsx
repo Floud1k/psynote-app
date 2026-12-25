@@ -5,7 +5,7 @@ import { InstallCard } from '@/widgets/install/Install';
 import { useResettableState } from '@/shared/lib/useSyncedState';
 import { useNavigate, useParams } from 'react-router';
 import { Plus, Trash2, X } from 'lucide-react';
-import { Password, type Service } from '@psynote/contracts';
+import { Password, type DocProfile, type Service } from '@psynote/contracts';
 import { useScheduleMutations, useServices, useVacations, useWorkSettings } from '@/entities/practice/api';
 import { useSettings, useUpdateSettings } from '@/entities/settings/api';
 import { useChangePassword, useUpdateProfile } from '@/entities/me/api';
@@ -59,7 +59,12 @@ export default function SettingsPage(): ReactNode {
     <Page>
       <PageHeader title={tx('Настройки')} />
       <Tabs tabs={TABS} value={tab} onChange={(v) => navigate(`/settings/${v}`, { replace: true })} />
-      {tab === 'profile' && <Profile />}
+      {tab === 'profile' && (
+        <>
+          <Profile />
+          <DocProfileForm />
+        </>
+      )}
       {tab === 'security' && <Security />}
       {tab === 'schedule' && <Schedule />}
       {tab === 'services' && <Services />}
@@ -98,6 +103,49 @@ function Profile(): ReactNode {
           {(p) => <Input {...p} value={user?.email ?? ''} readOnly disabled />}
         </FormField>
         <Button type="submit" className="self-start" disabled={mut.isPending || !name.trim()}>
+          {tx('Сохранить')}
+        </Button>
+      </form>
+    </Section>
+  );
+}
+
+const EMPTY_DOC_PROFILE: DocProfile = { fullName: '', registerNumber: '', practiceName: '', practiceAddress: '' };
+
+/** The psychologist's details printed on client documentation (Polish law, Art. 28 sec. 2). */
+function DocProfileForm(): ReactNode {
+  const { data } = useSettings();
+  const mut = useUpdateSettings();
+  const [v, setV] = useResettableState(data?.docProfile, (p) => p ?? EMPTY_DOC_PROFILE);
+  const set = (k: keyof DocProfile, val: string) => setV({ ...v, [k]: val });
+  return (
+    <Section title={tx('Данные для документации')}>
+      <p className="text-meta text-muted-foreground">
+        {tx('Печатаются в документации клиента. В Польше их требует закон о профессии психолога (ст. 28).')}
+      </p>
+      <form
+        className="flex max-w-md flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          mut.mutate(
+            { docProfile: v },
+            { onSuccess: () => toast.success(tx('Сохранено')), onError: (x) => toast.error(errorMessage(x)) },
+          );
+        }}
+      >
+        <FormField label={tx('Имя и фамилия')}>
+          {(p) => <Input {...p} value={v.fullName} onChange={(e) => set('fullName', e.target.value)} />}
+        </FormField>
+        <FormField label={tx('Номер в Реестре психологов')} hint={tx('Можно заполнить после внесения в Реестр')}>
+          {(p) => <Input {...p} value={v.registerNumber} onChange={(e) => set('registerNumber', e.target.value)} />}
+        </FormField>
+        <FormField label={tx('Название практики')}>
+          {(p) => <Input {...p} value={v.practiceName} onChange={(e) => set('practiceName', e.target.value)} />}
+        </FormField>
+        <FormField label={tx('Адрес практики')}>
+          {(p) => <Input {...p} value={v.practiceAddress} onChange={(e) => set('practiceAddress', e.target.value)} />}
+        </FormField>
+        <Button type="submit" className="self-start" disabled={mut.isPending}>
           {tx('Сохранить')}
         </Button>
       </form>

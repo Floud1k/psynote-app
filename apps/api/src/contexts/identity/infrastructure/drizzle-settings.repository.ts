@@ -19,6 +19,7 @@ export class DrizzleSettingsRepository implements SettingsRepository {
           homeMode: r.homeMode,
           defaultPriceMinor: r.defaultPriceMinor,
           onboarded: r.onboardedAt !== null,
+          docProfile: r.docProfile ?? null,
         }
       : null;
   }

@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type {
   ArchiveClientRequest,
   ClientDetail,
+  ClientDocumentation,
   ClientListQuery,
   ClientNoteRequest,
   ClientProgress,
@@ -272,6 +273,43 @@ export class ClientsService {
     return sessions
       .sort((a, b) => (a.date + a.time < b.date + b.time ? 1 : -1))
       .map((s) => sessionView(s, c, schedule.defaultDurationMin, now));
+  }
+
+  /**
+   * Sessions that took place (no cancellations, no-shows or future meetings), oldest first, with
+   * their notes, and the client's own notes: the material of the printable documentation.
+   */
+  async documentation(owner: OwnerId, clientId: string): Promise<ClientDocumentation> {
+    const c = await this.require(owner, clientId);
+    const [sessions, schedule, now, notes] = await Promise.all([
+      this.sessions.list(owner, { clientId }),
+      this.schedules.get(owner),
+      this.time.now(owner),
+      this.notes.list(owner, clientId),
+    ]);
+    const dur = schedule.defaultDurationMin;
+    return {
+      sessions: sessions
+        .filter((s) => s.status === 'scheduled' && s.timing(now.date, now.minutes, dur) === 'done')
+        .sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1))
+        .map((s) => {
+          const p = s.snapshot();
+          return {
+            id: p.id,
+            date: p.date,
+            time: p.time,
+            durationMin: p.durationMin ?? dur,
+            mode: p.mode ?? c.mode,
+            status: p.status,
+            serviceName: p.serviceName,
+            note: p.note ?? { did: '', obs: '', hw: '', plan: '' },
+            techniques: p.techniques.map((t) => t.title),
+          };
+        }),
+      notes: notes
+        .map((n) => ({ id: n.id, clientId: n.clientId, date: n.date, text: n.text }))
+        .sort((a, b) => (a.date < b.date ? -1 : 1)),
+    };
   }
 
   async progress(owner: OwnerId, clientId: string): Promise<ClientProgress> {

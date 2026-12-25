@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /dokumentacja-psychologiczna
+Allow: /pricing
+Allow: /privacy
+Allow: /terms
+Allow: /refund
+Disallow: /api/
+Sitemap: https://psynote.org/sitemap.xml

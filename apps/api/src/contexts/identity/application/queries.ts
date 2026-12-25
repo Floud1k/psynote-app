@@ -40,6 +40,15 @@ export interface UserSettingsData {
   homeMode: boolean;
   defaultPriceMinor: number;
   onboarded: boolean;
+  /** The psychologist's details printed on client documentation. */
+  docProfile: DocProfileData | null;
+}
+
+export interface DocProfileData {
+  fullName: string;
+  registerNumber: string;
+  practiceName: string;
+  practiceAddress: string;
 }
 
 export interface SettingsRepository {

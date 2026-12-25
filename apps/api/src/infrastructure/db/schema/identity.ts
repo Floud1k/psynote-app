@@ -73,6 +73,13 @@ export const userSettings = pgTable('user_settings', {
   homeMode: boolean('home_mode').notNull().default(false),
   defaultPriceMinor: integer('default_price_minor').notNull().default(8000),
   onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
+  /** The psychologist's details for client documentation (name, register number, practice). */
+  docProfile: jsonb('doc_profile').$type<{
+    fullName: string;
+    registerNumber: string;
+    practiceName: string;
+    practiceAddress: string;
+  }>(),
   ...timestamps,
 });
 

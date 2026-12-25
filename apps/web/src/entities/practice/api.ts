@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type {
+  ClientDocumentation,
   ArchiveClientRequest,
   Availability,
   BookSessionRequest,
@@ -96,6 +97,12 @@ export const useClientTechniques = (id: string) =>
   useQuery({
     queryKey: pk.clientPart(id, 'techniques'),
     queryFn: () => api.get<ClientTechniqueStat[]>(`/clients/${id}/techniques`),
+  });
+
+export const useClientDocumentation = (id: string) =>
+  useQuery({
+    queryKey: pk.clientPart(id, 'documentation'),
+    queryFn: () => api.get<ClientDocumentation>(`/clients/${id}/documentation`),
   });
 
 export const useClientNotes = (id: string) =>

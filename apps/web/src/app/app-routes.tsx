@@ -23,6 +23,7 @@ export const APP_ROUTES: RouteObject[] = [
   { path: '/today', element: load(() => import('@/pages/today/TodayPage')) },
   { path: '/clients', element: load(() => import('@/pages/clients/ClientsPage')) },
   { path: '/clients/new', element: <Navigate to="/clients" replace /> },
+  { path: '/clients/:id/documentation', element: load(() => import('@/pages/clients/DocumentationPage')) },
   { path: '/clients/:id/*', element: load(() => import('@/pages/clients/ClientPage')) },
   { path: '/sessions/new', element: load(() => import('@/pages/sessions/BookSessionPage')) },
   { path: '/sessions/:id/reschedule', element: load(() => import('@/pages/sessions/ReschedulePage')) },

@@ -79,6 +79,60 @@ describe('clients', () => {
   });
 });
 
+describe('client documentation (Polish act of 2026, Art. 28)', () => {
+  it('stores the identity encrypted and gathers held sessions with their notes', async () => {
+    const c = await newClient('К-17');
+    const identity = {
+      fullName: 'Anna Kowalska',
+      birthDate: '1990-04-02',
+      address: 'ul. Długa 1, Warszawa',
+      pesel: '90040212345',
+      idDocument: '',
+      representatives: '',
+    };
+    const upd = await api().patch(`/clients/${c.id}`, { identity }).expect(200);
+    expect(upd.body.identity).toEqual(identity);
+    expect(upd.body.name).toBe('К-17');
+
+    const raw = await t.db.root.execute(sql`select identity_enc from clients where id = ${c.id}`);
+    expect((raw.rows[0] as { identity_enc: Buffer }).identity_enc.toString('utf8')).not.toContain('Kowalska');
+
+    // An identity with nothing filled in is none.
+    const blank = await api().patch(`/clients/${c.id}`, { identity: { ...identity, fullName: ' ', birthDate: null, address: '', pesel: '' } });
+    expect(blank.body.identity).toBeNull();
+
+    const held = await api().post('/sessions', { clientId: c.id, date: '2026-12-08', time: '18:00', priceMinor: 8000 }).expect(201);
+    await api().put(`/sessions/${held.body.id}/note`, { did: 'Wywiad wstępny', obs: 'Napięcie', hw: 'Dziennik snu', plan: 'Psychoedukacja' }).expect(200);
+    const later = await api().post('/sessions', { clientId: c.id, date: '2026-12-16', time: '18:00', priceMinor: 8000 }).expect(201);
+    const cancelled = await api().post('/sessions', { clientId: c.id, date: '2026-12-08', time: '19:30', priceMinor: 8000 }).expect(201);
+    await api().post(`/sessions/${cancelled.body.id}/cancel`, {}).expect(200);
+    await api().post(`/clients/${c.id}/notes`, { date: '2026-12-08', text: 'Prosi o fakturę' }).expect(201);
+
+    t.clock.set('2026-12-09T09:00:00Z');
+    try {
+      const doc = await api().get(`/clients/${c.id}/documentation`).expect(200);
+      expect(doc.body.sessions.map((s: { id: string }) => s.id)).toEqual([held.body.id]);
+      expect(doc.body.sessions[0]).toMatchObject({
+        date: '2026-12-08',
+        time: '18:00',
+        durationMin: 50,
+        note: { did: 'Wywiad wstępny', obs: 'Napięcie', hw: 'Dziennik snu', plan: 'Psychoedukacja' },
+      });
+      expect(doc.body.sessions.some((s: { id: string }) => s.id === later.body.id)).toBe(false);
+      expect(doc.body.notes).toEqual([expect.objectContaining({ date: '2026-12-08', text: 'Prosi o fakturę' })]);
+    } finally {
+      t.clock.set('2026-12-08T09:00:00Z');
+    }
+  });
+
+  it('keeps the psychologist details in the settings', async () => {
+    const docProfile = { fullName: 'Olena Nowak', registerNumber: 'PL-123', practiceName: 'Gabinet', practiceAddress: 'Kraków' };
+    const res = await api().patch('/me/settings', { docProfile }).expect(200);
+    expect(res.body.docProfile).toEqual(docProfile);
+    expect((await api().get('/me/settings').expect(200)).body.docProfile).toEqual(docProfile);
+  });
+});
+
 describe('booking', () => {
   it('books, rejects conflicts and past times, and remembers services', async () => {
     const c = await newClient('Олег');

@@ -7,6 +7,7 @@ export const ENCRYPTED_COLUMNS = [
   ['clients', 'contact_enc', 'id'],
   ['clients', 'request_enc', 'id'],
   ['clients', 'archive_summary_enc', 'id'],
+  ['clients', 'identity_enc', 'id'],
   ['client_goals', 'text_enc', 'id'],
   ['client_notes', 'text_enc', 'id'],
   ['scale_results', 'payload_enc', 'id'],

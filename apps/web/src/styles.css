@@ -838,3 +838,27 @@ main a[href] > .bg-paper.shadow-paper {
     transform: translate3d(var(--psn-drift, 0px), calc(100vh + 24px), 0);
   }
 }
+/* Printable client documentation: rendered into <body> next to the app, shown only on paper. */
+.print-root {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm 16mm;
+  }
+  body > #root {
+    display: none !important;
+  }
+  .print-root {
+    display: block;
+    color: #000;
+    background: #fff;
+  }
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+}

@@ -1,7 +1,7 @@
 import { ConsentHint } from '@/widgets/practice/client-time';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Archive, ArchiveRestore, CalendarPlus, Pencil, Sparkles, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, CalendarPlus, FileText, Pencil, Sparkles, Trash2 } from 'lucide-react';
 import { ArchiveReason, type ClientDetail, type SessionMode } from '@psynote/contracts';
 import { ARCHIVE_REASON_LABEL, SESSION_MODE_LABEL } from '@/shared/lib/labels';
 import { useClient, useClientMutations } from '@/entities/practice/api';
@@ -117,6 +117,11 @@ function ClientView(): ReactNode {
                 <Archive className="size-4" /> {tx('В архив')}
               </Button>
             )}
+            <Button asChild variant="ghost" size="sm">
+              <Link to={`/clients/${c.id}/documentation`}>
+                <FileText className="size-4" /> {tx('Документация')}
+              </Link>
+            </Button>
             <Button asChild variant="ghost" size="sm">
               <Link to={c.request ? `/techniques?q=${encodeURIComponent(c.request)}` : '/techniques'}>
                 <Sparkles className="size-4" /> {tx('Подобрать техники')}
